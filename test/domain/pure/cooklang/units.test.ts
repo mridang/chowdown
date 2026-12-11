@@ -5,9 +5,9 @@ import {
   isUnitSystem,
   scaleQuantity,
   toBaseAmount,
-} from '@/domain/cooklang';
-import { LEADING_NUMBER } from '@/domain/cooklang/units';
-import { expectSamePattern, fuzzInputs } from '../../regex-equivalence';
+} from '@/domain/pure/cooklang';
+import { LEADING_NUMBER } from '@/domain/pure/cooklang/units';
+import { expectSamePattern, fuzzInputs } from '../../../regex-equivalence';
 
 describe('isUnitSystem', () => {
   it('accepts the three systems and rejects others', () => {

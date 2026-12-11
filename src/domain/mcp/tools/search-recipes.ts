@@ -19,8 +19,8 @@ import {
   QUERY,
   RECIPE_LIST_OUTPUT_SCHEMA,
 } from '@/domain/mcp/tools/schemas';
-import { recipeDisplayName } from '@/domain/cooklang';
-import { foldText } from '@/domain/format';
+import { recipeDisplayName } from '@/domain/pure/cooklang';
+import { foldText } from '@/domain/pure/format';
 import { McpTool, READS, textArg } from '@/domain/mcp/kit';
 import type { ToolContent, ToolContext } from '@/domain/mcp/tool-context';
 import type {

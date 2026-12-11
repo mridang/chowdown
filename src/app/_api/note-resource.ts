@@ -7,8 +7,8 @@
  * clients that edit or delete should send the recipe's `ETag` as `If-Match`.
  */
 
-import { flatNoteKey } from '@/domain/cooklang';
-import type { Note } from '@/domain/cooklang';
+import { flatNoteKey } from '@/domain/pure/cooklang';
+import type { Note } from '@/domain/pure/cooklang';
 
 const START_N1_HYPHEN_N9_DIGITS = /^[1-9]\d{0,5}$/u;
 

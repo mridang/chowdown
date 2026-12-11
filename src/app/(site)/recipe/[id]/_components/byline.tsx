@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { LinkIcon } from '@/domain/views/site';
 import { AuthorName } from '@/domain/views/recipes';
 import { TextLink } from '@/lib/ui';
-import { domainOf } from '@/domain/cooklang';
+import { domainOf } from '@/domain/pure/cooklang';
 import type { ReactElement } from 'react';
 
 /**

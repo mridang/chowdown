@@ -23,7 +23,7 @@ import {
 } from '@/domain/drive/recipe-files';
 import { ensureRecipesFolder } from '@/domain/drive/recipes-folder';
 import { indexRecipeWrite } from '@/domain/recipe/tag-index';
-import { isUnitSystem } from '@/domain/cooklang';
+import { isUnitSystem } from '@/domain/pure/cooklang';
 import { DriveNotConnectedError } from '@/domain/auth/drive-access';
 import { listEmbeddings } from '@/domain/db/embeddings';
 import { listFavouriteIds } from '@/domain/db/favourites';
@@ -45,7 +45,7 @@ import { errorMessage, logError } from '@/utils/log';
 import { BackendFailureError } from '@/domain/mcp/kit';
 import type { ScenarioDeps } from '@/domain/mcp/scenarios';
 import type { ConversionOptions } from '@/domain/recipe/to-cooklang';
-import type { UnitSystem } from '@/domain/cooklang';
+import type { UnitSystem } from '@/domain/pure/cooklang';
 import type { ExistingRecipe } from '@/domain/recipe/import-recipe';
 import type { User } from '@/domain/db/users';
 import type { EmbeddingRow } from '@/domain/db/embeddings';

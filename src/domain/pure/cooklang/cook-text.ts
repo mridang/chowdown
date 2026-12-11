@@ -1,4 +1,4 @@
-import { compareText } from '@/domain/format';
+import { compareText } from '@/domain/pure/format';
 
 const LINE_BREAK_2 = /\r?\n/u;
 const WWW = /^www\./u;

@@ -15,7 +15,7 @@
  */
 
 import { base64 } from '@/utils/base64';
-import { bufferSource } from '@/domain/util/buffer-source';
+import { bufferSource } from '@/domain/pure/util/buffer-source';
 
 /** How long a session stays valid, in seconds (30 days). */
 export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;

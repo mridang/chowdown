@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { bufferSource } from '@/domain/util/buffer-source';
+import { bufferSource } from '@/domain/pure/util/buffer-source';
 
 describe('bufferSource', () => {
   it('copies the bytes into a fresh array', () => {

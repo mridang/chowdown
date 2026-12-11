@@ -9,7 +9,7 @@ import {
 
 import { z } from 'zod';
 import { revokeDriveLogin } from '@/domain/auth/drive-login';
-import { encryptSecret } from '@/domain/crypto';
+import { encryptSecret } from '@/domain/pure/crypto';
 import {
   installCloudflareContext,
   sqliteD1,

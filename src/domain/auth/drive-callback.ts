@@ -8,7 +8,7 @@
  * app-managed "Recipes" folder exists.
  */
 
-import { encryptSecret } from '@/domain/crypto';
+import { encryptSecret } from '@/domain/pure/crypto';
 import {
   getUserById,
   setRecipesFolderId,

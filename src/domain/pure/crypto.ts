@@ -15,7 +15,7 @@
  */
 
 import { base64 } from '@/utils/base64';
-import { bufferSource } from '@/domain/util/buffer-source';
+import { bufferSource } from '@/domain/pure/util/buffer-source';
 
 /** Length of the AES-GCM initialisation vector, in bytes (96 bits — the standard). */
 const IV_BYTES = 12;

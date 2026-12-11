@@ -14,7 +14,7 @@ import {
   NAME_MAX,
   RECIPE_CARD_OUTPUT_SCHEMA,
 } from '@/domain/mcp/tools/schemas';
-import { buildStubSource, uncuratedFilename } from '@/domain/cooklang';
+import { buildStubSource, uncuratedFilename } from '@/domain/pure/cooklang';
 import { McpTool, NOT_BLANK, textArg, writes } from '@/domain/mcp/kit';
 import type { ToolContent, ToolContext } from '@/domain/mcp/tool-context';
 import type {

@@ -13,7 +13,7 @@ import {
   parseRecipe,
   recipeDisplayName,
   sourceUrlOf,
-} from '@/domain/cooklang';
+} from '@/domain/pure/cooklang';
 import { extractMedia } from '@/domain/recipe/media';
 import { minutesOf } from '@/domain/recipe/minutes';
 import { rowTags } from '@/domain/recipe/tag-index';

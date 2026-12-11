@@ -5,7 +5,7 @@ import { CoverImage } from '@/domain/views/images';
 import { ClockIcon, FlameIcon, ProteinIcon } from '@/domain/views/site';
 import { cn, Heading } from '@/lib/ui';
 
-import { duration, sentenceCase } from '@/domain/util/text';
+import { duration, sentenceCase } from '@/domain/pure/util/text';
 import { TintTile } from '../tint-tile';
 import { CardFact } from './card-fact';
 import { FavouriteBadge } from './favourite-badge';

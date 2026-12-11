@@ -15,8 +15,8 @@ import {
   convertQuantity,
   isUnitSystem,
   scaleQuantity,
-} from '@/domain/cooklang';
-import type { Note, StepToken, UnitSystem } from '@/domain/cooklang';
+} from '@/domain/pure/cooklang';
+import type { Note, StepToken, UnitSystem } from '@/domain/pure/cooklang';
 
 const DIGITS_PLUS = /\d+/u;
 

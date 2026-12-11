@@ -1,4 +1,4 @@
-import { generateKeyBase64 } from '@/domain/crypto';
+import { generateKeyBase64 } from '@/domain/pure/crypto';
 import { appAuth } from '@/domain/auth/better-auth';
 import { SESSION_SECRET } from './auth-test-kit';
 import type { DatabaseSync } from 'node:sqlite';

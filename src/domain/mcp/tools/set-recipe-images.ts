@@ -18,7 +18,7 @@ import {
   RECIPE_REFERENCE,
 } from '@/domain/mcp/tools/schemas';
 import { validImageUrls, withImages } from '@/domain/recipe/media';
-import { removeMetadata } from '@/domain/cooklang';
+import { removeMetadata } from '@/domain/pure/cooklang';
 import { errorResult, McpTool, writes } from '@/domain/mcp/kit';
 import type { ToolContent, ToolContext } from '@/domain/mcp/tool-context';
 import type {

@@ -10,7 +10,7 @@
 
 import { readJsonBody as readJsonBodyUpTo } from '@/domain/http/api';
 import { runtime } from '@/lib/cloudflare';
-import { countOf } from '@/domain/format';
+import { countOf } from '@/domain/pure/format';
 import { getDatabase } from '@/domain/db/client';
 import { errorMessage, logError } from '@/utils/log';
 import { D1RateLimitStore } from '@/lib/cloudflare/database/rate-limits';

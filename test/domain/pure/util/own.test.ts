@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { own } from '@/domain/util/own';
+import { own } from '@/domain/pure/util/own';
 
 describe('own', () => {
   const table = { cup: 240, tbsp: 15 } as const;

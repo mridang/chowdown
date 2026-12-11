@@ -9,7 +9,7 @@ import {
 
 import { SIGN_IN_FAILED_PATH } from '@/domain/auth/app';
 import { DRIVE_SCOPE } from '@/domain/auth/drive-oauth';
-import { decryptSecret } from '@/domain/crypto';
+import { decryptSecret } from '@/domain/pure/crypto';
 import { installFakeTracing } from '../../fixtures/observability/fake-tracing';
 import { ORIGIN, nextRequest, openWorld, signIn } from '../../app/api/world';
 import { fakeEnv } from '../../fixtures/env';

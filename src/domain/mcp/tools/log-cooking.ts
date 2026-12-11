@@ -17,7 +17,7 @@ import {
   RECIPE_CARD_OUTPUT_SCHEMA,
   RECIPE_REFERENCE,
 } from '@/domain/mcp/tools/schemas';
-import { appendCookingLog } from '@/domain/cooklang';
+import { appendCookingLog } from '@/domain/pure/cooklang';
 import {
   errorResult,
   McpTool,

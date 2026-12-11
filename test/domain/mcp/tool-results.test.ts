@@ -4,7 +4,7 @@ import {
   CARD_RESOURCE_URI,
   LIST_RESOURCE_URI,
 } from '@/domain/mcp/ui-resources';
-import { uncuratedFilename } from '@/domain/cooklang';
+import { uncuratedFilename } from '@/domain/pure/cooklang';
 import {
   buildRecipeCardData,
   buildRecipeListData,

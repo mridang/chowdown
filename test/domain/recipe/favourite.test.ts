@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { setFavouriteAndTag } from '@/domain/recipe/favourite';
-import { createKeyedQueue } from '@/domain/async';
+import { createKeyedQueue } from '@/domain/pure/async';
 import { asCalls } from '../../calls';
 
 import { aUser } from '../../fixtures/user';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { mapSequentially } from '@/domain/async';
+import { mapSequentially } from '@/domain/pure/async';
 
 describe('mapSequentially', () => {
   it('returns the results in the order of the items', async () => {

@@ -13,12 +13,12 @@
  * untouched.
  */
 
-import { formatQuantityNumber } from '@/domain/format';
+import { formatQuantityNumber } from '@/domain/pure/format';
 import type {
   ParsedIngredient,
   ParsedRecipe,
   StepToken,
-} from '@/domain/cooklang/cooklang';
+} from '@/domain/pure/cooklang/cooklang';
 
 const START_DIGITS_PLUS_SPACE_STAR = /^(\d+)\s*\/\s*(\d+)$/u;
 const START_DIGITS_PLUS_SPACE_PLUS = /^(\d+)\s+(\d+)\s*\/\s*(\d+)$/u;

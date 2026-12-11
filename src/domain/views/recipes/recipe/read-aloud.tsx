@@ -9,7 +9,7 @@ import { useRecipeState } from './recipe-state';
 import { browserSpeech, speak, stopSpeaking } from './speaker';
 import { spokenStep } from './step-speech';
 import type { ReactElement } from 'react';
-import type { StepToken } from '@/domain/cooklang';
+import type { StepToken } from '@/domain/pure/cooklang';
 
 /** A subscription that never fires: whether the browser can speak does not change. */
 function subscribeToNothing(): () => void {

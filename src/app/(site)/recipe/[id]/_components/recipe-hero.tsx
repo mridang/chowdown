@@ -9,14 +9,14 @@ import {
 
 import { Breadcrumb, Eyebrow, TextLink } from '@/lib/ui';
 
-import { sentenceCase } from '@/domain/util/text';
+import { sentenceCase } from '@/domain/pure/util/text';
 import {
   AuthorLine,
   SourceLine,
 } from '@/app/(site)/recipe/[id]/_components/byline';
 import { EditableTitle } from '@/app/(site)/recipe/[id]/_components/editable-title';
 import type { Tone } from '@/domain/recipe/card-style';
-import type { StepToken } from '@/domain/cooklang';
+import type { StepToken } from '@/domain/pure/cooklang';
 
 import type { Crumb } from '@/lib/ui';
 import type { ReactElement } from 'react';

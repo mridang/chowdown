@@ -20,7 +20,7 @@ import {
   listOr,
   relativeTime,
   truncate,
-} from '@/domain/format';
+} from '@/domain/pure/format';
 
 const AB = /^ab( 👨‍👩‍👧)?…$/u;
 

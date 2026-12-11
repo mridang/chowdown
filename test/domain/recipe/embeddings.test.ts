@@ -8,7 +8,7 @@ import {
   measure,
 } from '@/domain/recipe/embeddings';
 import { fakeEnv } from '../../fixtures/env';
-import type { ParsedRecipe } from '@/domain/cooklang';
+import type { ParsedRecipe } from '@/domain/pure/cooklang';
 
 describe('cosineSimilarity', () => {
   it('is 1 for identical vectors', () => {

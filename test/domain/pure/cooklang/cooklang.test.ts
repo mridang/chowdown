@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { formatQuantity, parseRecipe } from '@/domain/cooklang';
+import { formatQuantity, parseRecipe } from '@/domain/pure/cooklang';
 
 describe('formatQuantity', () => {
   it('combines quantity and units', () => {

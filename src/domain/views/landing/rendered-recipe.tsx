@@ -1,7 +1,7 @@
 import { Difficulty, TintTile } from '@/domain/views/recipes';
 import { Eyebrow } from '@/lib/ui';
 
-import { duration, sentenceCase } from '@/domain/util/text';
+import { duration, sentenceCase } from '@/domain/pure/util/text';
 import { ClockIcon, ServingsIcon } from '../site/icons';
 import { WindowFrame } from './window-frame';
 import type { SampleRecipe } from './demo-recipes';

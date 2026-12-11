@@ -14,8 +14,8 @@
  * model's context.
  */
 
-import { countOf } from '@/domain/format';
-import type { StepToken } from '@/domain/cooklang';
+import { countOf } from '@/domain/pure/format';
+import type { StepToken } from '@/domain/pure/cooklang';
 import type { RecipeCardData, RecipeListItem } from '@/domain/mcp/ui-types';
 
 const START_SPACE_STAR_HYPHEN = /^\s*-{3,}/u;

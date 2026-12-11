@@ -10,9 +10,9 @@
 
 import { upsertEmbedding } from '@/domain/db/embeddings';
 import { listUnembeddedRecipes } from '@/domain/db/recipes';
-import { parseRecipe, recipeDisplayName } from '@/domain/cooklang';
+import { parseRecipe, recipeDisplayName } from '@/domain/pure/cooklang';
 import { buildEmbeddingText, embedText } from '@/domain/recipe/embeddings';
-import { mapSequentially } from '@/domain/async';
+import { mapSequentially } from '@/domain/pure/async';
 import { refreshSimilarLists } from '@/domain/recipe/similar';
 import type { Database } from '@/domain/db/client';
 

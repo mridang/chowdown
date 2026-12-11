@@ -1,6 +1,6 @@
 import { Tag } from '@/domain/views/site';
 import { Eyebrow } from '@/lib/ui';
-import { sentenceCase } from '@/domain/util/text';
+import { sentenceCase } from '@/domain/pure/util/text';
 import type { ReactElement } from 'react';
 
 /** The most keywords shown; a recipe can carry dozens, and a long row is noise. */

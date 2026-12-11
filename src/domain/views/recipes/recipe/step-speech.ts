@@ -1,5 +1,5 @@
 import { AMOUNT_PATTERN, parseAmount } from './amount';
-import type { StepToken } from '@/domain/cooklang';
+import type { StepToken } from '@/domain/pure/cooklang';
 
 const WHITESPACE_RUN = /\s+/u;
 const TRAILING_DOT = /\.$/u;

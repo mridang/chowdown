@@ -22,7 +22,7 @@ import { asc, eq } from 'drizzle-orm';
 
 import { DriveNotConnectedError } from '@/domain/auth/drive-access';
 import { recipes } from '@/domain/db/schema';
-import { recipeDisplayName } from '@/domain/cooklang';
+import { recipeDisplayName } from '@/domain/pure/cooklang';
 import { getDatabase } from '@/domain/db/client';
 import {
   ERROR_INTERNAL,

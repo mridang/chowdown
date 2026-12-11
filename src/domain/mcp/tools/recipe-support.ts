@@ -24,8 +24,8 @@ import {
   rangeText,
 } from '@/domain/mcp/tool-text';
 import { resolveFile } from '@/domain/recipe/match';
-import { recipeDisplayName } from '@/domain/cooklang';
-import { countOf, foldText } from '@/domain/format';
+import { recipeDisplayName } from '@/domain/pure/cooklang';
+import { countOf, foldText } from '@/domain/pure/format';
 import {
   errorResult,
   McpTool,
@@ -37,7 +37,7 @@ import {
 import type { ToolArgs, ToolResult } from '@/domain/mcp/kit';
 import type { DriveFile } from '@/domain/drive/api';
 import type { DriveContext, ToolServices } from '@/domain/mcp/tool-services';
-import type { parseRecipe } from '@/domain/cooklang';
+import type { parseRecipe } from '@/domain/pure/cooklang';
 import type { ScenarioToolName } from '@/domain/mcp/scenarios';
 import type { ToolContent } from '@/domain/mcp/tool-context';
 import type { User } from '@/domain/db/users';

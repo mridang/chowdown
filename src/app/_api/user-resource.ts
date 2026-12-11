@@ -6,7 +6,7 @@
  * is read-only; the measurement system is the one editable preference.
  */
 
-import { listOr } from '@/domain/format';
+import { listOr } from '@/domain/pure/format';
 import type { User } from '@/domain/db/users';
 
 /** The measurement systems a user can prefer. */

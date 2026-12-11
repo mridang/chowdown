@@ -7,7 +7,7 @@
  * our database.
  */
 
-import { decryptSecret } from '@/domain/crypto';
+import { decryptSecret } from '@/domain/pure/crypto';
 import { runtime } from '@/lib/cloudflare';
 import { errorMessage, logError } from '@/utils/log';
 import { revokeToken } from '@/domain/auth/drive-oauth';

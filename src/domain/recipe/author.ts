@@ -20,9 +20,9 @@
  * readers are linear, and the model is shown data, never instructions.
  */
 
-import { safeJsonParse } from '@/domain/util/json';
+import { safeJsonParse } from '@/domain/pure/util/json';
 import { errorMessage, logError } from '@/utils/log';
-import { upsertMetadata } from '@/domain/cooklang';
+import { upsertMetadata } from '@/domain/pure/cooklang';
 import { decodeEntities, visibleText } from '@/domain/recipe/html-text';
 import { scanHtml } from '@/domain/recipe/import-html-scan';
 

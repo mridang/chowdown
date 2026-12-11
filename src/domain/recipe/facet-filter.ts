@@ -11,7 +11,7 @@
  * and any tag value.
  */
 
-import { compareText, foldText } from '@/domain/format';
+import { compareText, foldText } from '@/domain/pure/format';
 import { FACETS } from '@/domain/recipe/taxonomy';
 import type { RecipeTags } from '@/domain/recipe/tag-index';
 

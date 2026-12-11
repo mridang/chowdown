@@ -12,7 +12,7 @@ import {
 } from '@/domain/views/site';
 import { Button, Card } from '@/lib/ui';
 
-import { countOf } from '@/domain/format';
+import { countOf } from '@/domain/pure/format';
 import { problemMessage } from '@/domain/views/api';
 import { savedCard } from '@/domain/recipe/saved-card';
 

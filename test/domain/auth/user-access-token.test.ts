@@ -9,7 +9,7 @@ import {
 
 import { z } from 'zod';
 
-import { encryptSecret } from '@/domain/crypto';
+import { encryptSecret } from '@/domain/pure/crypto';
 import { DriveNotConnectedError } from '@/domain/auth/drive-access';
 import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
 import {

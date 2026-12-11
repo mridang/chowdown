@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { parseRecipe } from '@/domain/cooklang';
+import { parseRecipe } from '@/domain/pure/cooklang';
 
 import {
   extractOgImage,

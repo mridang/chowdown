@@ -1,4 +1,4 @@
-import { countOf } from '@/domain/format';
+import { countOf } from '@/domain/pure/format';
 
 /**
  * @packageDocumentation

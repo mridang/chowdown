@@ -4,7 +4,7 @@ import {
   decryptSecret,
   encryptSecret,
   generateKeyBase64,
-} from '@/domain/crypto';
+} from '@/domain/pure/crypto';
 
 /** Matches key bit length. */
 const KEY_BIT_LENGTH = /256-bit/u;

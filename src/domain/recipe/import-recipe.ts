@@ -14,7 +14,7 @@
  *      import that saved metadata but no recipe) or create a new file.
  */
 
-import { parseRecipe } from '@/domain/cooklang';
+import { parseRecipe } from '@/domain/pure/cooklang';
 import { withImages } from '@/domain/recipe/media';
 import { hasRecipeBody } from '@/domain/recipe/to-cooklang';
 import type { ConversionOptions } from '@/domain/recipe/to-cooklang';

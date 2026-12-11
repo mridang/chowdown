@@ -7,7 +7,7 @@ import { Button, Card } from '@/lib/ui';
 
 import { accessLabel } from '@/domain/connected-apps';
 import { imageSrc } from '@/domain/images/cloudflare';
-import { relativeTime } from '@/domain/format';
+import { relativeTime } from '@/domain/pure/format';
 import type { ConnectedApp } from '@/domain/connected-apps';
 import type { ReactElement } from 'react';
 

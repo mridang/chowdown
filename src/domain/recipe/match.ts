@@ -9,8 +9,8 @@
  * finds "Crème brûlée".
  */
 
-import { foldText } from '@/domain/format';
-import { recipeDisplayName } from '@/domain/cooklang';
+import { foldText } from '@/domain/pure/format';
+import { recipeDisplayName } from '@/domain/pure/cooklang';
 import type { DriveFile } from '@/domain/drive/api';
 
 /** What a reference to a recipe turned out to mean. */

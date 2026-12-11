@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { recipeToJsonLd, toIsoDuration } from '@/domain/recipe/schema-org';
-import type { ParsedRecipe } from '@/domain/cooklang';
+import type { ParsedRecipe } from '@/domain/pure/cooklang';
 
 describe('toIsoDuration', () => {
   it('parses minutes', () => {

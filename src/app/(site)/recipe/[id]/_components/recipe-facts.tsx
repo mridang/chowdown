@@ -10,7 +10,7 @@ import {
 } from '@/domain/views/site';
 import { Difficulty, Fact } from '@/domain/views/recipes';
 
-import { duration, sentenceCase } from '@/domain/util/text';
+import { duration, sentenceCase } from '@/domain/pure/util/text';
 import { firstTag } from '@/domain/recipe/first-tag';
 import type { ReactElement, ReactNode } from 'react';
 import type { RecipeTags } from '@/domain/recipe/tag-index';

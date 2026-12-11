@@ -7,7 +7,7 @@ import {
   withImages,
 } from '@/domain/recipe/media';
 import urls from '../../fixtures/insecure-urls.json' with { type: 'json' };
-import type { ParsedRecipe } from '@/domain/cooklang';
+import type { ParsedRecipe } from '@/domain/pure/cooklang';
 
 function recipe(metadata: [string, string][]): ParsedRecipe {
   return { title: 'X', metadata, ingredients: [], cookware: [], steps: [] };
