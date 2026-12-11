@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { toneFor } from '@/domain/recipe/card-style';
+import { toneFor } from '@/domain/modules/recipes/card-style';
 import { savedCard } from '@/domain/recipe/saved-card';
 
 const SAVED = {

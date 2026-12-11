@@ -19,10 +19,9 @@ import {
   noteResource,
   parseNoteInput,
 } from '@/app/_api/note-resource';
-import { getRecipeByFileId } from '@/domain/db/recipes';
 import { extractNotes, removeNote, replaceNote } from '@/domain/pure/cooklang';
 import { mutateRecipeForUser } from '@/domain/recipe/mutate-recipe-live';
-import { getDatabase } from '@/domain/db/client';
+import { services } from '@/domain/services';
 
 /** The context Next.js hands these handlers: the recipe id and the note's position. */
 interface NoteContext {
@@ -42,7 +41,7 @@ export async function GET(
     return auth.response;
   }
   const { id, note_id: noteId } = await params;
-  const row = await getRecipeByFileId(getDatabase(), auth.value, id);
+  const row = await services().recipes.recipes.findByFileId(auth.value, id);
   const index = noteIndex(noteId);
   const note =
     row && index !== undefined ? extractNotes(row.source)[index] : undefined;

@@ -22,10 +22,9 @@ import {
 } from '@/domain/http/api';
 import { settleMutation } from '@/app/_api/mutation-response';
 import { noteResource, parseNoteInput } from '@/app/_api/note-resource';
-import { getRecipeByFileId } from '@/domain/db/recipes';
 import { appendNote, extractNotes } from '@/domain/pure/cooklang';
 import { mutateRecipeForUser } from '@/domain/recipe/mutate-recipe-live';
-import { getDatabase } from '@/domain/db/client';
+import { services } from '@/domain/services';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,7 +60,7 @@ const notesCollection = new ApiController<NotesContext>({
       if (!auth.ok) {
         return auth.response;
       }
-      const row = await getRecipeByFileId(getDatabase(), auth.value, id);
+      const row = await services().recipes.recipes.findByFileId(auth.value, id);
       if (!row) {
         return problems.notFound('recipe');
       }

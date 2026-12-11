@@ -9,7 +9,7 @@ import {
   getUserAccessToken,
   updateRecipeFile,
 } from '@/domain/facade/drive';
-import { getRecipeByFileId } from '@/domain/db/recipes';
+import { RecipeRepository } from '@/domain/modules/recipes';
 import { getDatabase } from '@/domain/db/client';
 import { mutateRecipe } from '@/domain/recipe/mutate-recipe';
 import { indexRecipeWrite } from '@/domain/recipe/tag-index';
@@ -55,7 +55,8 @@ export interface MutateLiveDeps {
 const liveDeps: MutateLiveDeps = {
   database: getDatabase,
   accessToken: getUserAccessToken,
-  findRecipe: getRecipeByFileId,
+  findRecipe: async (db, userId, fileId) =>
+    new RecipeRepository(db).findByFileId(userId, fileId),
   readFile: getFileContent,
   writeFile: updateRecipeFile,
   index: async (db, userId, fileId, name, source) =>

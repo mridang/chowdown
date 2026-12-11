@@ -10,12 +10,51 @@
  * forgotten: if Drive refuses, nothing local changes and the recipe stays put.
  */
 
+import { and, eq } from 'drizzle-orm';
 import { getUserAccessToken, trashRecipeFile } from '@/domain/facade/drive';
-import { deleteRecipeData, getRecipeByFileId } from '@/domain/db/recipes';
+
+import {
+  RecipeRepository,
+  recipeDeleteStatements,
+} from '@/domain/modules/recipes';
+import { embeddings, favourites } from '@/domain/db/schema';
 import { getDatabase } from '@/domain/db/client';
 import { refreshSimilarLists } from '@/domain/recipe/similar';
 import type { User } from '@/domain/modules/identity/users';
 import type { Database } from '@/domain/db/client';
+
+/**
+ * Forget one recipe everywhere the cache holds it: the recipe row, its photo
+ * addresses (the recipes module), its embedding and the user's heart, in a
+ * single D1 round trip.
+ */
+export async function deleteRecipeData(
+  db: Database,
+  userId: number,
+  driveFileId: string,
+): Promise<void> {
+  const [recipe, images] = recipeDeleteStatements(db, userId, driveFileId);
+  await db.batch([
+    recipe,
+    images,
+    db
+      .delete(embeddings)
+      .where(
+        and(
+          eq(embeddings.user_id, userId),
+          eq(embeddings.drive_file_id, driveFileId),
+        ),
+      ),
+    db
+      .delete(favourites)
+      .where(
+        and(
+          eq(favourites.user_id, userId),
+          eq(favourites.drive_file_id, driveFileId),
+        ),
+      ),
+  ]);
+}
 
 /** The side effects a delete needs, injected so the logic is testable. */
 export interface DeleteDeps {
@@ -80,7 +119,8 @@ export interface DeleteLiveDeps {
 const liveDeps: DeleteLiveDeps = {
   database: getDatabase,
   accessToken: getUserAccessToken,
-  findRecipe: getRecipeByFileId,
+  findRecipe: async (db, userId, fileId) =>
+    new RecipeRepository(db).findByFileId(userId, fileId),
   trashFile: trashRecipeFile,
   deleteData: deleteRecipeData,
   refreshSimilar: refreshSimilarLists,

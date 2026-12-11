@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import { indexUnindexedRecipes } from '@/domain/db/recipe-images';
-import { upsertRecipe } from '@/domain/db/recipes';
+import { RecipeRepository } from '@/domain/modules/recipes';
 import { userHasCover } from '@/domain/images/cover-ownership';
 import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
 import { sqliteDatabase } from '../../fixtures/db/sqlite-db';
@@ -104,7 +103,7 @@ describe('userHasCover with the recipe_images index', () => {
 
   /** Cache a recipe the way a sync does, so it is indexed. */
   const save = async (userId: number, fileId: string, source: string) =>
-    upsertRecipe(database.db, {
+    new RecipeRepository(database.db).upsert({
       user_id: userId,
       drive_file_id: fileId,
       name: `${fileId}.cook`,
@@ -172,7 +171,7 @@ describe('userHasCover with the recipe_images index', () => {
           return original(statements);
         },
       );
-    await indexUnindexedRecipes(database.db, 1);
+    await new RecipeRepository(database.db).indexImages(1);
     expect(await userHasCover(database.db, 1, OTHER)).toBe(true);
     expect(await userHasCover(database.db, 1, PHOTO)).toBe(false);
   });

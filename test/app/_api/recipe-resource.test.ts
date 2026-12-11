@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { recipeSummary } from '@/app/_api/recipe-resource';
 import { aRecipe } from '../../fixtures/recipe';
-import type { Recipe } from '@/domain/db/recipes';
+import type { Recipe } from '@/domain/modules/recipes';
 
 const row = (tags: string | null): Recipe =>
   aRecipe({

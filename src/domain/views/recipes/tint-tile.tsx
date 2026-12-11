@@ -1,7 +1,7 @@
 import { PanIcon } from '@/domain/views/site';
 import { cn } from '@/lib/ui';
 import type { ReactElement } from 'react';
-import type { Tone } from '@/domain/recipe/card-style';
+import type { Tone } from '@/domain/modules/recipes/card-style';
 
 /** Soft tints, so a missing photo is a quiet block of colour and not a loud one. */
 const TINTS: Readonly<Record<Tone, string>> = {

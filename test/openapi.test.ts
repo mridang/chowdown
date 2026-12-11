@@ -12,7 +12,7 @@ import {
 } from '@jest/globals';
 
 import { isObject } from '@/domain/http/api/json';
-import { createRecipeImport } from '@/domain/db/recipe-imports';
+import { createRecipeImport } from '@/domain/modules/recipes/imports';
 import { getDatabase } from '@/domain/db/client';
 import { SCOPE_READ } from '@/domain/mcp/app';
 import { appendNote } from '@/domain/pure/cooklang';
@@ -25,8 +25,8 @@ import {
 } from './app/api/world';
 import { fakeHeaders } from './domain/modules/identity/auth-test-kit';
 import type { World } from './app/api/world';
-import type { ImportItem } from '@/domain/recipe/prepare-import';
-import type { ImportUnit } from '@/domain/recipe/import-blob';
+import type { ImportItem } from '@/domain/modules/recipes/model';
+import type { ImportUnit } from '@/domain/modules/recipes/import-blob';
 
 const collator = new Intl.Collator();
 

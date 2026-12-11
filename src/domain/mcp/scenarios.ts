@@ -11,10 +11,10 @@
 import { DriveNotConnectedError } from '@/domain/modules/drive/access';
 import { compareText, countOf, foldText, listAnd } from '@/domain/pure/format';
 import { parseRecipe, recipeDisplayName } from '@/domain/pure/cooklang';
-import { DIET_TYPES, suitableFor } from '@/domain/recipe/diet-type';
-import { minutesOf } from '@/domain/recipe/minutes';
+import { DIET_TYPES, suitableFor } from '@/domain/modules/recipes/diet-type';
+import { minutesOf } from '@/domain/modules/recipes/minutes';
 import { matchRecipe, rankMatches } from '@/domain/recipe/pantry-match';
-import { FACETS, facet } from '@/domain/recipe/taxonomy';
+import { FACETS, facet } from '@/domain/modules/recipes/taxonomy';
 import { rowTags } from '@/domain/recipe/tag-index';
 import { pantryOf } from '@/domain/mcp/pantry-input';
 import {
@@ -27,9 +27,9 @@ import {
 import { pastTheEnd, plainTitle, rangeText } from '@/domain/mcp/tool-text';
 import type { RecipeTags } from '@/domain/recipe/tag-index';
 import type { PantryMatch } from '@/domain/recipe/pantry-match';
-import type { DietType } from '@/domain/recipe/diet-type';
+import type { DietType } from '@/domain/modules/recipes/diet-type';
 import type { ParsedRecipe } from '@/domain/pure/cooklang';
-import type { Recipe } from '@/domain/db/recipes';
+import type { Recipe } from '@/domain/modules/recipes';
 
 const WHITESPACE_RUN = /\s+/u;
 

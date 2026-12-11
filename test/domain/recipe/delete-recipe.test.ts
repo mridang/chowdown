@@ -2,6 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 
 import {
   deleteRecipe,
+  deleteRecipeData,
   deleteRecipeForUser,
 } from '@/domain/recipe/delete-recipe';
 import { aUser } from '../../fixtures/user';
@@ -91,5 +92,13 @@ describe('deleteRecipeForUser', () => {
     const { deps, calls } = liveDeps([]);
     expect(await deleteRecipeForUser(user, 'abc', deps)).toBe('not-found');
     expect(calls).toEqual([]);
+  });
+});
+
+describe('deleteRecipeData', () => {
+  it('clears the recipe, its photo addresses, its embedding and its heart in one batch', async () => {
+    const { db, batches } = fakeDb();
+    await deleteRecipeData(db, 1, 'abc');
+    expect(batches[0]).toHaveLength(4);
   });
 });

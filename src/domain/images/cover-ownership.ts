@@ -8,10 +8,7 @@
  * pages ever ask for.
  */
 
-import {
-  hasIndexedImage,
-  indexUnindexedRecipes,
-} from '@/domain/db/recipe-images';
+import { RecipeRepository } from '@/domain/modules/recipes';
 import type { Database } from '@/domain/db/client';
 
 /**
@@ -31,10 +28,11 @@ export async function userHasCover(
   userId: number,
   url: string,
 ): Promise<boolean> {
-  if (await hasIndexedImage(db, userId, url)) {
+  const images = new RecipeRepository(db);
+  if (await images.hasImage(userId, url)) {
     return true;
   }
-  return (await indexUnindexedRecipes(db, userId)) > 0
-    ? hasIndexedImage(db, userId, url)
+  return (await images.indexImages(userId)) > 0
+    ? images.hasImage(userId, url)
     : false;
 }

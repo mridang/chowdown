@@ -34,6 +34,11 @@ import {
   logSecurityEvent,
   sanitiseDisplayName,
 } from '@/domain/modules/oauth';
+import {
+  ImportRepository,
+  RecipeRepository,
+  RecipeService,
+} from '@/domain/modules/recipes';
 import type { AccountEraser } from '@/domain/workflows';
 import type { DriveAccounts, DriveSecrets } from '@/domain/modules/drive';
 import type {
@@ -48,6 +53,7 @@ export interface Services {
   /** Erases a person from the database; see the `deleteAccount` workflow. */
   readonly accountEraser: AccountEraser;
   readonly identity: IdentityService;
+  readonly recipes: RecipeService;
 }
 
 /** How a connected app is named and its end recorded, from the oauth module. */
@@ -119,6 +125,14 @@ class RequestServices implements Services {
         this.identity.users.clearRefreshToken(userId, onlyIf),
     };
     return new DriveService(accounts, driveSecrets, accessTokens);
+  }
+
+  get recipes(): RecipeService {
+    const db = getDatabase();
+    return new RecipeService(
+      new RecipeRepository(db),
+      new ImportRepository(db),
+    );
   }
 
   get accountEraser(): AccountEraser {

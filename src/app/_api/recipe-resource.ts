@@ -12,11 +12,11 @@ import {
   recipeDisplayName,
   sourceUrlOf,
 } from '@/domain/pure/cooklang';
-import { extractMedia } from '@/domain/recipe/media';
+import { extractMedia } from '@/domain/modules/recipes/media';
 import { rowTags } from '@/domain/recipe/tag-index';
 import type { StepToken } from '@/domain/pure/cooklang';
 import type { RecipeTags } from '@/domain/recipe/tag-index';
-import type { Recipe } from '@/domain/db/recipes';
+import type { Recipe } from '@/domain/modules/recipes';
 
 /** What list endpoints return for each recipe. */
 export interface RecipeSummary {

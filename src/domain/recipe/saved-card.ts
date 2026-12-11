@@ -10,8 +10,12 @@
 
 import { isObject } from '@/domain/http/api/json';
 import { domainOf, parseRecipe } from '@/domain/pure/cooklang';
-import { minutesOf } from '@/domain/recipe/minutes';
-import { cleanTitle, levelOf, toneFor } from '@/domain/recipe/card-style';
+import { minutesOf } from '@/domain/modules/recipes/minutes';
+import {
+  cleanTitle,
+  levelOf,
+  toneFor,
+} from '@/domain/modules/recipes/card-style';
 import type { CardRecipe } from '@/domain/recipe/card-data';
 
 /** The value if it is text, otherwise nothing. */

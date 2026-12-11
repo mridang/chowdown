@@ -9,7 +9,7 @@
 import type {
   RecipeImport,
   RecipeImportListing,
-} from '@/domain/db/recipe-imports';
+} from '@/domain/modules/recipes';
 import type { CursorPosition } from '@/domain/http/api';
 
 /** Largest pasted blob accepted, in characters. */

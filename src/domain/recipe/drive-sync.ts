@@ -13,12 +13,12 @@ import {
   listRecipeFiles,
 } from '@/domain/facade/drive';
 import { deleteOrphanEmbeddings } from '@/domain/db/embeddings';
-import { deleteRecipesNotIn, listSyncRecipes } from '@/domain/db/recipes';
+import { RecipeRepository } from '@/domain/modules/recipes';
 import { setRecipesFolderId } from '@/domain/modules/identity/users';
 import { getDatabase } from '@/domain/db/client';
 import { syncRecipeTags } from '@/domain/recipe/tag-index';
 import type { User } from '@/domain/modules/identity/users';
-import type { SyncRecipeRow } from '@/domain/db/recipes';
+import type { SyncRecipeRow } from '@/domain/modules/recipes';
 import type { DriveFile } from '@/domain/modules/drive/api';
 import type { Database } from '@/domain/db/client';
 
@@ -79,13 +79,14 @@ const liveDeps: DriveSyncDeps = {
   ensureFolder: ensureRecipesFolder,
   rememberFolder: setRecipesFolderId,
   listFiles: listRecipeFiles,
-  listCached: listSyncRecipes,
+  listCached: async (db, userId) =>
+    new RecipeRepository(db).listCachedRows(userId),
   syncTags: async (user, files, token, cached) => {
     await syncRecipeTags(user, files, token, undefined, cached);
   },
   // The database helper takes a plain array; hand it a copy of ours.
   pruneRecipes: async (db, userId, keep, since, cached) =>
-    deleteRecipesNotIn(db, userId, [...keep], since, cached),
+    new RecipeRepository(db).deleteNotIn(userId, [...keep], since, cached),
   pruneEmbeddings: deleteOrphanEmbeddings,
 };
 

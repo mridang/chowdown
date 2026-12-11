@@ -12,7 +12,7 @@
  */
 
 import { compareText, foldText } from '@/domain/pure/format';
-import { FACETS } from '@/domain/recipe/taxonomy';
+import { FACETS } from '@/domain/modules/recipes/taxonomy';
 import type { RecipeTags } from '@/domain/recipe/tag-index';
 
 const WHITESPACE_RUN = /\s+/u;

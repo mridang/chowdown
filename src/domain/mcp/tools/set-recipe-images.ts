@@ -17,7 +17,7 @@ import {
   RECIPE_CARD_OUTPUT_SCHEMA,
   RECIPE_REFERENCE,
 } from '@/domain/mcp/tools/schemas';
-import { validImageUrls, withImages } from '@/domain/recipe/media';
+import { validImageUrls, withImages } from '@/domain/modules/recipes/media';
 import { removeMetadata } from '@/domain/pure/cooklang';
 import { errorResult, McpTool, writes } from '@/domain/mcp/kit';
 import type { ToolContent, ToolContext } from '@/domain/mcp/tool-context';

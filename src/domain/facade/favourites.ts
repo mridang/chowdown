@@ -11,7 +11,6 @@
 
 import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
-import { getRecipeByFileId } from '@/domain/db/recipes';
 import { isDriveConnected } from '@/domain/modules/drive';
 import {
   FavouriteRepository,
@@ -40,7 +39,7 @@ export function favourites(): FavouriteService {
     write: async (fileId, source, token) =>
       drive.updateRecipeFile(fileId, source, token),
     refresh: async (userId, fileId, source) => {
-      const row = await getRecipeByFileId(db, userId, fileId);
+      const row = await services().recipes.recipes.findByFileId(userId, fileId);
       if (row) {
         // A one-line metadata change doesn't alter what the recipe means, so
         // skip re-embedding it.

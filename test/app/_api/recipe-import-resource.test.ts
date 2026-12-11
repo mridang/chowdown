@@ -8,7 +8,7 @@ import {
   parseImportInput,
 } from '@/app/_api/recipe-import-resource';
 import { compareNewestFirst } from '@/app/_api/newest-first';
-import type { RecipeImport } from '@/domain/db/recipe-imports';
+import type { RecipeImport } from '@/domain/modules/recipes';
 
 const imported: RecipeImport = {
   id: 'abc',

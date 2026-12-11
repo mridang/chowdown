@@ -11,17 +11,17 @@
  * this is purely a tags-by-id lookup.
  */
 
-import { listSyncRecipes, upsertRecipe } from '@/domain/db/recipes';
+import { RecipeRepository } from '@/domain/modules/recipes';
 import { getFileContent } from '@/domain/facade/drive';
 import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
 import { parseRecipe } from '@/domain/pure/cooklang';
 import { embedRecipe } from '@/domain/recipe/embed-write';
 import { mapSequentially } from '@/domain/pure/async';
-import { classifyDietType } from '@/domain/recipe/diet-type';
-import { canonicalValue, facet } from '@/domain/recipe/taxonomy';
+import { classifyDietType } from '@/domain/modules/recipes/diet-type';
+import { canonicalValue, facet } from '@/domain/modules/recipes/taxonomy';
 import type { ParsedRecipe } from '@/domain/pure/cooklang';
-import type { Recipe } from '@/domain/db/recipes';
+import type { Recipe } from '@/domain/modules/recipes';
 import type { DriveFile } from '@/domain/modules/drive/api';
 import type { User } from '@/domain/modules/identity/users';
 import type { Database } from '@/domain/db/client';
@@ -106,7 +106,7 @@ export async function indexRecipeWrite(
   options: Readonly<{ embed?: boolean }> = {},
 ): Promise<void> {
   const parsed = parseRecipe(source, name);
-  await upsertRecipe(db, {
+  await new RecipeRepository(db).upsert({
     user_id: userId,
     drive_file_id: driveFileId,
     name,
@@ -178,15 +178,16 @@ export interface TagSyncDeps {
   readonly save: (db: Database, row: RecipeRow) => Promise<void>;
 }
 
-/** The fields {@link upsertRecipe} takes for one cached recipe. */
-type RecipeRow = Parameters<typeof upsertRecipe>[1];
+/** The fields {@link RecipeRepository.upsert} takes for one cached recipe. */
+type RecipeRow = Parameters<RecipeRepository['upsert']>[0];
 
 /** The real database and Drive. */
 const liveSyncDeps: TagSyncDeps = {
   database: getDatabase,
-  listCached: listSyncRecipes,
+  listCached: async (db, userId) =>
+    new RecipeRepository(db).listCachedRows(userId),
   readFile: getFileContent,
-  save: upsertRecipe,
+  save: async (db, input) => new RecipeRepository(db).upsert(input),
 };
 
 /**

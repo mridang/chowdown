@@ -9,31 +9,19 @@
  * whole import.
  */
 
-import { withAuthor } from '@/domain/recipe/author';
+import { withAuthor } from '@/domain/modules/recipes/author';
 import { parseRecipe } from '@/domain/pure/cooklang';
-import { fetchPage, PageFetchError } from '@/domain/recipe/fetch-page';
-import { MAX_IMPORT_UNITS } from '@/domain/recipe/import-blob';
+import { fetchPage, PageFetchError } from '@/domain/modules/recipes/fetch-page';
+import { MAX_IMPORT_UNITS } from '@/domain/modules/recipes/import-blob';
 import { mapSequentially } from '@/domain/pure/async';
 import { tagCookSourceBestEffort } from '@/domain/recipe/tagging';
 import {
   ConversionError,
   convertToCooklang,
   hasRecipeBody,
-} from '@/domain/recipe/to-cooklang';
-import type { ImportUnit } from '@/domain/recipe/import-blob';
-
-/** One prepared unit of an import. */
-export interface ImportItem {
-  /** The page it came from, for links. */
-  readonly source_url?: string;
-  /** Suggested name (the parsed title), or the link/label when it failed. */
-  readonly title: string;
-  readonly status: 'DRAFT' | 'FAILED';
-  /** The generated Cooklang, editable before it is saved as a recipe. */
-  readonly cooklang?: string;
-  /** Why it failed, for a failed item. */
-  readonly problem?: string;
-}
+} from '@/domain/modules/recipes/to-cooklang';
+import type { ImportItem } from '@/domain/modules/recipes/model';
+import type { ImportUnit } from '@/domain/modules/recipes/import-blob';
 
 /**
  * Why a unit failed, in a fixed vocabulary: `fetch failed (403)`, `timed out`,

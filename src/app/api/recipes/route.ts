@@ -24,10 +24,10 @@ import {
   getUserAccessToken,
   recipesFolderFor,
 } from '@/domain/facade/drive';
-import { findRecipeBySourceUrl } from '@/domain/db/recipes';
 import { sourceUrlOf } from '@/domain/pure/cooklang';
 import { indexRecipeWrite } from '@/domain/recipe/tag-index';
 import { getDatabase } from '@/domain/db/client';
+import { services } from '@/domain/services';
 import { appOrigins } from '@/lib/cloudflare';
 import type { DriveFile } from '@/domain/modules/drive/api';
 import type { User } from '@/domain/modules/identity/users';
@@ -95,7 +95,7 @@ const recipesCollection = new ApiController()
       const db = getDatabase();
       const sourceUrl = sourceUrlOf(input.cooklang);
       const existing = sourceUrl
-        ? await findRecipeBySourceUrl(db, user.id, sourceUrl)
+        ? await services().recipes.recipes.findBySourceUrl(user.id, sourceUrl)
         : undefined;
       if (existing) {
         return sendRecipe(request, user.id, existing.drive_file_id, 200, {

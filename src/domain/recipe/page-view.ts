@@ -8,9 +8,9 @@
  * doesn't already show.
  */
 
-import { facet } from '@/domain/recipe/taxonomy';
+import { facet } from '@/domain/modules/recipes/taxonomy';
 import { FAVOURITE_KEY } from '@/domain/modules/favourites/tag';
-import { MEDIA_META_KEYS } from '@/domain/recipe/media';
+import { MEDIA_META_KEYS } from '@/domain/modules/recipes/media';
 import {
   convertQuantity,
   isUnitSystem,

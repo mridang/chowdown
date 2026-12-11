@@ -7,7 +7,7 @@
  */
 
 import { getRecipePageRows } from '@/domain/db/recipe-page';
-import { recipeToJsonLd } from '@/domain/recipe/schema-org';
+import { recipeToJsonLd } from '@/domain/modules/recipes/schema-org';
 import { parseRecipe } from '@/domain/pure/cooklang';
 import { getDatabase } from '@/domain/db/client';
 import { entityTag, ifNoneMatchHit, problems } from '@/domain/http/api';

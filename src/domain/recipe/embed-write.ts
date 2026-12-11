@@ -9,7 +9,7 @@
  */
 
 import { upsertEmbedding } from '@/domain/db/embeddings';
-import { listUnembeddedRecipes } from '@/domain/db/recipes';
+import { RecipeRepository } from '@/domain/modules/recipes';
 import { parseRecipe, recipeDisplayName } from '@/domain/pure/cooklang';
 import { buildEmbeddingText, embedText } from '@/domain/recipe/embeddings';
 import { mapSequentially } from '@/domain/pure/async';
@@ -57,7 +57,8 @@ export interface EmbedWriteDeps {
 
 /** The real thing. */
 const liveDeps: EmbedWriteDeps = {
-  listMissing: listUnembeddedRecipes,
+  listMissing: async (db, userId, limit) =>
+    new RecipeRepository(db).listUnembedded(userId, limit),
   save: upsertEmbedding,
   embed: embedText,
   refreshLists: refreshSimilarLists,

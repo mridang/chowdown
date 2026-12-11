@@ -8,7 +8,7 @@
 
 import { and, eq, inArray, sql } from 'drizzle-orm';
 
-import { chunked } from '@/domain/db/chunk';
+import { chunked } from '@/domain/pure/util/chunk';
 import { embeddings, recipes } from '@/domain/db/schema';
 import type { Database } from '@/domain/db/client';
 

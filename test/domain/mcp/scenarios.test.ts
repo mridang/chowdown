@@ -9,7 +9,7 @@ import {
 } from '@/domain/mcp/scenarios';
 import { aRecipe } from '../../fixtures/recipe';
 import type { ScenarioDeps, ScenarioRecipe } from '@/domain/mcp/scenarios';
-import type { Recipe } from '@/domain/db/recipes';
+import type { Recipe } from '@/domain/modules/recipes';
 
 const recipe = (
   name: string,

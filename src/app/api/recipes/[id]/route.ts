@@ -24,7 +24,7 @@ import {
 import { sendRecipe } from '@/app/_api/recipe-response';
 import { deleteRecipeForUser } from '@/domain/recipe/delete-recipe';
 import { mutateRecipeForUser } from '@/domain/recipe/mutate-recipe-live';
-import { applyRecipePatch } from '@/domain/recipe/recipe-patch';
+import { applyRecipePatch } from '@/domain/modules/recipes/recipe-patch';
 import type { IdContext } from '@/domain/http/api';
 import type { MutateOutcome } from '@/domain/recipe/mutate-recipe';
 

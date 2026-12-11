@@ -26,7 +26,6 @@ import { indexRecipeWrite } from '@/domain/recipe/tag-index';
 import { isUnitSystem } from '@/domain/pure/cooklang';
 import { DriveNotConnectedError } from '@/domain/modules/drive/access';
 import { listEmbeddings } from '@/domain/db/embeddings';
-import { findRecipeBySourceUrl, listRecipesByUser } from '@/domain/db/recipes';
 import { setUserUnits } from '@/domain/modules/identity/users';
 import { embedText } from '@/domain/recipe/embeddings';
 import { syncFromDrive } from '@/domain/recipe/drive-sync';
@@ -35,7 +34,10 @@ import {
   tagCookSource,
   tagCookSourceBestEffort,
 } from '@/domain/recipe/tagging';
-import { addMissingCover, convertImport } from '@/domain/recipe/to-cooklang';
+import {
+  addMissingCover,
+  convertImport,
+} from '@/domain/modules/recipes/to-cooklang';
 import { DAILY_BUDGETS } from '@/domain/modules/budget';
 import { favourites } from '@/domain/facade/favourites';
 import { services } from '@/domain/services';
@@ -44,9 +46,9 @@ import { getDatabase } from '@/domain/db/client';
 import { errorMessage, logError } from '@/utils/log';
 import { BackendFailureError } from '@/domain/mcp/kit';
 import type { ScenarioDeps } from '@/domain/mcp/scenarios';
-import type { ConversionOptions } from '@/domain/recipe/to-cooklang';
+import type { ConversionOptions } from '@/domain/modules/recipes/to-cooklang';
 import type { UnitSystem } from '@/domain/pure/cooklang';
-import type { ExistingRecipe } from '@/domain/recipe/import-recipe';
+import type { ExistingRecipe } from '@/domain/modules/recipes/import-recipe';
 import type { User } from '@/domain/modules/identity/users';
 import type { EmbeddingRow } from '@/domain/db/embeddings';
 import type { DriveFile } from '@/domain/modules/drive/api';
@@ -342,7 +344,7 @@ export const liveToolServices: ToolServices = {
     guarded('the AI model', async () => embedText(runtime.env(), text)),
   findImported: async (userId, url) =>
     guarded('the recipe database', async () => {
-      const row = await findRecipeBySourceUrl(getDatabase(), userId, url);
+      const row = await services().recipes.recipes.findBySourceUrl(userId, url);
       return row
         ? { id: row.drive_file_id, name: row.name, source: row.source }
         : undefined;
@@ -372,7 +374,7 @@ export const liveToolServices: ToolServices = {
   scenario: (user) => ({
     rows: async () =>
       guarded('the recipe database', async () =>
-        listRecipesByUser(getDatabase(), user.id),
+        services().recipes.recipes.listByUser(user.id),
       ),
     favouriteIds: async () =>
       guarded('the recipe database', async () => favourites().listIds(user.id)),

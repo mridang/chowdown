@@ -34,13 +34,12 @@ import {
   parseImportInput,
 } from '@/app/_api/recipe-import-resource';
 import {
-  createRecipeImport,
-  listRecipeImportSummaries,
-} from '@/domain/db/recipe-imports';
-import { MAX_IMPORT_UNITS, planImport } from '@/domain/recipe/import-blob';
+  MAX_IMPORT_UNITS,
+  planImport,
+} from '@/domain/modules/recipes/import-blob';
 import { prepareImport } from '@/domain/recipe/prepare-import';
 import { runtime } from '@/lib/cloudflare';
-import { getDatabase } from '@/domain/db/client';
+import { services } from '@/domain/services';
 import { DAILY_BUDGETS } from '@/domain/modules/budget';
 
 export const dynamic = 'force-dynamic';
@@ -111,7 +110,7 @@ const importsCollection = new ApiController<UidContext>({
         return spent;
       }
       const items = await prepareImport(units, runtime.env());
-      const record = await createRecipeImport(getDatabase(), uid, items);
+      const record = await services().recipes.imports.create(uid, items);
       return created(record, `/api/recipes/imports/${record.id}`);
     },
     encode: (result) => result,
@@ -132,7 +131,7 @@ const importsCollection = new ApiController<UidContext>({
 
       // Newest first: sort keys descend, so "after" means an older key.
       // Summaries only: the drafts stay in D1 and are not read for a list.
-      const all = await listRecipeImportSummaries(getDatabase(), uid);
+      const all = await services().recipes.imports.summaries(uid);
       const slice = sliceAfter(
         all,
         importPosition,

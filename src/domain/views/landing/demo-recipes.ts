@@ -9,7 +9,7 @@
  */
 
 import type { CardRecipe } from '@/domain/recipe/card-data';
-import type { DifficultyLevel } from '@/domain/recipe/card-style';
+import type { DifficultyLevel } from '@/domain/modules/recipes/card-style';
 
 /** The soft colours a recipe tile can wear, re-exported for the landing page's mock-ups. */
 

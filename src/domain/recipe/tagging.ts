@@ -14,7 +14,7 @@
 import { isObject } from '@/domain/http/api';
 import { parseRecipe, upsertMetadata } from '@/domain/pure/cooklang';
 import { buildEmbeddingText } from '@/domain/recipe/embeddings';
-import { FACETS, validateTags } from '@/domain/recipe/taxonomy';
+import { FACETS, validateTags } from '@/domain/modules/recipes/taxonomy';
 import type { ParsedRecipe } from '@/domain/pure/cooklang';
 
 /** The model used for tagging — same fast instruct model as conversion. */
