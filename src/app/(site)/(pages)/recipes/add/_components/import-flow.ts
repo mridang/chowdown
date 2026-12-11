@@ -7,7 +7,7 @@
  * checked without a browser.
  */
 
-import { problemMessage } from '@/domain/api/views';
+import { problemMessage } from '@/domain/views/api';
 
 import {
   postImport,

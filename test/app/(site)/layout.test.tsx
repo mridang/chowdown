@@ -17,8 +17,8 @@ jest.unstable_mockModule('@/domain/auth/shell-user', () => ({
   getShellUser: async () => null,
 }));
 
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/site/views/shell is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/site/views/shell', () => ({
+// eslint-disable-next-line tslop/no-module-mocking -- @/domain/views/site/shell is imported directly by the code under test, which has no parameter to take it instead
+jest.unstable_mockModule('@/domain/views/site/shell', () => ({
   SiteShell: ({ children }: { readonly children: ReactNode }) => (
     <div data-testid="shell">{children}</div>
   ),

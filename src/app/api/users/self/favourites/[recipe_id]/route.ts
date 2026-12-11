@@ -9,9 +9,9 @@
 
 import { NextResponse } from 'next/server';
 
-import { requireLiveUid } from '@/domain/api/auth';
+import { requireLiveUid } from '@/app/_api/auth';
 import { problems } from '@/domain/http/api';
-import { recipeSummary } from '@/domain/api/recipe-resource';
+import { recipeSummary } from '@/app/_api/recipe-resource';
 import { setFavourite } from '@/domain/db/favourites';
 import { getRecipePageRows } from '@/domain/db/recipe-page';
 import { isDriveFileId } from '@/domain/drive/api';

@@ -1,4 +1,4 @@
-import { PageSkeleton } from '@/domain/site/views';
+import { PageSkeleton } from '@/domain/views/site';
 import type { ReactElement } from 'react';
 
 /**

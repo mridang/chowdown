@@ -7,7 +7,7 @@
  * mounts it.
  */
 
-import { connectionsCollection } from '@/domain/api/connections';
+import { connectionsCollection } from '@/app/_api/connections';
 
 export const dynamic = 'force-dynamic';
 

@@ -14,10 +14,10 @@
  * handler only mounts it.
  */
 
-import { requireUser } from '@/domain/api/auth';
-import { driveFailure } from '@/domain/api/drive-failure';
+import { requireUser } from '@/app/_api/auth';
+import { driveFailure } from '@/app/_api/drive-failure';
 import { ApiController, page, parseLimit, problems } from '@/domain/http/api';
-import { budgetRefusal } from '@/domain/api/daily-budget';
+import { budgetRefusal } from '@/app/_api/daily-budget';
 import { getUserAccessToken } from '@/domain/auth/user-access-token';
 import { listRecipeFiles } from '@/domain/drive/recipe-files';
 import { recipesFolderFor } from '@/domain/drive/recipes-folder';

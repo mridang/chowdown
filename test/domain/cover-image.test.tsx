@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { CoverImage, sizesFor } from '@/domain/images/views/cover-image';
+import { CoverImage, sizesFor } from '@/domain/views/images/cover-image';
 import { html } from '../helpers/render';
 
 const SRC_SET = /srcSet="[^"]*320w[^"]*480w[^"]*640w/u;

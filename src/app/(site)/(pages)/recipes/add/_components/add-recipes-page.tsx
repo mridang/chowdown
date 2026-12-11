@@ -13,10 +13,10 @@ import {
   TextArea,
   TextInput,
   useFocusOnChange,
-} from '@/domain/site/views';
+} from '@/domain/views/site';
 import { Button, Card, Container, Eyebrow, Heading } from '@/lib/ui';
 
-import { problemError, problemText } from '@/domain/api/views';
+import { problemError, problemText } from '@/domain/views/api';
 
 import { AddRecipes } from '@/app/(site)/(pages)/recipes/add/_components/add-recipes';
 import {

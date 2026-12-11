@@ -93,7 +93,7 @@ export default [
     // pages and other views only. The MCP app pages (`src/views`, and the
     // `dist/views` they are bundled into) are not the packages' React views.
     files: ['src/domain/**/*.ts', 'src/domain/**/*.tsx'],
-    ignores: ['src/domain/*/views/**'],
+    ignores: ['src/domain/views/**'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -117,7 +117,7 @@ export default [
     },
   },
   {
-    // Pages reach a package's views through its barrel (`@/domain/<name>/views`),
+    // Pages reach a feature's views through its barrel (`@/domain/views/<feature>`),
     // never through one of the files in it.
     files: ['src/app/**/*.ts', 'src/app/**/*.tsx'],
     rules: {
@@ -126,9 +126,9 @@ export default [
         {
           patterns: [
             {
-              group: ['@/domain/*/views/*'],
+              group: ['@/domain/views/*/*'],
               message:
-                'Import a package views through its barrel: `@/domain/<name>/views`.',
+                'Import the views of a feature through its barrel: `@/domain/views/<feature>`.',
             },
           ],
         },

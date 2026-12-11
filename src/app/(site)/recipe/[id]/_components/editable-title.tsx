@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 
-import { PencilIcon, TextInput } from '@/domain/site/views';
+import { PencilIcon, TextInput } from '@/domain/views/site';
 import { Button, cn, Heading } from '@/lib/ui';
 
 import { patchTitle } from '@/app/(site)/recipe/[id]/_components/title-request';

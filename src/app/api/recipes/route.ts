@@ -13,15 +13,12 @@
  * handlers only mount it.
  */
 
-import { requireLiveUid, requireUser } from '@/domain/api/auth';
-import { driveFailure } from '@/domain/api/drive-failure';
+import { requireLiveUid, requireUser } from '@/app/_api/auth';
+import { driveFailure } from '@/app/_api/drive-failure';
 import { ApiController, problems, readJsonObject } from '@/domain/http/api';
-import {
-  MAX_RECIPE_BODY_BYTES,
-  parseNewRecipe,
-} from '@/domain/api/recipe-input';
-import { listRecipes } from '@/domain/api/recipe-list';
-import { sendRecipe } from '@/domain/api/recipe-response';
+import { MAX_RECIPE_BODY_BYTES, parseNewRecipe } from '@/app/_api/recipe-input';
+import { listRecipes } from '@/app/_api/recipe-list';
+import { sendRecipe } from '@/app/_api/recipe-response';
 import { getUserAccessToken } from '@/domain/auth/user-access-token';
 import { findRecipeBySourceUrl } from '@/domain/db/recipes';
 import { createRecipeFile } from '@/domain/drive/recipe-files';

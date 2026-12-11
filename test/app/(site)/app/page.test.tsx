@@ -1,7 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 
-import { VIEW_COOKIE } from '@/domain/recipe/views/recipes/list-view';
+import { VIEW_COOKIE } from '@/domain/views/recipes/recipes/list-view';
 import { htmlAt } from '../../../helpers/render';
 
 const INPUT_VALUE_LIST = /<input[^>]*value="list"[^>]*>/u;

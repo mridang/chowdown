@@ -1,6 +1,6 @@
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { getShellUser } from '@/domain/auth/shell-user';
-import { SiteShell } from '@/domain/site/views';
+import { SiteShell } from '@/domain/views/site';
 import type { ReactElement, ReactNode } from 'react';
 
 /**

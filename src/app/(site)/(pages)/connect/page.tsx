@@ -1,7 +1,7 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-import { DriveConnectNotice } from '@/domain/site/views';
+import { DriveConnectNotice } from '@/domain/views/site';
 import { getCurrentUser } from '@/domain/session/auth/current-user';
 import {
   isDriveConnected,
