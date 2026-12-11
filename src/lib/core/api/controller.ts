@@ -17,10 +17,10 @@
  */
 
 import { appOrigin } from '@/lib/core/origin';
-import { problem } from './problem';
-import { encodeCursor } from './pagination';
-import type { CursorPosition } from './pagination';
-import type { RouteContext } from './route-context';
+import { problem } from '@/lib/core/api/problem';
+import { encodeCursor } from '@/lib/core/api/pagination';
+import type { CursorPosition } from '@/lib/core/api/pagination';
+import type { RouteContext } from '@/lib/core/api/route-context';
 
 /** The HTTP methods an endpoint may answer. */
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';

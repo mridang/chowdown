@@ -9,10 +9,10 @@
  * the places hosts read it, and the sign-in a call needs.
  */
 
-import type { JsonSchema } from './json-schema';
-import type { ToolRegistry } from './registry';
-import type { ScopePolicy } from './scopes';
-import type { ToolAnnotations } from './tool';
+import type { JsonSchema } from '@/lib/mcp/json-schema';
+import type { ToolRegistry } from '@/lib/mcp/registry';
+import type { ScopePolicy } from '@/lib/mcp/scopes';
+import type { ToolAnnotations } from '@/lib/mcp/tool';
 
 /** The sign-in a call needs, as a host reads it. */
 export interface SecurityScheme {

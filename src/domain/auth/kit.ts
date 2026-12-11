@@ -8,9 +8,9 @@
  * handlers; nothing else needs to know how the pieces fit together.
  */
 
-import { GoogleAuthKit } from '@/lib/core/auth';
-import { SIGN_IN_SCOPES } from '@/lib/google/auth';
-import { SIGN_IN_PURPOSE } from '@/lib/web-security';
+import { GoogleAuthKit } from '@/domain/session/auth';
+import { SIGN_IN_SCOPES } from '@/domain/google/auth';
+import { SIGN_IN_PURPOSE } from '@/domain/web-security';
 import {
   EXTRA_PURPOSES,
   RETURN_COOKIE,

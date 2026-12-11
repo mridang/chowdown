@@ -19,7 +19,7 @@ import {
   hasScope,
   scopeForMessage,
   wwwAuthenticate,
-} from '@/lib/oauth';
+} from '@/domain/oauth';
 import { ALLOWED_ORIGINS_SETTING, getEnvSafe } from '@/domain/mcp/env';
 import {
   ERROR_INTERNAL,

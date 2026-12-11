@@ -9,7 +9,7 @@
  * finds "Crème brûlée".
  */
 
-import { foldText } from '@/lib/intl';
+import { foldText } from '@/domain/format';
 import { recipeDisplayName } from '@/domain/cooklang';
 import type { DriveFile } from '@/domain/drive/api';
 

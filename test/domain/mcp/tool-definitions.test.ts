@@ -7,7 +7,7 @@ import { MAX_BODY_BYTES } from '@/domain/mcp/request-limits';
 import { TOOLS, toolNamed } from '@/domain/mcp/tool-definitions';
 import { CONTENT_MAX, PAGE_DEFAULT } from '@/domain/mcp/tools/schemas';
 import { APP_RESOURCES } from '@/domain/mcp/ui-resources';
-import { SCOPE_READ, scopeForTool } from '@/lib/oauth';
+import { SCOPE_READ, scopeForTool } from '@/domain/oauth';
 import { PANCAKES, call, fakeServices, folder } from '../../lib/mcp/tool-fakes';
 
 const collator = new Intl.Collator();

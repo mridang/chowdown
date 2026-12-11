@@ -7,7 +7,7 @@ import {
   folderHint,
   sessionClaims,
 } from '@/domain/auth/app';
-import { SessionTokens } from '@/lib/session';
+import { SessionTokens } from '@/domain/session';
 
 const SECRET = 'test-session-secret-value';
 

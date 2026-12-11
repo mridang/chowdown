@@ -25,7 +25,7 @@ import {
 } from '@/domain/mcp/tool-text';
 import { resolveFile } from '@/domain/recipe/match';
 import { recipeDisplayName } from '@/domain/cooklang';
-import { countOf, foldText } from '@/lib/intl';
+import { countOf, foldText } from '@/domain/format';
 import {
   errorResult,
   McpTool,

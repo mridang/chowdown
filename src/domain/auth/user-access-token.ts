@@ -13,7 +13,7 @@ import {
 } from '@/domain/auth/access-token-cache';
 import { DriveNotConnectedError } from '@/domain/auth/drive-access';
 import { refreshAccessToken } from '@/domain/auth/drive-oauth';
-import { decryptSecret } from '@/lib/crypto';
+import { decryptSecret } from '@/domain/crypto';
 import { clearRefreshToken } from '@/domain/db/users';
 import { getEnv } from '@/lib/core/runtime';
 import { getDatabase } from '@/domain/db/client';

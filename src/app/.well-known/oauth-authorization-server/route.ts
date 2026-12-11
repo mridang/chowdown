@@ -7,7 +7,7 @@ import {
   authorizationServerMetadata,
   noStoreJson,
   preflight,
-} from '@/lib/oauth';
+} from '@/domain/oauth';
 import { appOrigin } from '@/lib/core/origin';
 
 /**

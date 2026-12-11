@@ -10,8 +10,12 @@
 
 import { NextResponse } from 'next/server';
 
-import { getCurrentUser, getSession, setSessionCookie } from '@/lib/core/auth';
-import { safeReturnPath } from '@/lib/web-security';
+import {
+  getCurrentUser,
+  getSession,
+  setSessionCookie,
+} from '@/domain/session/auth';
+import { safeReturnPath } from '@/domain/web-security';
 import { SESSION_COOKIE } from '@/domain/auth/app';
 import { getEnv } from '@/lib/core/runtime';
 import { appOrigin } from '@/lib/core/origin';

@@ -8,7 +8,7 @@
  * resolver); this file only mounts it.
  */
 
-import { handleConsent } from './handler';
+import { handleConsent } from '@/app/oauth/consent/handler';
 
 /** `POST /oauth/consent`: the decision from the approval screen. */
 export async function POST(request: Request): Promise<Response> {

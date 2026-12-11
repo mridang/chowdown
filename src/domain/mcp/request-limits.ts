@@ -10,17 +10,21 @@
 
 import { readJsonBody as readJsonBodyUpTo } from '@/lib/core/api';
 import { runInBackground } from '@/lib/core/runtime';
-import { countOf } from '@/lib/intl';
+import { countOf } from '@/domain/format';
 import { getDatabase } from '@/domain/db/client';
 import { errorMessage, logError } from '@/utils/logging';
-import { D1RateLimitStore, purgeRateLimits, rateLimit } from '@/lib/rate-limit';
+import {
+  D1RateLimitStore,
+  purgeRateLimits,
+  rateLimit,
+} from '@/domain/rate-limit';
 import {
   ERROR_INTERNAL,
   isNotification,
   protocolRefusal,
   replyIdOf,
 } from '@/lib/mcp';
-import type { RateLimit, RateLimitStore } from '@/lib/rate-limit';
+import type { RateLimit, RateLimitStore } from '@/domain/rate-limit';
 import type { JsonBody } from '@/lib/core/api';
 import type { ProtocolMessage, ReplyId, ProtocolRefusal } from '@/lib/mcp';
 import type { User } from '@/domain/db/users';

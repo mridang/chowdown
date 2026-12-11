@@ -13,7 +13,7 @@
  * cooking oil are assumed to be in the kitchen.
  */
 
-import { foldText } from '@/lib/intl';
+import { foldText } from '@/domain/format';
 import { toBaseAmount } from '@/domain/cooklang';
 import { own } from '@/domain/util/own';
 import type { BaseAmount } from '@/domain/cooklang';

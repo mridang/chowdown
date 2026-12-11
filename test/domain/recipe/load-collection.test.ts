@@ -6,7 +6,7 @@ import { asCalls } from '../../calls';
 import { fakeDb } from '../../lib/core/db/fake-db';
 import { aRecipe } from '../../fixtures/recipe';
 import { aUser } from '../../fixtures/user';
-import type { SessionPayload } from '@/lib/session';
+import type { SessionPayload } from '@/domain/session';
 import type { AppPageRows } from '@/domain/db/recipe-page';
 import type { CollectionDeps } from '@/domain/recipe/load-collection';
 

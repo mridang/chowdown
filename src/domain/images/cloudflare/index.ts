@@ -11,7 +11,7 @@
  * lives in `./server`.
  */
 
-export { DEFAULT_WIDTH } from './site';
+export { DEFAULT_WIDTH } from '@/domain/images/cloudflare/site';
 export {
   IMAGE_PATH,
   imageSrc,
@@ -19,4 +19,4 @@ export {
   isAllowedHost,
   isProxyableUrl,
   snapWidth,
-} from './address';
+} from '@/domain/images/cloudflare/address';

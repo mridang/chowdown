@@ -13,7 +13,7 @@
  * untouched.
  */
 
-import { formatQuantityNumber } from '@/lib/intl';
+import { formatQuantityNumber } from '@/domain/format';
 import type {
   ParsedIngredient,
   ParsedRecipe,

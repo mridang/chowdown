@@ -10,7 +10,7 @@ import { aUser } from '../../fixtures/user';
 import { fakeDb } from '../../lib/core/db/fake-db';
 import { aRecipe } from '../../fixtures/recipe';
 import type { RecipeLoadDeps } from '@/domain/recipe/load-recipe';
-import type { SessionPayload } from '@/lib/session';
+import type { SessionPayload } from '@/domain/session';
 import type { RecipePageRows } from '@/domain/db/recipe-page';
 
 /** When the fake sessions expire (Unix seconds); nothing here reads it. */

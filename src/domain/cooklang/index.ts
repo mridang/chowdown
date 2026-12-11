@@ -26,20 +26,20 @@ export {
   upsertMetadata,
   type CookingLogEntry,
   type Note,
-} from './cook-text';
+} from '@/domain/cooklang/cook-text';
 export {
   formatQuantity,
   parseRecipe,
   type ParsedIngredient,
   type ParsedRecipe,
   type StepToken,
-} from './cooklang';
+} from '@/domain/cooklang/cooklang';
 export {
   leadingUnit,
   parseIngredientLine,
   toCookIngredient,
   type ParsedIngredientLine,
-} from './ingredient-line';
+} from '@/domain/cooklang/ingredient-line';
 export {
   convertQuantity,
   convertRecipe,
@@ -48,4 +48,4 @@ export {
   toBaseAmount,
   type BaseAmount,
   type UnitSystem,
-} from './units';
+} from '@/domain/cooklang/units';

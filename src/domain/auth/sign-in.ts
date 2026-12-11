@@ -8,12 +8,12 @@
  */
 
 import { LANDING_PATH } from '@/domain/auth/app';
-import { finishFlow, setSessionCookie } from '@/lib/core/auth';
+import { finishFlow, setSessionCookie } from '@/domain/session/auth';
 import { setErrorContext } from '@/lib/core/observability/context';
 import { afterSignIn } from '@/domain/auth/hooks';
-import { requireSessionSecret } from '@/lib/session/index';
+import { requireSessionSecret } from '@/domain/session';
 import { upsertGoogleUser } from '@/domain/auth/store';
-import type { GoogleUserResponse, TokenResponse } from '@/lib/google/auth';
+import type { GoogleUserResponse, TokenResponse } from '@/domain/google/auth';
 import type { NextRequest, NextResponse } from 'next/server';
 
 /** Where a round trip stands: who is asking, and where it came from. */

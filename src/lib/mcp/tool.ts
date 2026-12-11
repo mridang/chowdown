@@ -20,8 +20,8 @@
 
 import { z } from 'zod';
 
-import type { JsonSchema } from './json-schema';
-import type { JsonContent, ToolResult } from './results';
+import type { JsonSchema } from '@/lib/mcp/json-schema';
+import type { JsonContent, ToolResult } from '@/lib/mcp/results';
 
 /** The arguments of a tool call, before they are checked against the schema. */
 export type ToolArgs = Readonly<Record<string, unknown>>;

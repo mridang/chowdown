@@ -13,7 +13,7 @@
  * `./results` — so the URL building lives in one place, not here.
  */
 
-import { problems } from './problem';
+import { problems } from '@/lib/core/api/problem';
 
 /** The default page size when the client asks for none. */
 export const DEFAULT_LIMIT = 20;

@@ -20,8 +20,8 @@ import {
   logSecurityEvent,
   redirectWith,
   validateAuthorizeRequest,
-} from '@/lib/oauth';
-import { isSameOriginPost } from '@/lib/web-security';
+} from '@/domain/oauth';
+import { isSameOriginPost } from '@/domain/web-security';
 import { getDatabase } from '@/domain/db/client';
 import { appOrigin } from '@/lib/core/origin';
 import type { CurrentUserResolver } from '@/domain/api/auth';

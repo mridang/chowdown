@@ -9,8 +9,8 @@
  * quietly shadow the other.
  */
 
-import type { JsonContent } from './results';
-import type { AnyMcpTool, McpTool } from './tool';
+import type { JsonContent } from '@/lib/mcp/results';
+import type { AnyMcpTool, McpTool } from '@/lib/mcp/tool';
 
 /** The name of one of the tools in a tuple of them. */
 export type NameOf<TTools extends readonly AnyMcpTool[]> =

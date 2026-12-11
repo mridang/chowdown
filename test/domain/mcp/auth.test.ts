@@ -1,7 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
 // eslint-disable-next-line unicorn/no-keyword-prefix -- newSecret is the name the OAuth library exports
-import { ACCESS_PREFIX, REFRESH_PREFIX, newSecret } from '@/lib/oauth';
+import { ACCESS_PREFIX, REFRESH_PREFIX, newSecret } from '@/domain/oauth';
 import { installFakeTracing } from '../../lib/core/observability/fake-tracing';
 
 import { aUser } from '../../fixtures/user';

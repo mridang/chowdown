@@ -18,8 +18,8 @@ import {
   retryAfterIfLimited,
   sweepSometimes,
   tooManyRequests,
-} from '@/lib/oauth';
-import { D1RateLimitStore } from '@/lib/rate-limit';
+} from '@/domain/oauth';
+import { D1RateLimitStore } from '@/domain/rate-limit';
 import { runInBackground } from '@/lib/core/runtime';
 import { getDatabase } from '@/domain/db/client';
 import { appOrigin } from '@/lib/core/origin';

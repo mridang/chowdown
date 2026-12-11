@@ -31,8 +31,8 @@ import {
   logSecurityEvent,
   purgeCutoffs,
   sanitiseDisplayName,
-} from '@/lib/oauth';
-import { D1RateLimitStore, purgeRateLimits } from '@/lib/rate-limit';
+} from '@/domain/oauth';
+import { D1RateLimitStore, purgeRateLimits } from '@/domain/rate-limit';
 import {
   oauthAssertions,
   oauthClients,
@@ -49,8 +49,8 @@ import type {
   Sweeps,
   TokenRecord,
   TokenRow,
-} from '@/lib/oauth';
-import type { RateLimitStore } from '@/lib/rate-limit';
+} from '@/domain/oauth';
+import type { RateLimitStore } from '@/domain/rate-limit';
 import type { Database } from '@/domain/db/client';
 
 const collator = new Intl.Collator();

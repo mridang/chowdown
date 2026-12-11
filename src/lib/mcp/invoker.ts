@@ -12,17 +12,17 @@
  * differently here.
  */
 
-import { ArgumentChecker } from './arguments';
-import { errorResult } from './results';
+import { ArgumentChecker } from '@/lib/mcp/arguments';
+import { errorResult } from '@/lib/mcp/results';
 import {
   BackendFailureError,
   InvalidToolArgumentsError,
   UnknownToolError,
-} from './tool-errors';
-import type { JsonContent, ToolResult } from './results';
-import type { FailureExplainer } from './failures';
-import type { ToolRegistry } from './registry';
-import type { ToolArgs } from './tool';
+} from '@/lib/mcp/tool-errors';
+import type { JsonContent, ToolResult } from '@/lib/mcp/results';
+import type { FailureExplainer } from '@/lib/mcp/failures';
+import type { ToolRegistry } from '@/lib/mcp/registry';
+import type { ToolArgs } from '@/lib/mcp/tool';
 
 /** Somewhere to record a failure that is not shown to the assistant. */
 export interface FailureLog {

@@ -10,7 +10,7 @@
  * somewhere else.
  */
 
-import type { AnyMcpTool, ToolAnnotations } from './tool';
+import type { AnyMcpTool, ToolAnnotations } from '@/lib/mcp/tool';
 
 /** Which scope a call needs, as the app names its scopes. */
 export interface ScopePolicy {

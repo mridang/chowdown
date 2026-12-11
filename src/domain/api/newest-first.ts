@@ -6,7 +6,7 @@
  * older than it. Imports and connected apps are listed this way.
  */
 
-import { compareCodeUnits } from '@/lib/intl';
+import { compareCodeUnits } from '@/domain/format';
 import type { CursorPosition } from '@/lib/core/api';
 
 /** Order two positions newest first, ties by id: "after" then means older. */

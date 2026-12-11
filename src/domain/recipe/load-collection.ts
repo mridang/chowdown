@@ -11,14 +11,14 @@
 import { redirect } from 'next/navigation';
 
 import { ENDED_SESSION_PATH, driveHint } from '@/domain/auth/app';
-import { getSession } from '@/lib/core/auth';
+import { getSession } from '@/domain/session/auth';
 import {
   DriveNotConnectedError,
   isDriveConnected,
   sessionHintStale,
   wasDriveConnected,
 } from '@/domain/auth/drive-access';
-import { sessionIsCurrent } from '@/lib/session';
+import { sessionIsCurrent } from '@/domain/session';
 import { getAppPageRows } from '@/domain/db/recipe-page';
 import { claimBackfillLease, claimDriveLease } from '@/domain/db/users';
 import { getEnv, runInBackground } from '@/lib/core/runtime';
@@ -27,7 +27,7 @@ import { syncFromDrive } from '@/domain/recipe/drive-sync';
 import { backfillEmbeddings } from '@/domain/recipe/embed-write';
 import type { User } from '@/domain/db/users';
 import type { AppPageRows } from '@/domain/db/recipe-page';
-import type { SessionPayload } from '@/lib/session';
+import type { SessionPayload } from '@/domain/session';
 import type { Database } from '@/domain/db/client';
 
 /** Whether the person's Google Drive is connected, and how to word asking again. */

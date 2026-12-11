@@ -11,7 +11,7 @@ import {
 } from '@/domain/mcp/request-limits';
 import { aUser } from '../../fixtures/user';
 import type { RateLimitDeps } from '@/domain/mcp/request-limits';
-import type { RateLimitStore } from '@/lib/rate-limit';
+import type { RateLimitStore } from '@/domain/rate-limit';
 
 const collator = new Intl.Collator();
 

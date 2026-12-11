@@ -4,7 +4,7 @@ import { NextRequest } from 'next/server';
 import { z } from 'zod';
 
 import { SESSION_COOKIE } from '@/domain/auth/app';
-import { encryptSecret } from '@/lib/crypto';
+import { encryptSecret } from '@/domain/crypto';
 import {
   insertUser,
   sessionTokenFor,

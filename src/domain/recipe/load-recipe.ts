@@ -11,12 +11,12 @@ import { cache } from 'react';
 
 import { ENDED_SESSION_PATH } from '@/domain/auth/app';
 import { entityTag } from '@/lib/core/api';
-import { getCurrentUser, getSession } from '@/lib/core/auth';
+import { getCurrentUser, getSession } from '@/domain/session/auth';
 import {
   DriveNotConnectedError,
   isDriveConnected,
 } from '@/domain/auth/drive-access';
-import { sessionIsCurrent } from '@/lib/session';
+import { sessionIsCurrent } from '@/domain/session';
 import { getUserAccessToken } from '@/domain/auth/user-access-token';
 import { getRecipePageRows } from '@/domain/db/recipe-page';
 import { claimDriveLease } from '@/domain/db/users';
@@ -37,7 +37,7 @@ import type { Tone } from '@/domain/recipe/card-style';
 import type { User } from '@/domain/db/users';
 import type { RecipePageRows } from '@/domain/db/recipe-page';
 import type { RecipeTags } from '@/domain/recipe/tag-index';
-import type { SessionPayload } from '@/lib/session';
+import type { SessionPayload } from '@/domain/session';
 import type { Database } from '@/domain/db/client';
 
 /** How many "you might also like" recipes the page shows (one full row). */

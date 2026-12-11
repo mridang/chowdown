@@ -9,14 +9,14 @@
  * the response. The browser-side helper for reading these responses lives in
  * `@/components/api`, not here.
  */
-export { problem, problems, type ProblemBody } from './problem';
+export { problem, problems, type ProblemBody } from '@/lib/core/api/problem';
 export {
   readJson,
   readJsonObject,
   isObject,
   type Body,
   type ObjectBody,
-} from './json';
+} from '@/lib/core/api/json';
 export {
   readBodyText,
   readJsonBody,
@@ -24,7 +24,7 @@ export {
   type TextBody,
   type JsonBody,
   type FormBody,
-} from './body';
+} from '@/lib/core/api/body';
 export {
   DEFAULT_LIMIT,
   MAX_LIMIT,
@@ -34,9 +34,13 @@ export {
   sliceAfter,
   type CursorPosition,
   type Slice,
-} from './pagination';
-export { entityTag, ifMatchSatisfied, ifNoneMatchHit } from './etag';
-export { ok, created, accepted, noContent, page } from './results';
+} from '@/lib/core/api/pagination';
+export {
+  entityTag,
+  ifMatchSatisfied,
+  ifNoneMatchHit,
+} from '@/lib/core/api/etag';
+export { ok, created, accepted, noContent, page } from '@/lib/core/api/results';
 export {
   ApiController,
   type ApiControllerOptions,
@@ -44,5 +48,8 @@ export {
   type Endpoint,
   type HttpMethod,
   type RouteHandler,
-} from './controller';
-export { type IdContext, type RouteContext } from './route-context';
+} from '@/lib/core/api/controller';
+export {
+  type IdContext,
+  type RouteContext,
+} from '@/lib/core/api/route-context';

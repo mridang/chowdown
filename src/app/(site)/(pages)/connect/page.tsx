@@ -2,7 +2,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { DriveConnectNotice } from '@/components/site/drive-connect';
-import { getCurrentUser } from '@/lib/core/auth/current-user';
+import { getCurrentUser } from '@/domain/session/auth/current-user';
 import {
   isDriveConnected,
   wasDriveConnected,

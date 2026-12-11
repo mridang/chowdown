@@ -31,7 +31,7 @@ import {
 } from '@/domain/mcp/server-info';
 import { APP_RESOURCES } from '@/domain/mcp/ui-resources';
 import { TOOLS } from '@/domain/mcp/tool-definitions';
-import { SCOPE_READ, SCOPE_WRITE, scopeForTool } from '@/lib/oauth';
+import { SCOPE_READ, SCOPE_WRITE, scopeForTool } from '@/domain/oauth';
 import { PANCAKES, call, fakeServices, folder } from '../../lib/mcp/tool-fakes';
 import { aUser } from '../../fixtures/user';
 import type { ToolRunner } from '@/domain/mcp/server';

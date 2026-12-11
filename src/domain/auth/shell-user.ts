@@ -15,7 +15,7 @@ import { getEnv } from '@/lib/core/runtime';
 import { getDatabase } from '@/domain/db/client';
 import { SESSION_COOKIE, driveHint, folderHint } from '@/domain/auth/app';
 import { isDriveConnected } from '@/domain/auth/drive-access';
-import { SessionTokens } from '@/lib/session';
+import { SessionTokens } from '@/domain/session';
 
 const WHITESPACE_RUN = /\s+/u;
 

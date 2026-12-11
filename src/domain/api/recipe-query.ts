@@ -8,7 +8,7 @@
  */
 
 import { matchesFilters, parseFilters } from '@/domain/recipe/facet-filter';
-import { compareCodeUnits, compareText } from '@/lib/intl';
+import { compareCodeUnits, compareText } from '@/domain/format';
 import type {
   FilterableRecipe,
   SearchParams,

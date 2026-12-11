@@ -17,7 +17,7 @@ import {
   STATE_COOKIE,
   sessionClaims,
 } from '@/domain/auth/app';
-import { SessionTokens } from '@/lib/session';
+import { SessionTokens } from '@/domain/session';
 import {
   SESSION_SECRET,
   answerFetch,

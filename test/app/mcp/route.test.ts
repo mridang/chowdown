@@ -14,7 +14,7 @@ import {
   exchangeAuthorizationCode,
   issueAuthorizationCode,
   s256,
-} from '@/lib/oauth';
+} from '@/domain/oauth';
 import { SCOPE_READ, SCOPE_WRITE } from '@/domain/mcp/app';
 import { TOOL_REGISTRY } from '@/domain/mcp/tools';
 import {

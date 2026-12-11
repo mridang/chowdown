@@ -7,7 +7,7 @@
  * our database.
  */
 
-import { decryptSecret } from '@/lib/crypto';
+import { decryptSecret } from '@/domain/crypto';
 import { getEnv } from '@/lib/core/runtime';
 import { errorMessage, logError } from '@/utils/logging';
 import { revokeToken } from '@/domain/auth/drive-oauth';

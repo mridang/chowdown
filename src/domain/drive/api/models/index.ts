@@ -10,4 +10,4 @@ export {
   type DriveFile,
   DriveFileListResponseSchema,
   type DriveFileListResponse,
-} from './drive-file-list-response';
+} from '@/domain/drive/api/models/drive-file-list-response';

@@ -15,11 +15,11 @@ import {
   getSession,
   setSessionCookie,
   startFlowCookies,
-} from '@/lib/core/auth';
+} from '@/domain/session/auth';
 import { isDriveConnected } from '@/domain/auth/drive-access';
 import { buildDriveAuthUrl } from '@/domain/auth/drive-oauth';
 // eslint-disable-next-line unicorn/no-keyword-prefix -- the name is exported from its module and used by other modules
-import { newState, safeReturnPath } from '@/lib/web-security';
+import { newState, safeReturnPath } from '@/domain/web-security';
 import { getEnv } from '@/lib/core/runtime';
 import { setErrorContext } from '@/lib/core/observability/context';
 import { appOrigin } from '@/lib/core/origin';

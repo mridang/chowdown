@@ -15,13 +15,13 @@
  */
 
 import { problems } from '@/lib/core/api';
-import { isPublicWebUrl } from '@/lib/safe-fetch';
+import { isPublicWebUrl } from '@/domain/http/safe-fetch';
 import { SITE_NAME, SITE_URL } from '@/domain/site';
 import { DEFAULT_WIDTH } from '@/domain/images/cloudflare/site';
-import { isAllowedHost, snapWidth } from './address';
-import { fetchImage } from './proxy';
-import type { SafeFetcher } from '@/lib/safe-fetch';
-import type { ImagesLike } from './proxy';
+import { isAllowedHost, snapWidth } from '@/domain/images/cloudflare/address';
+import { fetchImage } from '@/domain/images/cloudflare/proxy';
+import type { SafeFetcher } from '@/domain/http/safe-fetch';
+import type { ImagesLike } from '@/domain/images/cloudflare/proxy';
 
 const START_W_SLASH = /^W\//u;
 

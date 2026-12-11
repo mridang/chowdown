@@ -9,7 +9,7 @@
  */
 
 import { DriveNotConnectedError } from '@/domain/auth/drive-access';
-import { compareText, countOf, foldText, listAnd } from '@/lib/intl';
+import { compareText, countOf, foldText, listAnd } from '@/domain/format';
 import { parseRecipe, recipeDisplayName } from '@/domain/cooklang';
 import { DIET_TYPES, suitableFor } from '@/domain/recipe/diet-type';
 import { minutesOf } from '@/domain/recipe/minutes';

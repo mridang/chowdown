@@ -7,10 +7,10 @@ import {
   SCOPE_WRITE,
   describeScopes,
   sanitiseDisplayName,
-} from '@/lib/oauth';
+} from '@/domain/oauth';
 import { BRAND_NAME } from '@/app/_brand';
 import { READ_ONLY_TEXT } from '@/domain/mcp/app';
-import type { ClientIdentity, RedirectDescription } from '@/lib/oauth';
+import type { ClientIdentity, RedirectDescription } from '@/domain/oauth';
 import type { ReactElement } from 'react';
 
 /** One hidden form field carrying part of the authorization request through to the decision. */

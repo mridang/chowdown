@@ -12,7 +12,7 @@ import {
   noStoreJson,
   preflight,
   protectedResourceMetadata,
-} from '@/lib/oauth';
+} from '@/domain/oauth';
 import { appOrigin } from '@/lib/core/origin';
 
 /** The route's dynamic segments: the optional rest of the path after the well-known prefix. */

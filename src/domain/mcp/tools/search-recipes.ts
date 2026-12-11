@@ -20,7 +20,7 @@ import {
   RECIPE_LIST_OUTPUT_SCHEMA,
 } from '@/domain/mcp/tools/schemas';
 import { recipeDisplayName } from '@/domain/cooklang';
-import { foldText } from '@/lib/intl';
+import { foldText } from '@/domain/format';
 import { McpTool, READS, textArg } from '@/lib/mcp';
 import type { ToolContent, ToolContext } from '@/domain/mcp/tool-context';
 import type {

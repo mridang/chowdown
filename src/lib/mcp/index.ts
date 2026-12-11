@@ -18,22 +18,22 @@ export {
   type ToolArgs,
   type WriteEffects,
   writes,
-} from './tool';
-export { type NameOf, ToolRegistry } from './registry';
+} from '@/lib/mcp/tool';
+export { type NameOf, ToolRegistry } from '@/lib/mcp/registry';
 export {
   type AdvertisedAnnotations,
   type AdvertisedTool,
   type SecurityScheme,
   ToolCatalogue,
-} from './catalogue';
-export { ReadWriteScopes, type ScopePolicy } from './scopes';
-export { ArgumentChecker, type CheckedArguments } from './arguments';
-export { type FailureExplainer, NoExplanations } from './failures';
+} from '@/lib/mcp/catalogue';
+export { ReadWriteScopes, type ScopePolicy } from '@/lib/mcp/scopes';
+export { ArgumentChecker, type CheckedArguments } from '@/lib/mcp/arguments';
+export { type FailureExplainer, NoExplanations } from '@/lib/mcp/failures';
 export {
   type FailureLog,
   ToolInvoker,
   type ToolInvokerOptions,
-} from './invoker';
+} from '@/lib/mcp/invoker';
 export {
   dataResult,
   errorResult,
@@ -41,7 +41,7 @@ export {
   type TextContent,
   textResult,
   type ToolResult,
-} from './results';
+} from '@/lib/mcp/results';
 export {
   ANNOTATION_KEYWORDS,
   CHECKED_KEYWORDS,
@@ -53,7 +53,7 @@ export {
   PROBLEMS_SHOWN,
   unsupportedKeywords,
   validateJson,
-} from './json-schema';
+} from '@/lib/mcp/json-schema';
 export {
   ERROR_HEADER_MISMATCH,
   ERROR_INTERNAL,
@@ -87,7 +87,7 @@ export {
   protocolRefusal,
   replyIdOf,
   withoutId,
-} from './protocol';
+} from '@/lib/mcp/protocol';
 export {
   type CacheHint,
   type JsonRpcErrorBody,
@@ -96,7 +96,7 @@ export {
   type McpMethod,
   McpServer,
   type McpServerOptions,
-} from './server';
+} from '@/lib/mcp/server';
 export {
   canonicalArguments,
   limitArg,
@@ -105,9 +105,9 @@ export {
   stringArg,
   stringListArg,
   textArg,
-} from './tool-args';
+} from '@/lib/mcp/tool-args';
 export {
   BackendFailureError,
   InvalidToolArgumentsError,
   UnknownToolError,
-} from './tool-errors';
+} from '@/lib/mcp/tool-errors';

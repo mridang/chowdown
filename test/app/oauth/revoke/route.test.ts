@@ -6,7 +6,7 @@ import {
   installCloudflareContext,
   sqliteD1,
 } from '../../../lib/core/db/sqlite-d1';
-import { quietSecurityLogs } from '../../../lib/oauth/quiet-logs';
+import { quietSecurityLogs } from '../../../domain/oauth/quiet-logs';
 import { APP_MIGRATIONS } from '../../../lib/core/db/migrations';
 import type { DatabaseSync } from 'node:sqlite';
 
@@ -47,7 +47,7 @@ describe('POST /oauth/revoke', () => {
   });
 
   it('ends the grant a known token belongs to', async () => {
-    const { hashSecret } = await import('@/lib/oauth');
+    const { hashSecret } = await import('@/domain/oauth');
     raw
       .prepare(
         `INSERT INTO oauth_grants (id, user_id, client_id, scope, resource, created_at) VALUES ('g', 7, 'c', '${SCOPE_READ}', 'r', 'now')`,

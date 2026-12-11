@@ -8,7 +8,7 @@ import {
 } from '@jest/globals';
 
 import { SESSION_COOKIE } from '@/domain/auth/app';
-import { SessionTokens } from '@/lib/session';
+import { SessionTokens } from '@/domain/session';
 import { sessionTokenFor } from '../../../domain/auth/session-fixture';
 import {
   SESSION_SECRET,

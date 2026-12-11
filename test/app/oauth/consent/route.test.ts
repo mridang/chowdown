@@ -10,13 +10,13 @@ import {
 import { z } from 'zod';
 
 import { SCOPE_READ, SCOPE_WRITE } from '@/domain/mcp/app';
-import { s256 } from '@/lib/oauth';
+import { s256 } from '@/domain/oauth';
 import { handleConsent } from '@/app/oauth/consent/handler';
 import {
   installCloudflareContext,
   sqliteD1,
 } from '../../../lib/core/db/sqlite-d1';
-import { quietSecurityLogs } from '../../../lib/oauth/quiet-logs';
+import { quietSecurityLogs } from '../../../domain/oauth/quiet-logs';
 import { APP_MIGRATIONS } from '../../../lib/core/db/migrations';
 import urls from '../../../fixtures/insecure-urls.json' with { type: 'json' };
 import type { DatabaseSync } from 'node:sqlite';

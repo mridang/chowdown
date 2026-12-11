@@ -7,9 +7,9 @@
 
 import { spendBudget } from '@/domain/daily-budget';
 import { problems } from '@/lib/core/api';
-import { countOf } from '@/lib/intl';
+import { countOf } from '@/domain/format';
 import type { BudgetDeps } from '@/domain/daily-budget';
-import type { RateLimit } from '@/lib/rate-limit';
+import type { RateLimit } from '@/domain/rate-limit';
 
 /**
  * The 429 problem for a person who has used up `budget`, or null if the call may

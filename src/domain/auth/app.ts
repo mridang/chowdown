@@ -12,7 +12,7 @@
 
 import { isDriveConnected } from '@/domain/auth/drive-access';
 import type { User } from '@/domain/db/users';
-import type { SessionPayload } from '@/lib/session';
+import type { SessionPayload } from '@/domain/session';
 
 /** Name of the session cookie. */
 export const SESSION_COOKIE = 'chowdown_session';

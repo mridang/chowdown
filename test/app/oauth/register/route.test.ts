@@ -6,7 +6,7 @@ import {
   installCloudflareContext,
   sqliteD1,
 } from '../../../lib/core/db/sqlite-d1';
-import { quietSecurityLogs } from '../../../lib/oauth/quiet-logs';
+import { quietSecurityLogs } from '../../../domain/oauth/quiet-logs';
 import { APP_MIGRATIONS } from '../../../lib/core/db/migrations';
 import urls from '../../../fixtures/insecure-urls.json' with { type: 'json' };
 import type { DatabaseSync } from 'node:sqlite';

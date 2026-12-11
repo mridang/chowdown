@@ -11,8 +11,8 @@
  * or a page URL any more.
  */
 
-import type { ApiResponse } from './controller';
-import type { CursorPosition } from './pagination';
+import type { ApiResponse } from '@/lib/core/api/controller';
+import type { CursorPosition } from '@/lib/core/api/pagination';
 
 /** Extra response headers, the one thing every result may carry. */
 type Headers = Readonly<Record<string, string>>;

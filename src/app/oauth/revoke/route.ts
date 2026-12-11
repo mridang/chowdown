@@ -17,8 +17,8 @@ import {
   retryAfterIfLimited,
   revokeToken,
   tooManyRequests,
-} from '@/lib/oauth';
-import { D1RateLimitStore } from '@/lib/rate-limit';
+} from '@/domain/oauth';
+import { D1RateLimitStore } from '@/domain/rate-limit';
 import { getDatabase } from '@/domain/db/client';
 
 /**

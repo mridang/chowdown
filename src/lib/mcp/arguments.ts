@@ -12,13 +12,17 @@
  * as a refusal naming each problem.
  */
 
-import { describeArguments, isJsonObject, validateJson } from './json-schema';
-import { InvalidToolArgumentsError } from './tool-errors';
-import { errorResult } from './results';
-import { canonicalArguments } from './tool-args';
-import type { ToolResult } from './results';
-import type { JsonSchema } from './json-schema';
-import type { AnyMcpTool, ToolArgs } from './tool';
+import {
+  describeArguments,
+  isJsonObject,
+  validateJson,
+} from '@/lib/mcp/json-schema';
+import { InvalidToolArgumentsError } from '@/lib/mcp/tool-errors';
+import { errorResult } from '@/lib/mcp/results';
+import { canonicalArguments } from '@/lib/mcp/tool-args';
+import type { ToolResult } from '@/lib/mcp/results';
+import type { JsonSchema } from '@/lib/mcp/json-schema';
+import type { AnyMcpTool, ToolArgs } from '@/lib/mcp/tool';
 
 /** Arguments that fit the schema, or the refusal to answer with instead. */
 export type CheckedArguments =

@@ -1,5 +1,5 @@
-import { generateKeyBase64 } from '@/lib/crypto';
-import { SessionTokens } from '@/lib/session';
+import { generateKeyBase64 } from '@/domain/crypto';
+import { SessionTokens } from '@/domain/session';
 import { SESSION_SECRET } from './auth-test-kit';
 import type { DatabaseSync } from 'node:sqlite';
 

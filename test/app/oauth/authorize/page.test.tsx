@@ -6,13 +6,13 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { s256 } from '@/lib/oauth';
+import { s256 } from '@/domain/oauth';
 import {
   installCloudflareContext,
   sqliteD1,
 } from '../../../lib/core/db/sqlite-d1';
 
-import { quietSecurityLogs } from '../../../lib/oauth/quiet-logs';
+import { quietSecurityLogs } from '../../../domain/oauth/quiet-logs';
 import { htmlAt } from '../../../components/render';
 import { APP_MIGRATIONS } from '../../../lib/core/db/migrations';
 import type { ReactElement } from 'react';
@@ -61,7 +61,7 @@ jest.unstable_mockModule('next/headers', () => ({
     new Headers({ host: 'app.test', ...state.requestHeaders }),
 }));
 // eslint-disable-next-line tslop/no-module-mocking -- @/lib/core/auth/current-user is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/lib/core/auth/current-user', () => ({
+jest.unstable_mockModule('@/domain/session/auth/current-user', () => ({
   getCurrentUser: async () => state.user,
 }));
 // eslint-disable-next-line tslop/no-module-mocking -- @/app/oauth/authorize/app-gate is imported directly by the code under test, which has no parameter to take it instead

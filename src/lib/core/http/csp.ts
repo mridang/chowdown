@@ -13,9 +13,9 @@
  */
 
 import { bytesToBase64 } from '@/utils/base64';
-import { replacingHeaders } from './headers';
-import { CSP_REPORT_DIRECTIVES } from './reporting';
-import { EXTRA_DIRECTIVES, EXTRA_IMG_SOURCES } from './site';
+import { replacingHeaders } from '@/domain/http/headers';
+import { CSP_REPORT_DIRECTIVES } from '@/lib/core/http/reporting';
+import { EXTRA_DIRECTIVES, EXTRA_IMG_SOURCES } from '@/domain/http/site';
 
 const NONCE_OF_PATTERN = /'nonce-([^']+)'/u;
 

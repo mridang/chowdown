@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { MAX_LIVE_GRANTS_PER_APP, OAUTH_LIMITS } from '@/lib/oauth';
+import { MAX_LIVE_GRANTS_PER_APP, OAUTH_LIMITS } from '@/domain/oauth';
 import {
   D1OAuthStore,
   listConnectedApps,
@@ -14,8 +14,8 @@ import { SCOPE_READ, SCOPE_WRITE } from '@/domain/mcp/app';
 import { fakeDb, firstArgOf } from '../../lib/core/db/fake-db';
 import { APP_MIGRATIONS } from '../../lib/core/db/migrations';
 import { sqliteDatabase } from '../../lib/core/db/sqlite-db';
-import { quietSecurityLogs } from '../../lib/oauth/quiet-logs';
-import type { RateLimitStore } from '@/lib/rate-limit';
+import { quietSecurityLogs } from '../oauth/quiet-logs';
+import type { RateLimitStore } from '@/domain/rate-limit';
 
 quietSecurityLogs();
 

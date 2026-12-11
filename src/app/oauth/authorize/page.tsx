@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 
 import { CenteredCard } from '@/components/site/centered-card';
 import { Eyebrow, Heading } from '@/components/ui/layout';
-import { getCurrentUser } from '@/lib/core/auth/current-user';
+import { getCurrentUser } from '@/domain/session/auth/current-user';
 import { resolveClient } from '@/domain/db/oauth';
 import {
   AUTHORIZE_FIELDS,
@@ -12,13 +12,13 @@ import {
   describeRedirect,
   redirectWith,
   validateAuthorizeRequest,
-} from '@/lib/oauth';
+} from '@/domain/oauth';
 import { getDatabase } from '@/domain/db/client';
 import { appOriginFromHeaders } from '@/lib/core/origin';
 
 import { approvalGate } from '@/app/oauth/authorize/app-gate';
 import { ConsentCard } from '@/app/oauth/authorize/consent-card';
-import type { AuthorizeParams } from '@/lib/oauth';
+import type { AuthorizeParams } from '@/domain/oauth';
 import type { ReactElement } from 'react';
 import type { Metadata } from 'next';
 

@@ -6,16 +6,16 @@
  * security/cache response headers, the client address, and the per-app surface
  * these read.
  */
-export type { ServeEnv, ServeApp, ServeDeps } from './serve';
-export { serverTiming, serve } from './serve';
-export { EDGE_LIMITS } from './extras';
+export type { ServeEnv, ServeApp, ServeDeps } from '@/lib/core/http/serve';
+export { serverTiming, serve } from '@/lib/core/http/serve';
+export { EDGE_LIMITS } from '@/domain/http/extras';
 export {
   isEdgeCacheable,
   edgeCacheKey,
   storableCopy,
   withFreshNonce,
   edgeCache,
-} from './edge-cache';
+} from '@/lib/core/http/edge-cache';
 export type {
   RateLimitBinding,
   Counted,
@@ -24,7 +24,7 @@ export type {
   GenericClass,
   EdgeLimitEnv,
   EdgeLimits,
-} from './edge-limits';
+} from '@/lib/core/http/edge-limits';
 export {
   GENERIC_CLASSES,
   OVERALL_BINDING,
@@ -33,14 +33,14 @@ export {
   counterKey,
   tooManyRequests,
   edgeLimitRefusal,
-} from './edge-limits';
+} from '@/lib/core/http/edge-limits';
 export {
   CSP_REPORT_PATH,
   CSP_REPORT_GROUP,
   REPORTING_ENDPOINTS,
   CSP_REPORT_DIRECTIVES,
-} from './reporting';
-export type { CspSurface } from './csp';
+} from '@/lib/core/http/reporting';
+export type { CspSurface } from '@/lib/core/http/csp';
 export {
   // eslint-disable-next-line unicorn/no-keyword-prefix -- re-export of the public name from csp.ts
   newNonce,
@@ -48,21 +48,24 @@ export {
   cspSurfaceFor,
   nonceOf,
   forwardedHeaders,
-} from './csp';
-export type { ReportSummary } from './csp-reports';
-export { MAX_REPORTS_PER_REQUEST, summariseReports } from './csp-reports';
+} from '@/lib/core/http/csp';
+export type { ReportSummary } from '@/lib/core/http/csp-reports';
+export {
+  MAX_REPORTS_PER_REQUEST,
+  summariseReports,
+} from '@/lib/core/http/csp-reports';
 export {
   SECURITY_HEADERS,
   resourcePolicyFor,
   openerPolicyFor,
   replacingHeaders,
   applyResponseHeaders,
-} from './headers';
+} from '@/domain/http/headers';
 export {
   UNKNOWN_ADDRESS,
   addressSubject,
   clientSubject,
-} from './client-address';
+} from '@/lib/core/http/client-address';
 export {
   PUBLIC_PAGES,
   EDGE_CACHED_PAGES,
@@ -75,4 +78,4 @@ export {
   STATIC_PREFIXES,
   DISCOVERY_PATHS,
   PAGE_CACHE_RULES,
-} from './site';
+} from '@/domain/http/site';

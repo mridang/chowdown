@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 import { OPTIONS, POST } from '@/app/oauth/token/route';
 import { createDatabase } from '@/domain/db/client';
 import { D1OAuthStore } from '@/domain/db/oauth';
-import { issueAuthorizationCode, s256 } from '@/lib/oauth';
+import { issueAuthorizationCode, s256 } from '@/domain/oauth';
 import { SCOPE_READ, SCOPE_WRITE } from '@/domain/mcp/app';
 import { APP_MIGRATIONS } from '../../../lib/core/db/migrations';
-import { quietSecurityLogs } from '../../../lib/oauth/quiet-logs';
+import { quietSecurityLogs } from '../../../domain/oauth/quiet-logs';
 import {
   installCloudflareContext,
   sqliteD1,

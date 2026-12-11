@@ -1,7 +1,7 @@
 import { jest } from '@jest/globals';
 import { NextRequest, NextResponse } from 'next/server';
 
-import { SessionTokens } from '@/lib/session';
+import { SessionTokens } from '@/domain/session';
 import {
   installCloudflareContext,
   sqliteD1,

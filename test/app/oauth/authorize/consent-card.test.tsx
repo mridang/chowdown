@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { ConsentCard } from '@/app/oauth/authorize/consent-card';
-import { clientIdentity, describeRedirect } from '@/lib/oauth';
+import { clientIdentity, describeRedirect } from '@/domain/oauth';
 import { BRAND_NAME } from '@/app/_brand';
 import { SCOPE_READ, SCOPE_TEXT, SCOPE_WRITE } from '@/domain/mcp/app';
 import { html } from '../../../components/render';

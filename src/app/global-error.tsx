@@ -4,7 +4,7 @@ import { buttonClass } from '@/components/ui/button';
 
 import { BRAND_NAME, ERROR_REASSURANCE } from '@/app/_brand';
 import type { ReactElement } from 'react';
-import './globals.css';
+import '@/app/globals.css';
 
 /**
  * The last resort: shown when the root layout itself fails, so nothing else on

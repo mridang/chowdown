@@ -30,7 +30,7 @@ import { CloseHint, FullRecipe, focusWhenShown } from '@/views/recipe-parts';
 import { Announcer, LoadingCard, MessageCard } from '@/views/status-panels';
 import { STYLES } from '@/views/styles';
 import { useWidgetData } from '@/views/use-widget-data';
-import { countOf } from '@/lib/intl';
+import { countOf } from '@/domain/format';
 import type { ListState } from '@/views/list-state';
 import type { ViewState } from '@/views/view-state';
 import type { ReactElement } from 'react';

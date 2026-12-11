@@ -11,14 +11,14 @@
  */
 
 import { SITE_NAME } from '@/domain/site';
-import { nonceOf } from './csp';
-import { EDGE_LIMITS } from './extras';
-import { replacingHeaders } from './headers';
+import { nonceOf } from '@/lib/core/http/csp';
+import { EDGE_LIMITS } from '@/domain/http/extras';
+import { replacingHeaders } from '@/domain/http/headers';
 import {
   CACHED_QUERY_PARAMS,
   EDGE_CACHED_PAGES,
   EDGE_TTL_SECONDS,
-} from './site';
+} from '@/domain/http/site';
 
 /** A port at the end of a `Host` header value, such as `:8787`. */
 const HOST_PORT_SUFFIX = /:\d+$/u;

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { ApiModel } from '@/lib/http';
+import type { ApiModel } from '@/domain/http/client';
 
 /** A single Drive file entry, as the metadata API returns it. @public */
 export const DriveFileSchema = z.object({

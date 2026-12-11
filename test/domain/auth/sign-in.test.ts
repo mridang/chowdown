@@ -45,7 +45,7 @@ jest.unstable_mockModule('@/domain/auth/hooks', () => ({
 
 const { completeSignIn, missingSignInSettings } =
   await import('@/domain/auth/sign-in');
-const { SessionTokens } = await import('@/lib/session');
+const { SessionTokens } = await import('@/domain/session');
 
 const env = (overrides: Record<string, string | null> = {}) =>
   fakeEnv({

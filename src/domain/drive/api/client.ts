@@ -14,10 +14,16 @@
  * makes the whole folder listable with the user's own token.
  */
 
-import { JsonClient } from '@/lib/http';
+import { JsonClient } from '@/domain/http/client';
 
-import { DriveFileListResponseSchema, DriveFileSchema } from './models';
-import type { DriveFile, DriveFileListResponse } from './models';
+import {
+  DriveFileListResponseSchema,
+  DriveFileSchema,
+} from '@/domain/drive/api/models';
+import type {
+  DriveFile,
+  DriveFileListResponse,
+} from '@/domain/drive/api/models';
 
 const START_WORD_HYPHEN_PLUS_END = /^[\w-]+$/u;
 

@@ -5,10 +5,10 @@
  * the {@link isDriveFileId} guard, and the Drive models.
  */
 
-export { DriveClient, isDriveFileId } from './client';
+export { DriveClient, isDriveFileId } from '@/domain/drive/api/client';
 export {
   DriveFileSchema,
   type DriveFile,
   DriveFileListResponseSchema,
   type DriveFileListResponse,
-} from './models';
+} from '@/domain/drive/api/models';

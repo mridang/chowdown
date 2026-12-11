@@ -8,7 +8,7 @@
  * "Recipes" folder exists and refreshes the session.
  */
 
-import { encryptSecret } from '@/lib/crypto';
+import { encryptSecret } from '@/domain/crypto';
 import {
   getUserById,
   setRecipesFolderId,
@@ -26,10 +26,10 @@ import {
 } from '@/domain/auth/app';
 import { driveResultPath } from '@/domain/auth/drive-access';
 import { checkDriveGrant } from '@/domain/auth/drive-grant';
-import { finishFlow } from '@/lib/core/auth/flow-cookies';
-import { SessionTokens, sessionIsCurrent } from '@/lib/session';
-import { setSessionCookie } from '@/lib/core/auth/session-cookie';
-import type { GoogleUserResponse, TokenResponse } from '@/lib/google';
+import { finishFlow } from '@/domain/session/auth/flow-cookies';
+import { SessionTokens, sessionIsCurrent } from '@/domain/session';
+import { setSessionCookie } from '@/domain/session/auth/session-cookie';
+import type { GoogleUserResponse, TokenResponse } from '@/domain/google';
 import type { NextResponse } from 'next/server';
 import type { FlowContext } from '@/domain/auth/sign-in';
 

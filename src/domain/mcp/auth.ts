@@ -13,10 +13,10 @@ import {
   authenticateAccessToken,
   bearerToken,
   resourceUri,
-} from '@/lib/oauth';
+} from '@/domain/oauth';
 import { getDatabase } from '@/domain/db/client';
 import { setErrorContext } from '@/lib/core/observability/context';
-import type { AccessIdentity } from '@/lib/oauth';
+import type { AccessIdentity } from '@/domain/oauth';
 import type { User } from '@/domain/db/users';
 
 /** Who the request is from, or why it is not allowed in. */
