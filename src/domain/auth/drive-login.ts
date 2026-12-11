@@ -9,7 +9,7 @@
 
 import { decryptSecret } from '@/domain/crypto';
 import { getEnv } from '@/domain/runtime';
-import { errorMessage, logError } from '@/domain/util/logging';
+import { errorMessage, logError } from '@/utils/log';
 import { revokeToken } from '@/domain/auth/drive-oauth';
 import type { User } from '@/domain/db/users';
 

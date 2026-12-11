@@ -25,7 +25,7 @@ import { problem } from '@/domain/http/api';
 import { setErrorContext } from '@/domain/observability/context';
 import { getEnv } from '@/domain/runtime';
 import { appOrigin } from '@/domain/origin';
-import { logError, logWarn } from '@/domain/util/logging';
+import { logError, logWarn } from '@/utils/log';
 import { getCurrentUser } from '@/domain/session/auth/current-user';
 import {
   finishFlow,

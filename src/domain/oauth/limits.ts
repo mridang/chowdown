@@ -12,7 +12,7 @@
  * assistant out of the app.
  */
 
-import { errorMessage, logError } from '@/domain/util/logging';
+import { errorMessage, logError } from '@/utils/log';
 import { oauthError } from '@/domain/oauth/http';
 import { logSecurityEvent } from '@/domain/oauth/security-log';
 import { clientSubject } from '@/domain/http/client-address';

@@ -8,7 +8,7 @@
 import { ToolInvoker } from '@/domain/mcp/kit';
 import { TOOL_FAILURES, toolContext } from '@/domain/mcp/tool-context';
 import { TOOL_REGISTRY } from '@/domain/mcp/tools';
-import { errorMessage, logError } from '@/domain/util/logging';
+import { errorMessage, logError } from '@/utils/log';
 import type { ToolContent, ToolContext } from '@/domain/mcp/tool-context';
 import type { ToolName } from '@/domain/mcp/tools';
 import type { ToolServices } from '@/domain/mcp/tool-services';

@@ -16,9 +16,9 @@
 import { sanitiseDisplayName } from '@/domain/oauth/display';
 import { isAcceptableRedirectUri } from '@/domain/oauth/redirect-uri';
 import { isPublicWebUrl } from '@/domain/http/safe-fetch';
-import { bytesToBase64Url } from '@/domain/util/base64';
+import { base64 } from '@/utils/base64';
 import { SITE_NAME, SITE_URL } from '@/domain/site';
-import { parseUrl } from '@/domain/util/url';
+import { parseUrl } from '@/utils/url';
 
 /** A host made only of digits and dots, such as an IPv4 address. */
 const NUMERIC_HOST_PATTERN = /^[\d.]+$/u;
@@ -598,7 +598,7 @@ export function parseRegistration(body: unknown): Registration {
   ) {
     return invalidMetadata('response_types must include code.');
   }
-  const id = bytesToBase64Url(crypto.getRandomValues(new Uint8Array(18)));
+  const id = base64.encodeUrl(crypto.getRandomValues(new Uint8Array(18)));
   return {
     ok: true,
     client: {

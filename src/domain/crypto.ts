@@ -14,11 +14,8 @@
  * production and under Jest with no polyfill.
  */
 
-import {
-  base64ToBytes,
-  bufferSource,
-  bytesToBase64,
-} from '@/domain/util/base64';
+import { base64 } from '@/utils/base64';
+import { bufferSource } from '@/domain/util/buffer-source';
 
 /** Length of the AES-GCM initialisation vector, in bytes (96 bits — the standard). */
 const IV_BYTES = 12;
@@ -32,7 +29,7 @@ const KEY_BYTES = 32;
  * the first use rather than producing subtly weak ciphertext.
  */
 async function importKey(keyBase64: string): Promise<CryptoKey> {
-  const raw = base64ToBytes(keyBase64);
+  const raw = base64.decode(keyBase64);
   if (raw.length !== KEY_BYTES) {
     throw new Error(
       `TOKEN_ENCRYPTION_KEY must decode to ${KEY_BYTES} bytes (256-bit); got ${raw.length}`,
@@ -53,7 +50,7 @@ async function importKey(keyBase64: string): Promise<CryptoKey> {
  * `openssl rand -base64 32`) and stored as the `TOKEN_ENCRYPTION_KEY` secret.
  */
 export function generateKeyBase64(): string {
-  return bytesToBase64(crypto.getRandomValues(new Uint8Array(KEY_BYTES)));
+  return base64.encode(crypto.getRandomValues(new Uint8Array(KEY_BYTES)));
 }
 
 /**
@@ -78,7 +75,7 @@ export async function encryptSecret(
   const packed = new Uint8Array(iv.length + ciphertext.length);
   packed.set(iv);
   packed.set(ciphertext, iv.length);
-  return bytesToBase64(packed);
+  return base64.encode(packed);
 }
 
 /**
@@ -91,7 +88,7 @@ export async function decryptSecret(
   keyBase64: string,
 ): Promise<string> {
   const key = await importKey(keyBase64);
-  const packed = base64ToBytes(packedBase64);
+  const packed = base64.decode(packedBase64);
   const iv = packed.slice(0, IV_BYTES);
   const ciphertext = packed.slice(IV_BYTES);
   const plaintext = await crypto.subtle.decrypt(

@@ -17,7 +17,7 @@ import {
 import { ensureRecipesFolder } from '@/domain/drive/recipes-folder';
 import { getDatabase } from '@/domain/db/client';
 import { setErrorContext } from '@/domain/observability/context';
-import { logError } from '@/domain/util/logging';
+import { logError } from '@/utils/log';
 import {
   LANDING_PATH,
   SESSION_COOKIE,

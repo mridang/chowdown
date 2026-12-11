@@ -30,7 +30,7 @@
  * request through.
  */
 
-import { errorMessage, logError } from '@/domain/util/logging';
+import { errorMessage, logError } from '@/utils/log';
 import { clientSubject } from '@/domain/http/client-address';
 import { CSP_REPORT_PATH } from '@/domain/http/reporting';
 import { DISCOVERY_PATHS, STATIC_PREFIXES } from '@/domain/http/site';

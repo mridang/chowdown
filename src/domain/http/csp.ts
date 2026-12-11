@@ -12,7 +12,7 @@
  * may be framed, embedded or sent anywhere but this site.
  */
 
-import { bytesToBase64 } from '@/domain/util/base64';
+import { base64 } from '@/utils/base64';
 import { replacingHeaders } from '@/domain/http/headers';
 import { CSP_REPORT_DIRECTIVES } from '@/domain/http/reporting';
 import { EXTRA_DIRECTIVES, EXTRA_IMG_SOURCES } from '@/domain/http/site';
@@ -22,7 +22,7 @@ const NONCE_OF_PATTERN = /'nonce-([^']+)'/u;
 /** A fresh, unguessable nonce: 16 random bytes, base64. */
 // eslint-disable-next-line unicorn/no-keyword-prefix -- newNonce is an exported name of the module's public surface, so it is not renamed
 export function newNonce(): string {
-  return bytesToBase64(crypto.getRandomValues(new Uint8Array(16)));
+  return base64.encode(crypto.getRandomValues(new Uint8Array(16)));
 }
 
 /** Which kind of page a policy is for: an ordinary one, or the approval screen. */

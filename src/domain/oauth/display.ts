@@ -14,7 +14,7 @@
 
 import { redirectKind } from '@/domain/oauth/redirect-uri';
 import { SCOPE_TEXT } from '@/domain/mcp/app';
-import { parseUrl } from '@/domain/util/url';
+import { parseUrl } from '@/utils/url';
 import type { RedirectKind } from '@/domain/oauth/redirect-uri';
 import type { OAuthClient } from '@/domain/oauth/client';
 

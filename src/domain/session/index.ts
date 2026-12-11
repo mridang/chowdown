@@ -14,11 +14,8 @@
  * methods. Anything sensitive stays in the database, never in the token.
  */
 
-import {
-  base64UrlToBytes,
-  bufferSource,
-  bytesToBase64Url,
-} from '@/domain/util/base64';
+import { base64 } from '@/utils/base64';
+import { bufferSource } from '@/domain/util/buffer-source';
 
 /** How long a session stays valid, in seconds (30 days). */
 export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
@@ -118,7 +115,7 @@ export class SessionTokens {
       ...(ep === undefined ? {} : { ep }),
       exp: exp ?? Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
     };
-    const body = bytesToBase64Url(
+    const body = base64.encodeUrl(
       new TextEncoder().encode(JSON.stringify(full)),
     );
     const sig = new Uint8Array(
@@ -128,7 +125,7 @@ export class SessionTokens {
         bufferSource(new TextEncoder().encode(body)),
       ),
     );
-    return `${body}.${bytesToBase64Url(sig)}`;
+    return `${body}.${base64.encodeUrl(sig)}`;
   }
 
   /**
@@ -158,7 +155,7 @@ export class SessionTokens {
       return await crypto.subtle.verify(
         'HMAC',
         await this.#key(),
-        bufferSource(base64UrlToBytes(sig)),
+        bufferSource(base64.decodeUrl(sig)),
         bufferSource(new TextEncoder().encode(body)),
       );
     } catch {
@@ -171,7 +168,7 @@ export class SessionTokens {
 function parsePayload(body: string): SessionPayload | null {
   try {
     const parsed: unknown = JSON.parse(
-      new TextDecoder().decode(base64UrlToBytes(body)),
+      new TextDecoder().decode(base64.decodeUrl(body)),
     );
     return isSessionPayload(parsed) ? parsed : null;
   } catch {

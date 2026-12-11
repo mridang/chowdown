@@ -13,7 +13,7 @@
  */
 
 import { D1RateLimitStore, rateLimit } from '@/domain/rate-limit';
-import { errorMessage, logError } from '@/domain/util/logging';
+import { errorMessage, logError } from '@/utils/log';
 import { getDatabase } from '@/domain/db/client';
 import type { RateLimit, RateLimitStore } from '@/domain/rate-limit';
 

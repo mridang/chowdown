@@ -7,7 +7,7 @@
  * and long, a plain fast hash is enough (no salt or slow KDF needed).
  */
 
-import { bytesToBase64Url } from '@/domain/util/base64';
+import { base64 } from '@/utils/base64';
 
 /** The readable prefix on an authorization code. */
 export const CODE_PREFIX = 'cdn_code';
@@ -24,7 +24,7 @@ export type SecretPrefix =
 // eslint-disable-next-line unicorn/no-keyword-prefix -- newSecret is an exported name of the module's public surface, so it is not renamed
 export function newSecret(prefix: SecretPrefix): string {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return `${prefix}_${bytesToBase64Url(bytes)}`;
+  return `${prefix}_${base64.encodeUrl(bytes)}`;
 }
 
 /** The hex SHA-256 of a secret — what the database stores and looks up. */

@@ -8,7 +8,7 @@
  */
 
 import { setErrorContext } from '@/domain/observability/context';
-import { logError } from '@/domain/util/logging';
+import { logError } from '@/utils/log';
 import { isOperator } from '@/domain/api/operator-rule';
 import { problem } from '@/domain/http/api/problem';
 

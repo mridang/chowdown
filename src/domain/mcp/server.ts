@@ -16,7 +16,7 @@
  * server says about itself is in `server-info.ts`.
  */
 
-import { errorMessage, logError } from '@/domain/util/logging';
+import { errorMessage, logError } from '@/utils/log';
 import {
   ERROR_INVALID_PARAMS,
   InvalidToolArgumentsError,

@@ -14,8 +14,8 @@
  * needs a session, because the server keeps no state between requests.
  */
 
-import { base64ToBytes } from '@/domain/util/base64';
-import { parseUrl } from '@/domain/util/url';
+import { base64 } from '@/utils/base64';
+import { parseUrl } from '@/utils/url';
 
 const BASE64 = /^=\?base64\?(.*)\?=$/u;
 
@@ -494,7 +494,7 @@ export function decodeHeaderValue(value: string | null): string | undefined {
     return value;
   }
   try {
-    return new TextDecoder().decode(base64ToBytes(encoded));
+    return new TextDecoder().decode(base64.decode(encoded));
   } catch {
     return undefined;
   }

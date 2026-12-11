@@ -16,7 +16,7 @@
  * lives with the caller.
  */
 
-import { errorMessage, logError } from '@/domain/util/logging';
+import { errorMessage, logError } from '@/utils/log';
 import {
   ERROR_INTERNAL,
   ERROR_METHOD_NOT_FOUND,

@@ -14,6 +14,7 @@
  */
 
 import { problems } from '@/domain/http/api/problem';
+import { base64 } from '@/utils/base64';
 
 /** The default page size when the client asks for none. */
 export const DEFAULT_LIMIT = 20;
@@ -31,13 +32,13 @@ export interface CursorPosition {
 export function encodeCursor(position: CursorPosition): string {
   const json = JSON.stringify([position.key, position.id]);
   const bytes = new TextEncoder().encode(json);
-  return bytesToBase64Url(bytes);
+  return base64.encodeUrl(bytes);
 }
 
 /** Decode a cursor, or `undefined` if it is not one we issued. */
 export function decodeCursor(cursor: string): CursorPosition | undefined {
   try {
-    const bytes = base64UrlToBytes(cursor);
+    const bytes = base64.decodeUrl(cursor);
     const parsed: unknown = JSON.parse(new TextDecoder().decode(bytes));
     if (
       Array.isArray(parsed) &&
@@ -97,22 +98,4 @@ export function sliceAfter<T>(
   const last = items.at(-1);
   const next = rest.length > limit && last ? positionOf(last) : undefined;
   return { items, next };
-}
-
-/** Base64url-encode bytes (RFC 4648 §5: `+/` → `-_`, no padding). */
-function bytesToBase64Url(bytes: Uint8Array): string {
-  const binary = Array.from(bytes, (byte) => String.fromCodePoint(byte)).join(
-    '',
-  );
-  return btoa(binary)
-    .replaceAll('+', '-')
-    .replaceAll('/', '_')
-    .replaceAll('=', '');
-}
-
-/** Decode base64url bytes, the inverse of {@link bytesToBase64Url}. */
-function base64UrlToBytes(text: string): Uint8Array {
-  const base64 = text.replaceAll('-', '+').replaceAll('_', '/');
-  const binary = atob(base64);
-  return Uint8Array.from(binary, (char) => char.codePointAt(0) ?? 0);
 }

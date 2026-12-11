@@ -6,7 +6,7 @@
  * authorization code is useless on its own.
  */
 
-import { bytesToBase64Url } from '@/domain/util/base64';
+import { base64 } from '@/utils/base64';
 
 /** The format of a code challenge: 43 base64url characters. */
 const CHALLENGE_FORMAT = /^[A-Za-z0-9\-_]{43}$/u;
@@ -17,7 +17,7 @@ export async function s256(verifier: string): Promise<string> {
     'SHA-256',
     new TextEncoder().encode(verifier),
   );
-  return bytesToBase64Url(new Uint8Array(digest));
+  return base64.encodeUrl(new Uint8Array(digest));
 }
 
 /** A verifier is 43–128 characters from the unreserved set (RFC 7636 §4.1). */

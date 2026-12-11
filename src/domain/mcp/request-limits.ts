@@ -12,7 +12,7 @@ import { readJsonBody as readJsonBodyUpTo } from '@/domain/http/api';
 import { runInBackground } from '@/domain/runtime';
 import { countOf } from '@/domain/format';
 import { getDatabase } from '@/domain/db/client';
-import { errorMessage, logError } from '@/domain/util/logging';
+import { errorMessage, logError } from '@/utils/log';
 import {
   D1RateLimitStore,
   purgeRateLimits,

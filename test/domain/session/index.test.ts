@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { bytesToBase64Url } from '@/domain/util/base64';
+import { base64 } from '@/utils/base64';
 import {
   SESSION_TTL_SECONDS,
   SessionTokens,
@@ -142,7 +142,7 @@ describe('session profile', () => {
 describe('a correctly signed token with the wrong contents', () => {
   /** Sign `body` (base64url) the way a session token is signed. */
   async function signed(text: string): Promise<string> {
-    const body = bytesToBase64Url(new TextEncoder().encode(text));
+    const body = base64.encodeUrl(new TextEncoder().encode(text));
     const key = await crypto.subtle.importKey(
       'raw',
       new TextEncoder().encode(SECRET),
@@ -153,7 +153,7 @@ describe('a correctly signed token with the wrong contents', () => {
     const sig = new Uint8Array(
       await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(body)),
     );
-    return `${body}.${bytesToBase64Url(sig)}`;
+    return `${body}.${base64.encodeUrl(sig)}`;
   }
 
   it('is refused when the body is not JSON', async () => {
@@ -207,7 +207,7 @@ describe('session epoch', () => {
   });
 
   it('rejects a signed token whose epoch is not a number', async () => {
-    const body = bytesToBase64Url(
+    const body = base64.encodeUrl(
       new TextEncoder().encode(
         JSON.stringify({
           uid: 1,
@@ -224,7 +224,7 @@ describe('session epoch', () => {
       false,
       ['sign'],
     );
-    const sig = bytesToBase64Url(
+    const sig = base64.encodeUrl(
       new Uint8Array(
         await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(body)),
       ),
