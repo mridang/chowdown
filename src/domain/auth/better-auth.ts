@@ -156,6 +156,8 @@ export function appAuth(): AppAuth {
  */
 export function cookieHeaders(answered: Headers): Headers {
   return new Headers(
-    answered.getSetCookie().map((cookie) => ['set-cookie', cookie]),
+    answered
+      .getSetCookie()
+      .map((cookie): [string, string] => ['set-cookie', cookie]),
   );
 }
