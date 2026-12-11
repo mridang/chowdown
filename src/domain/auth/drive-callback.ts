@@ -60,7 +60,9 @@ export async function completeDriveConnect(
   await errorContext.set({ 'user.id': user.id });
   const grant = checkDriveGrant({
     approvedBy: info.sub,
-    signedInAs: user.google_sub,
+    // A person who signed up through Better Auth has no Google subject, so no
+    // approving account can match them: an empty string is refused.
+    signedInAs: user.google_sub ?? '',
     tokens,
   });
   if (!grant.ok) {
