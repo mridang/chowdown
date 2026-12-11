@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { html } from '../../components/render';
+import { html } from '../../helpers/render';
 import type { ReactNode } from 'react';
 
 const DIV_DATA_TESTID =
@@ -12,8 +12,13 @@ jest.unstable_mockModule('nuqs/adapters/next/app', () => ({
   ),
 }));
 
-// eslint-disable-next-line tslop/no-module-mocking -- @/components/site/shell is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/components/site/shell', () => ({
+// eslint-disable-next-line tslop/no-module-mocking -- @/domain/auth/shell-user reads the request's headers, which exist only inside a Next request
+jest.unstable_mockModule('@/domain/auth/shell-user', () => ({
+  getShellUser: async () => null,
+}));
+
+// eslint-disable-next-line tslop/no-module-mocking -- @/domain/site/views/shell is imported directly by the code under test, which has no parameter to take it instead
+jest.unstable_mockModule('@/domain/site/views/shell', () => ({
   SiteShell: ({ children }: { readonly children: ReactNode }) => (
     <div data-testid="shell">{children}</div>
   ),
@@ -21,13 +26,13 @@ jest.unstable_mockModule('@/components/site/shell', () => ({
 
 const { default: SiteLayout } = await import('@/app/(site)/layout');
 
-describe('SiteLayout', () => {
-  const out = html(
-    <SiteLayout>
-      <p>The page.</p>
-    </SiteLayout>,
-  );
+const out = html(
+  await SiteLayout({
+    children: <p>The page.</p>,
+  }),
+);
 
+describe('SiteLayout', () => {
   it('draws every page inside the shared header and footer', () => {
     expect(out).toContain('<div data-testid="shell"><p>The page.</p></div>');
   });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import RecipeLoading from '@/app/(site)/recipe/[id]/loading';
-import { html } from '../../../../components/render';
+import { html } from '../../../../helpers/render';
 
 describe('RecipeLoading', () => {
   const out = html(<RecipeLoading />);

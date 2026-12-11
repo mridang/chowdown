@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { RecipeExtras } from '@/app/(site)/recipe/[id]/_components/recipe-extras';
-import { html } from '../../../../../components/render';
+import { html } from '../../../../../helpers/render';
 
 describe('RecipeExtras', () => {
   it('draws nothing when there is nothing left over', () => {

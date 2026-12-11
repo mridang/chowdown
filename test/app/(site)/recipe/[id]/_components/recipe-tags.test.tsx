@@ -5,7 +5,7 @@ import {
   RecipeTags,
   tagHref,
 } from '@/app/(site)/recipe/[id]/_components/recipe-tags';
-import { html } from '../../../../../components/render';
+import { html } from '../../../../../helpers/render';
 
 describe('tagHref', () => {
   it('leads to the recipe list searched for the keyword', () => {

@@ -2,18 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { CloseIcon } from '@/components/icons';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import {
+  CloseIcon,
   FormField,
   FormMessage,
   TextArea,
   TextInput,
-} from '@/components/ui/field';
-import { useFocusOnChange } from '@/components/ui/use-focus-on-change';
+  useFocusOnChange,
+} from '@/domain/site/views';
+import { Button, Card } from '@/lib/ui';
+
 import { countOf } from '@/domain/format';
-import { problemMessage } from '@/components/api/problem-message';
+import { problemMessage } from '@/domain/api/views';
 import { savedCard } from '@/domain/recipe/saved-card';
 
 import {

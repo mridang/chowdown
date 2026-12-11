@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import RecipeNotFound, { metadata } from '@/app/(site)/recipe/[id]/not-found';
-import { html } from '../../../../components/render';
+import { html } from '../../../../helpers/render';
 
 const HREF_RECIPES_ADD = /href="\/recipes\/add"[^>]*>Add a recipe/u;
 const HREF_APP_BACK = /href="\/app"[^>]*>Back to your recipes/u;

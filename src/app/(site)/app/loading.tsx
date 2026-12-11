@@ -1,5 +1,5 @@
-import { Container } from '@/components/ui/layout';
-import { Skeleton, SkeletonFrame } from '@/components/ui/skeleton';
+import { Container, Skeleton, SkeletonFrame } from '@/lib/ui';
+
 import type { ReactElement } from 'react';
 
 /** One key per placeholder row in the filter sidebar. */

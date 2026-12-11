@@ -1,5 +1,5 @@
-import { Tag } from '@/components/ui/chip';
-import { Eyebrow } from '@/components/ui/layout';
+import { Tag } from '@/domain/site/views';
+import { Eyebrow } from '@/lib/ui';
 import { sentenceCase } from '@/domain/util/text';
 import type { ReactElement } from 'react';
 

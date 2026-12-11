@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { RecipeCardApp, RecipeCardScreen } from '@/views/recipe-card-view';
-import { html } from '../components/render';
+import { html } from '../helpers/render';
 import type { RecipeCardData } from '@/domain/mcp/ui-types';
 import type { ViewState } from '@/views/view-state';
 

@@ -1,11 +1,14 @@
-import { PlayIcon } from '@/components/icons';
-import { FavouriteButton } from '@/components/recipes/favourite-button';
-import { CookMode } from '@/components/recipe/cook-mode';
-import { HeroPhoto } from '@/components/recipe/hero-photo';
-import { MoreMenu, ShareButton } from '@/components/recipe/actions';
-import { Breadcrumb } from '@/components/ui/breadcrumb';
-import { Eyebrow } from '@/components/ui/layout';
-import { TextLink } from '@/components/ui/text-link';
+import { PlayIcon } from '@/domain/site/views';
+import {
+  CookMode,
+  FavouriteButton,
+  HeroPhoto,
+  MoreMenu,
+  ShareButton,
+} from '@/domain/recipe/views';
+
+import { Breadcrumb, Eyebrow, TextLink } from '@/lib/ui';
+
 import { sentenceCase } from '@/domain/util/text';
 import {
   AuthorLine,
@@ -15,7 +18,7 @@ import { EditableTitle } from '@/app/(site)/recipe/[id]/_components/editable-tit
 import type { Tone } from '@/domain/recipe/card-style';
 import type { StepToken } from '@/domain/cooklang';
 
-import type { Crumb } from '@/components/ui/breadcrumb';
+import type { Crumb } from '@/lib/ui';
 import type { ReactElement } from 'react';
 
 /**

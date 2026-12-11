@@ -1,18 +1,21 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-import { DriveConnectNotice } from '@/components/site/drive-connect';
+import { DriveConnectNotice } from '@/domain/site/views';
 import { getCurrentUser } from '@/domain/session/auth/current-user';
 import {
   isDriveConnected,
   wasDriveConnected,
 } from '@/domain/auth/drive-access';
 import { mcpUrl } from '@/domain/connected-apps';
-import { Card } from '@/components/ui/card';
-import { CopyField } from '@/components/ui/copy-field';
-import { Container, Heading } from '@/components/ui/layout';
-import { NumberBadge } from '@/components/ui/number-badge';
-import { PageHeader } from '@/components/ui/page-header';
+import {
+  Card,
+  Container,
+  CopyField,
+  Heading,
+  NumberBadge,
+  PageHeader,
+} from '@/lib/ui';
 
 import { ConnectedApps } from '@/app/(site)/(pages)/connect/_components/connected-apps';
 import { appOrigins } from '@/lib/cloudflare';

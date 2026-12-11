@@ -1,5 +1,5 @@
-import { Skeleton, SkeletonFrame } from '@/components/ui/skeleton';
-import { Container } from '@/components/ui/layout';
+import { Container, Skeleton, SkeletonFrame } from '@/lib/ui';
+
 import type { ReactElement } from 'react';
 
 /**

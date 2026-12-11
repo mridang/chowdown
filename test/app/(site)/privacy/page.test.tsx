@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import PrivacyPage, { metadata } from '@/app/(site)/privacy/page';
-import { html } from '../../../components/render';
+import { html } from '../../../helpers/render';
 
 const HREF_BACK_TO = /<a [^>]*href="\/"[^>]*>.*Back to Chowdown<\/a>/u;
 const HREF_HTTPS_MYACCOUNT =

@@ -8,7 +8,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Shared files
 
-`src/lib`, `src/utils`, `test/lib` and `test/utils` are byte-identical with the same directories in plumbline, at the latest pushed commit of its `refactor/feature-folders` branch. Nothing inside those four directories is chowdown's own, so a change to any of them is made in plumbline first, pushed, and then copied here unchanged. Chowdown never edits those files to fit its own needs; it imports and uses them. Everything else in the repository, including `src/app`, `src/domain`, `src/components` and the chowdown-specific parts of the tests, is chowdown's own. Check the copy with `diff -r` against plumbline's archive at that commit (`git archive <commit> packages/web/src/lib packages/web/src/utils packages/web/test/lib packages/web/test/utils`).
+`src/lib`, `src/utils`, `test/lib` and `test/utils` are byte-identical with the same directories in plumbline's `master`. Nothing inside those four directories is chowdown's own, so a change to any of them is made in plumbline first, merged, and then copied here unchanged. Chowdown never edits those files to fit its own needs; it imports and uses them. Everything else in the repository, including `src/app`, `src/domain` and the chowdown-specific parts of the tests, is chowdown's own. Check the copy with `diff -r` against plumbline's archive at that commit (`git archive <commit> packages/web/src/lib packages/web/src/utils packages/web/test/lib packages/web/test/utils`).
+
+The generic interface primitives are `src/lib/ui` (`base/`, `app/` and `icons.tsx`), imported through the barrel `@/lib/ui`. Their colours come from the `--color-*` variables in `src/app/globals.css`, so a primitive that looks different from the app's own design stays as a view in `src/domain/<name>/views` rather than changing the primitive. There is no `src/components`: the app's views live in `src/domain/<name>/views`, each folder with a barrel `index.ts`, and a package's services never import a view.
 
 ## MCP registry listing
 

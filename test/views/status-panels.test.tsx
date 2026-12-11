@@ -6,7 +6,7 @@ import {
   MessageCard,
   liveRole,
 } from '@/views/status-panels';
-import { html } from '../components/render';
+import { html } from '../helpers/render';
 
 describe('LoadingCard', () => {
   it('shows a skeleton and says what is loading', () => {

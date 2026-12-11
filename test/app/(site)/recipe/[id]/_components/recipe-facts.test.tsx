@@ -4,7 +4,7 @@ import {
   buildFacts,
   RecipeFacts,
 } from '@/app/(site)/recipe/[id]/_components/recipe-facts';
-import { html } from '../../../../../components/render';
+import { html } from '../../../../../helpers/render';
 
 const labels = (facts: ReturnType<typeof buildFacts>) =>
   facts.map((fact) => fact.label);

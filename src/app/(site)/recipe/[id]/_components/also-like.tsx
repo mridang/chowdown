@@ -1,5 +1,5 @@
-import { RecipeCard, RecipeGrid } from '@/components/recipes/recipe-card';
-import { Container, Heading } from '@/components/ui/layout';
+import { RecipeCard, RecipeGrid } from '@/domain/recipe/views';
+import { Container, Heading } from '@/lib/ui';
 import type { ReactElement } from 'react';
 import type { CardRecipe } from '@/domain/recipe/card-data';
 

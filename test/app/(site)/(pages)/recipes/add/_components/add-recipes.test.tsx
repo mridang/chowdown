@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { AddRecipes } from '@/app/(site)/(pages)/recipes/add/_components/add-recipes';
-import { html } from '../../../../../../components/render';
+import { html } from '../../../../../../helpers/render';
 
 const TEXTAREA_ID_IMPORT = /<textarea[^>]*id="import-input"[^>]*><\/textarea>/u;
 const TEXTAREA_ID_IMPORT_2 =

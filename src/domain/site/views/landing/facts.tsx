@@ -1,0 +1,27 @@
+import { Container } from '@/lib/ui';
+import type { ReactElement } from 'react';
+
+/** The three figures, each as a big value and a line saying what it means. */
+const FIGURES = [
+  { value: '1 folder', label: 'in your Google Drive holds every recipe' },
+  { value: '.cook', label: 'plain text that any editor can open' },
+  { value: '0 ads', label: 'and your recipes are never sold or shared' },
+] as const;
+
+/** Three plain facts about how the product keeps your recipes. */
+export function Facts(): ReactElement {
+  return (
+    <Container className="py-16 sm:py-20">
+      <dl className="grid grid-cols-1 gap-8 border-y border-line py-10 text-center sm:grid-cols-3">
+        {FIGURES.map(({ value, label }) => (
+          <div key={value}>
+            <dt className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">
+              {value}
+            </dt>
+            <dd className="mt-2 text-muted">{label}</dd>
+          </div>
+        ))}
+      </dl>
+    </Container>
+  );
+}

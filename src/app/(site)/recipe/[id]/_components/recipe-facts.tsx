@@ -7,9 +7,9 @@ import {
   ProteinIcon,
   ServingsIcon,
   ShieldIcon,
-} from '@/components/icons';
-import { Fact } from '@/components/recipe/fact';
-import { Difficulty } from '@/components/ui/difficulty';
+} from '@/domain/site/views';
+import { Difficulty, Fact } from '@/domain/recipe/views';
+
 import { duration, sentenceCase } from '@/domain/util/text';
 import { firstTag } from '@/domain/recipe/first-tag';
 import type { ReactElement, ReactNode } from 'react';

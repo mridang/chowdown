@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { AddRecipesPage } from '@/app/(site)/(pages)/recipes/add/_components/add-recipes-page';
-import { htmlAt } from '../../../../../../components/render';
+import { htmlAt } from '../../../../../../helpers/render';
 
 const BUTTON_TYPE_BUTTON = /<button[^>]*type="button"[^>]*>.*Write it myself/u;
 const BUTTON_TYPE_BUTTON_2 =

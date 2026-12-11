@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { INITIAL_LIST_STATE } from '@/views/list-state';
 import { RecipeListApp, RecipeListScreen } from '@/views/recipe-list-view';
-import { html } from '../components/render';
+import { html } from '../helpers/render';
 import type { ListState } from '@/views/list-state';
 import type { ViewState } from '@/views/view-state';
 import type { RecipeCardData, RecipeListData } from '@/domain/mcp/ui-types';

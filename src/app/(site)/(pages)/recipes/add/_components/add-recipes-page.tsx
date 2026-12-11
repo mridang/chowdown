@@ -4,18 +4,19 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
-import { ChevronLeftIcon, LinkIcon, NoteIcon } from '@/components/icons';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import {
+  ChevronLeftIcon,
   FormField,
   FormMessage,
+  LinkIcon,
+  NoteIcon,
   TextArea,
   TextInput,
-} from '@/components/ui/field';
-import { Container, Eyebrow, Heading } from '@/components/ui/layout';
-import { useFocusOnChange } from '@/components/ui/use-focus-on-change';
-import { problemError, problemText } from '@/components/api/problem-message';
+  useFocusOnChange,
+} from '@/domain/site/views';
+import { Button, Card, Container, Eyebrow, Heading } from '@/lib/ui';
+
+import { problemError, problemText } from '@/domain/api/views';
 
 import { AddRecipes } from '@/app/(site)/(pages)/recipes/add/_components/add-recipes';
 import {

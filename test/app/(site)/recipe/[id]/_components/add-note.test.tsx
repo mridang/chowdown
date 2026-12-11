@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { AddNote } from '@/app/(site)/recipe/[id]/_components/add-note';
-import { htmlAt } from '../../../../../components/render';
+import { htmlAt } from '../../../../../helpers/render';
 
 const BUTTON_ADD_NOTE = /<button[^>]*>.*Add a note<\/button>/su;
 
