@@ -9,7 +9,6 @@
  */
 
 import { databases, runtime } from '@/lib/cloudflare';
-import type { Database as SharedDatabase } from '@/lib/cloudflare';
 import {
   embeddings,
   favourites,
@@ -23,6 +22,7 @@ import {
   recipes,
   users,
 } from '@/domain/db/schema';
+import type { Database as SharedDatabase } from '@/lib/cloudflare';
 
 /** Every table of chowdown's schema, keyed as Drizzle expects. */
 const schema = {
