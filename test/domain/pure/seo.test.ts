@@ -1,11 +1,11 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { jsonLdText, landingJsonLd } from '@/domain/seo';
+import { jsonLdText, landingJsonLd } from '@/domain/pure/seo';
 import {
   SITE_APPLICATION_CATEGORY,
   SITE_FEATURES,
   SITE_REQUIREMENTS,
-} from '@/domain/site';
+} from '@/domain/pure/site';
 
 describe('landingJsonLd', () => {
   const graph = landingJsonLd()['@graph'] as Record<string, unknown>[];

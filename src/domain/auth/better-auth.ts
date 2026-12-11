@@ -14,7 +14,7 @@ import { runtime } from '@/lib/cloudflare';
 import { claimUser } from '@/domain/db/users';
 import { getDatabase } from '@/domain/db/client';
 import { createMetadataFetch } from '@/domain/auth/client-metadata';
-import { MCP_URL, SITE_NAME, SITE_URL } from '@/domain/site';
+import { MCP_URL, SITE_NAME, SITE_URL } from '@/domain/pure/site';
 import { SCOPE_READ, SCOPE_WRITE } from '@/domain/mcp/app';
 import { GOOGLE_CALLBACK_PATH } from '@/domain/auth/app';
 import {

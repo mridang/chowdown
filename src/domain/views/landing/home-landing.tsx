@@ -1,6 +1,6 @@
 import { ButtonLink, Callout, Container, Eyebrow, Heading } from '@/lib/ui';
 
-import { jsonLdText, landingJsonLd } from '@/domain/seo';
+import { jsonLdText, landingJsonLd } from '@/domain/pure/seo';
 import { HERO_RECIPE, RECIPES } from './demo-recipes';
 import { Faq } from './faq';
 import { Facts } from './facts';

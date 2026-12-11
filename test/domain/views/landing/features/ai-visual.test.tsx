@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { RECIPES } from '@/domain/views/landing/demo-recipes';
 import { AiVisual } from '@/domain/views/landing/features/ai-visual';
-import { MCP_URL } from '@/domain/site';
+import { MCP_URL } from '@/domain/pure/site';
 import { html } from '../../../../helpers/render';
 
 describe('AiVisual', () => {

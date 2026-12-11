@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-import { SITE_NAME, SITE_URL } from '@/domain/site';
+import { SITE_NAME, SITE_URL } from '@/domain/pure/site';
 import { fetchPage, PageFetchError } from '@/domain/recipe/fetch-page';
 import urls from '../../fixtures/insecure-urls.json' with { type: 'json' };
 

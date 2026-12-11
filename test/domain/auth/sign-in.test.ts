@@ -9,7 +9,7 @@ import {
 
 import { GOOGLE_CALLBACK_PATH, SIGN_IN_FAILED_PATH } from '@/domain/auth/app';
 import { googleRedirectUri } from '@/domain/auth/better-auth';
-import { SITE_URL } from '@/domain/site';
+import { SITE_URL } from '@/domain/pure/site';
 import { openWorld } from '../../app/api/world';
 import { fakeHeaders, jar, appRequest } from './auth-test-kit';
 import {

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 
 import { GET } from '@/app/auth/login/route';
 import { GOOGLE_CALLBACK_PATH } from '@/domain/auth/app';
-import { SITE_URL } from '@/domain/site';
+import { SITE_URL } from '@/domain/pure/site';
 import { appRequest } from '../../../domain/auth/auth-test-kit';
 import { openWorld } from '../../api/world';
 import type { World } from '../../api/world';
