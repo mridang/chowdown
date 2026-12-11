@@ -14,13 +14,13 @@
 
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 
-import { isImagesBinding } from '@/lib/cloudflare/images/proxy';
-import { serveImage } from '@/lib/cloudflare/images/service';
-import type { ImagesLike } from '@/lib/cloudflare/images/proxy';
+import { isImagesBinding } from '@/domain/images/cloudflare/proxy';
+import { serveImage } from '@/domain/images/cloudflare/service';
+import type { ImagesLike } from '@/domain/images/cloudflare/proxy';
 import type {
   ImageCache,
   ImageServiceDeps,
-} from '@/lib/cloudflare/images/service';
+} from '@/domain/images/cloudflare/service';
 
 /** The Images binding, where the deployment has one. */
 export function imagesBinding(): ImagesLike | undefined {

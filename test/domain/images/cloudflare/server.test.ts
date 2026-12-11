@@ -20,7 +20,7 @@ jest.unstable_mockModule('@opennextjs/cloudflare', () => ({
 }));
 
 const { ImageService, imageCache, imagesBinding, runInBackground } =
-  await import('@/lib/cloudflare/images/server');
+  await import('@/domain/images/cloudflare/server');
 
 const realCaches: unknown =
   'caches' in globalThis ? globalThis.caches : undefined;

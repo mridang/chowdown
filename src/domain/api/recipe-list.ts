@@ -7,7 +7,7 @@
  */
 
 import { getAppPageRows } from '@/domain/db/recipe-page';
-import { sourceDomainOf } from '@/lib/cooklang';
+import { sourceDomainOf } from '@/domain/cooklang';
 import { getDatabase } from '@/domain/db/client';
 import {
   decodeCursor,

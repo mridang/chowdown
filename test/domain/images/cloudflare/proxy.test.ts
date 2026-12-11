@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { fetchImage, isImagesBinding } from '@/lib/cloudflare/images/proxy';
+import { fetchImage, isImagesBinding } from '@/domain/images/cloudflare/proxy';
 import type { SafeFetcher } from '@/lib/safe-fetch';
 
 const image = (type = 'image/jpeg', headers: Record<string, string> = {}) =>

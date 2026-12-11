@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { parseIngredientLine, toCookIngredient } from '@/lib/cooklang';
-import { PREPARATION } from '@/lib/cooklang/ingredient-line';
+import { parseIngredientLine, toCookIngredient } from '@/domain/cooklang';
+import { PREPARATION } from '@/domain/cooklang/ingredient-line';
 import { expectSamePattern, fuzzInputs } from '../../regex-equivalence';
 
 /** The Cooklang token a line becomes: what ends up in the file and so what the page shows. */

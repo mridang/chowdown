@@ -12,12 +12,12 @@ import {
   SITE_NAME,
   SITE_REQUIREMENTS,
   SITE_URL,
-} from '@/utils/site';
+} from '@/domain/site';
 
 /**
  * The landing page's structured data: the organisation, the site and the app.
  * What is particular to the app (its schema.org category, what a visitor must
- * have, and its feature list) comes from `@/utils/site`.
+ * have, and its feature list) comes from `@/domain/site`.
  */
 export function landingJsonLd() {
   return {

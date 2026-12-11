@@ -3,7 +3,11 @@
 import { useState } from 'react';
 import { preload } from 'react-dom';
 
-import { imageSrc, imageSrcSet, isProxyableUrl } from '@/lib/cloudflare/images';
+import {
+  imageSrc,
+  imageSrcSet,
+  isProxyableUrl,
+} from '@/domain/images/cloudflare';
 import type { ReactNode } from 'react';
 
 /** The widths a cover is offered in when the caller names none. */

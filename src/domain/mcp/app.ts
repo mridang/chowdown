@@ -12,7 +12,7 @@
  */
 
 import { DriveNotConnectedError } from '@/domain/auth/drive-access';
-import { SITE_URL } from '@/utils/site';
+import { SITE_URL } from '@/domain/site';
 
 /** May browse, search and view recipes. */
 export const SCOPE_READ = 'recipes:read';

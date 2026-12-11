@@ -12,7 +12,7 @@ import { Recipe } from '@cooklang/cooklang-ts';
 import {
   leadingUnit,
   parseIngredientLine,
-} from '@/lib/cooklang/ingredient-line';
+} from '@/domain/cooklang/ingredient-line';
 
 const COOK = /\.cook$/iu;
 const LINE_BREAK = /\r?\n/u;

@@ -24,7 +24,7 @@ import {
   rangeText,
 } from '@/domain/mcp/tool-text';
 import { resolveFile } from '@/domain/recipe/match';
-import { recipeDisplayName } from '@/lib/cooklang';
+import { recipeDisplayName } from '@/domain/cooklang';
 import { countOf, foldText } from '@/lib/intl';
 import {
   errorResult,
@@ -35,9 +35,9 @@ import {
   textResult,
 } from '@/lib/mcp';
 import type { ToolArgs, ToolResult } from '@/lib/mcp';
-import type { DriveFile } from '@/lib/google/drive';
+import type { DriveFile } from '@/domain/drive/api';
 import type { DriveContext, ToolServices } from '@/domain/mcp/tool-services';
-import type { parseRecipe } from '@/lib/cooklang';
+import type { parseRecipe } from '@/domain/cooklang';
 import type { ScenarioToolName } from '@/domain/mcp/scenarios';
 import type { ToolContent } from '@/domain/mcp/tool-context';
 import type { User } from '@/domain/db/users';

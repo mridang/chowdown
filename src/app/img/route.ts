@@ -1,6 +1,6 @@
 /**
  * Pictures from other websites, served from our own address (see
- * `lib/cloudflare/images/address.ts` for why).
+ * `domain/images/cloudflare/address.ts` for why).
  *
  *   GET /img?url=<picture address>&w=<width>.
  *
@@ -15,7 +15,7 @@ import {
   imageCache,
   imagesBinding,
   runInBackground,
-} from '@/lib/cloudflare/images/server';
+} from '@/domain/images/cloudflare/server';
 
 /**
  * `GET /img?url=…&w=…`: the picture at `url`, scaled to the nearest allowed

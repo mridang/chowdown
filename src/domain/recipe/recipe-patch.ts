@@ -15,7 +15,7 @@
  */
 
 import { listAnd } from '@/lib/intl';
-import { removeMetadata, upsertMetadata } from '@/lib/cooklang';
+import { removeMetadata, upsertMetadata } from '@/domain/cooklang';
 import { validImageUrls, withImages } from '@/domain/recipe/media';
 import { FACETS, canonicalValue, facet } from '@/domain/recipe/taxonomy';
 

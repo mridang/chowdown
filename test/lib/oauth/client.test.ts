@@ -20,7 +20,7 @@ import {
   parseRegistrationText,
   registrationResponse,
 } from '@/lib/oauth';
-import { SITE_NAME } from '@/utils/site';
+import { SITE_NAME } from '@/domain/site';
 
 /** The client of a parse that must have succeeded; a refusal fails the test. */
 function clientOf(result: ClientParse | Registration): OAuthClient {

@@ -12,7 +12,7 @@ import {
   installCloudflareContext,
   sqliteD1,
 } from '../../../../lib/core/db/sqlite-d1';
-import type { DriveFile } from '@/lib/google/drive';
+import type { DriveFile } from '@/domain/drive/api';
 
 const AI_ERROR = /AiError|99/u;
 

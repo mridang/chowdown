@@ -22,7 +22,7 @@ import { asc, eq } from 'drizzle-orm';
 
 import { DriveNotConnectedError } from '@/domain/auth/drive-access';
 import { recipes } from '@/domain/db/schema';
-import { recipeDisplayName } from '@/lib/cooklang';
+import { recipeDisplayName } from '@/domain/cooklang';
 import { getDatabase } from '@/domain/db/client';
 import { ERROR_INTERNAL, ERROR_INVALID_PARAMS, RpcError } from '@/lib/mcp';
 import { openUserDrive, guarded } from '@/domain/mcp/tool-services';

@@ -12,7 +12,7 @@
  * durations (`PT30M`), which is what schema.org expects for `cookTime` &co.
  */
 
-import type { ParsedRecipe } from '@/lib/cooklang';
+import type { ParsedRecipe } from '@/domain/cooklang';
 
 const COMMA_SEMICOLON = /[,;]/u;
 const START_SPACE_STAR_DIGITS_PLUS = /^\s*(\d+(?:\.\d+)?)\s*$/u;

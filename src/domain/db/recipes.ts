@@ -10,7 +10,7 @@
 
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 
-import { normalizeSourceUrl, sourceUrlOf } from '@/lib/cooklang';
+import { normalizeSourceUrl, sourceUrlOf } from '@/domain/cooklang';
 import { compareCodeUnits } from '@/lib/intl';
 import { chunked } from '@/domain/db/chunk';
 import { replaceRecipeImages } from '@/domain/db/recipe-images';

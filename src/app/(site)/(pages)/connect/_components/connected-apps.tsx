@@ -6,7 +6,7 @@ import { PlugIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { accessLabel } from '@/domain/connected-apps';
-import { imageSrc } from '@/lib/cloudflare/images';
+import { imageSrc } from '@/domain/images/cloudflare';
 import { relativeTime } from '@/lib/intl';
 import type { ConnectedApp } from '@/domain/connected-apps';
 import type { ReactElement } from 'react';

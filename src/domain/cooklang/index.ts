@@ -1,7 +1,7 @@
 /**
  * @packageDocumentation
  *
- * Public surface of the lib/cooklang package.
+ * Public surface of the domain/cooklang feature.
  */
 export {
   appendCookingLog,

@@ -20,7 +20,7 @@ import {
 import { getFileContent } from '@/domain/drive/recipe-files';
 import { getEnv } from '@/lib/core/runtime';
 import { getDatabase } from '@/domain/db/client';
-import { parseRecipe, recipeDisplayName } from '@/lib/cooklang';
+import { parseRecipe, recipeDisplayName } from '@/domain/cooklang';
 import {
   buildEmbeddingText,
   cosineBetween,
@@ -28,8 +28,8 @@ import {
   embedText,
   measure,
 } from '@/domain/recipe/embeddings';
-import { mapSequentially } from '@/lib/async';
-import type { DriveFile } from '@/lib/google/drive';
+import { mapSequentially } from '@/domain/async';
+import type { DriveFile } from '@/domain/drive/api';
 import type { EmbeddingRow } from '@/domain/db/embeddings';
 import type { User } from '@/domain/db/users';
 import type { Database } from '@/domain/db/client';

@@ -28,7 +28,7 @@ import {
 } from '@/components/recipe/use-step-timers';
 import { useWakeLock } from '@/components/recipe/use-wake-lock';
 import type { ReactElement } from 'react';
-import type { StepToken } from '@/lib/cooklang';
+import type { StepToken } from '@/domain/cooklang';
 
 /**
  * The step to show after a move: `index` clamped to the steps there are, so

@@ -16,8 +16,8 @@
 
 import { problems } from '@/lib/core/api';
 import { isPublicWebUrl } from '@/lib/safe-fetch';
-import { SITE_NAME, SITE_URL } from '@/utils/site';
-import { DEFAULT_WIDTH } from '@/lib/cloudflare/images/site';
+import { SITE_NAME, SITE_URL } from '@/domain/site';
+import { DEFAULT_WIDTH } from '@/domain/images/cloudflare/site';
 import { isAllowedHost, snapWidth } from './address';
 import { fetchImage } from './proxy';
 import type { SafeFetcher } from '@/lib/safe-fetch';

@@ -15,7 +15,7 @@ import {
   isUncurated,
   parseRecipe,
   recipeDisplayName,
-} from '@/lib/cooklang';
+} from '@/domain/cooklang';
 import { cardText, listText } from '@/domain/mcp/tool-text';
 import {
   CARD_RESOURCE_URI,
@@ -25,8 +25,8 @@ import { textResult } from '@/lib/mcp';
 import type { ToolResult } from '@/lib/mcp';
 import type { RecipeCardData, RecipeListData } from '@/domain/mcp/ui-types';
 
-import type { UnitSystem } from '@/lib/cooklang';
-import type { DriveFile } from '@/lib/google/drive';
+import type { UnitSystem } from '@/domain/cooklang';
+import type { DriveFile } from '@/domain/drive/api';
 import type { ToolContent } from '@/domain/mcp/tool-context';
 
 /** Metadata keys worth showing in the card's meta row (the rest stay in the file). */

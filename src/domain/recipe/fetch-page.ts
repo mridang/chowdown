@@ -13,7 +13,7 @@
 
 import { withoutBulkMarkup } from '@/domain/recipe/html-text';
 import { fetchCapped } from '@/lib/safe-fetch';
-import { SITE_NAME, SITE_URL } from '@/utils/site';
+import { SITE_NAME, SITE_URL } from '@/domain/site';
 import type { FetchFailure } from '@/lib/safe-fetch';
 
 /**

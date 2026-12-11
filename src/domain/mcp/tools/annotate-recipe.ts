@@ -18,7 +18,7 @@ import {
   RECIPE_CARD_OUTPUT_SCHEMA,
   RECIPE_REFERENCE,
 } from '@/domain/mcp/tools/schemas';
-import { appendNote, parseRecipe } from '@/lib/cooklang';
+import { appendNote, parseRecipe } from '@/domain/cooklang';
 import { errorResult, McpTool, NOT_BLANK, textArg, writes } from '@/lib/mcp';
 import type { ToolContent, ToolContext } from '@/domain/mcp/tool-context';
 import type {

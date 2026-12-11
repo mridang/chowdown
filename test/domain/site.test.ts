@@ -12,7 +12,7 @@ import {
   SITE_URL,
   SOURCE_URL,
   TERMS_LAST_UPDATED,
-} from '@/utils/site';
+} from '@/domain/site';
 
 const START_DIGITS_HYPHEN_DIGITS_HYPHEN = /^\d{4}-\d{2}-\d{2}$/u;
 const START_HTTPS_COLON_SLASH_PLUS = /^https:\/\/[^/]+$/u;

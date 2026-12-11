@@ -15,7 +15,7 @@ import { isObject } from '@/lib/core/api/json';
 import { createRecipeImport } from '@/domain/db/recipe-imports';
 import { getDatabase } from '@/domain/db/client';
 import { SCOPE_READ } from '@/domain/mcp/app';
-import { appendNote } from '@/lib/cooklang';
+import { appendNote } from '@/domain/cooklang';
 import {
   addRecipe,
   fakeGoogle,

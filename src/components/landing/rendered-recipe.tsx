@@ -3,7 +3,7 @@ import { WindowFrame } from '@/components/landing/window-frame';
 import { Difficulty } from '@/components/ui/difficulty';
 import { Eyebrow } from '@/components/ui/layout';
 import { TintTile } from '@/components/ui/tint-tile';
-import { duration, sentenceCase } from '@/utils/text';
+import { duration, sentenceCase } from '@/domain/util/text';
 import type { SampleRecipe } from '@/components/landing/demo-recipes';
 import type { ReactElement } from 'react';
 

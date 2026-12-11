@@ -9,7 +9,7 @@
  */
 
 import { isObject } from '@/lib/core/api/json';
-import { domainOf, parseRecipe } from '@/lib/cooklang';
+import { domainOf, parseRecipe } from '@/domain/cooklang';
 import { minutesOf } from '@/domain/recipe/minutes';
 import { cleanTitle, levelOf, toneFor } from '@/domain/recipe/card-style';
 import type { CardRecipe } from '@/domain/recipe/card-data';

@@ -15,7 +15,7 @@
 
 import { isPublicWebUrl } from '@/lib/safe-fetch';
 import { parseUrl } from '@/utils/url';
-import { ALLOWED_HOSTS, ALLOWED_WIDTHS } from '@/lib/cloudflare/images/site';
+import { ALLOWED_HOSTS, ALLOWED_WIDTHS } from '@/domain/images/cloudflare/site';
 
 // The service reads the catalog through this render surface, so the
 // app-specific default width is surfaced here alongside the widths it snaps to.

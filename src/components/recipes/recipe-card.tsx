@@ -9,7 +9,7 @@ import { FavouriteButton } from '@/components/recipes/favourite-button';
 import { cn } from '@/components/ui/cn';
 import { Heading } from '@/components/ui/layout';
 import { TintTile } from '@/components/ui/tint-tile';
-import { duration, sentenceCase } from '@/utils/text';
+import { duration, sentenceCase } from '@/domain/util/text';
 import type { ReactElement, ReactNode } from 'react';
 import type { CardRecipe } from '@/domain/recipe/card-data';
 import type { Tone } from '@/domain/recipe/card-style';

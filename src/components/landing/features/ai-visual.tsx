@@ -1,7 +1,7 @@
 import { PlugIcon } from '@/components/icons';
 import { MiniCard } from '@/components/landing/features/mini-card';
 import { WindowFrame } from '@/components/landing/window-frame';
-import { MCP_URL } from '@/utils/site';
+import { MCP_URL } from '@/domain/site';
 import type { SampleRecipe } from '@/components/landing/demo-recipes';
 import type { ReactElement } from 'react';
 

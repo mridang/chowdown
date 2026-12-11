@@ -18,7 +18,7 @@
  */
 
 import { SUPPORTED_DISPLAY_MODES } from '@/views/display-mode';
-import { SITE_URL } from '@/utils/site';
+import { SITE_URL } from '@/domain/site';
 import { contentHash, html } from '../../../dist/views/recipe-card';
 import {
   contentHash as recipeListHash,

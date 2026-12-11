@@ -14,9 +14,9 @@
  */
 
 import { foldText } from '@/lib/intl';
-import { toBaseAmount } from '@/lib/cooklang';
-import { own } from '@/utils/own';
-import type { BaseAmount } from '@/lib/cooklang';
+import { toBaseAmount } from '@/domain/cooklang';
+import { own } from '@/domain/util/own';
+import type { BaseAmount } from '@/domain/cooklang';
 
 const collator = new Intl.Collator();
 

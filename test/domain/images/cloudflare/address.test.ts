@@ -7,8 +7,8 @@ import {
   isAllowedHost,
   isProxyableUrl,
   snapWidth,
-} from '@/lib/cloudflare/images/address';
-import { ALLOWED_HOSTS, ALLOWED_WIDTHS } from '@/lib/cloudflare/images/site';
+} from '@/domain/images/cloudflare/address';
+import { ALLOWED_HOSTS, ALLOWED_WIDTHS } from '@/domain/images/cloudflare/site';
 import urls from '../../../fixtures/insecure-urls.json' with { type: 'json' };
 
 /** A host the app takes pictures from. */

@@ -11,10 +11,10 @@ import {
   parseRecipe,
   recipeDisplayName,
   sourceUrlOf,
-} from '@/lib/cooklang';
+} from '@/domain/cooklang';
 import { extractMedia } from '@/domain/recipe/media';
 import { rowTags } from '@/domain/recipe/tag-index';
-import type { StepToken } from '@/lib/cooklang';
+import type { StepToken } from '@/domain/cooklang';
 import type { RecipeTags } from '@/domain/recipe/tag-index';
 import type { Recipe } from '@/domain/db/recipes';
 

@@ -2,7 +2,7 @@ import { ArrowIcon, PlugIcon } from '@/components/icons';
 import { ButtonLink } from '@/components/ui/button';
 import { CopyField } from '@/components/ui/copy-field';
 import { Container, Eyebrow, Heading } from '@/components/ui/layout';
-import { MCP_URL } from '@/utils/site';
+import { MCP_URL } from '@/domain/site';
 import type { ReactElement } from 'react';
 
 /**

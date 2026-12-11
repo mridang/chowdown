@@ -1,7 +1,7 @@
 import { NoteIcon } from '@/components/icons';
 import { Card } from '@/components/ui/card';
 import { Eyebrow, Heading } from '@/components/ui/layout';
-import { sentenceCase } from '@/utils/text';
+import { sentenceCase } from '@/domain/util/text';
 import { AddNote } from '@/app/(site)/recipe/[id]/_components/add-note';
 import type { GeneralNote } from '@/domain/recipe/page-view';
 

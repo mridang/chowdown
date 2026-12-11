@@ -19,7 +19,7 @@ import {
   sourceUrlOf,
   uncuratedFilename,
   upsertMetadata,
-} from '@/lib/cooklang';
+} from '@/domain/cooklang';
 
 const IMAGES = /images/iu;
 const COOK_LINE_ONE = /-- \[cook \d{4}-\d{2}-\d{2}\] line one line two/u;

@@ -18,7 +18,7 @@ import type {
   ParsedIngredient,
   ParsedRecipe,
   StepToken,
-} from '@/lib/cooklang/cooklang';
+} from '@/domain/cooklang/cooklang';
 
 const START_DIGITS_PLUS_SPACE_STAR = /^(\d+)\s*\/\s*(\d+)$/u;
 const START_DIGITS_PLUS_SPACE_PLUS = /^(\d+)\s+(\d+)\s*\/\s*(\d+)$/u;

@@ -7,8 +7,8 @@
  * app's `.cook` convention lives, so the Drive client itself stays generic.
  */
 
-import { DriveClient } from '@/lib/google/drive';
-import type { DriveFile } from '@/lib/google/drive';
+import { DriveClient } from '@/domain/drive/api';
+import type { DriveFile } from '@/domain/drive/api';
 
 /** The media type recipe files are stored under (Drive has no Cooklang type). */
 const COOK_MIME = 'text/plain';

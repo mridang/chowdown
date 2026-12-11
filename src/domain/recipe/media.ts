@@ -12,9 +12,9 @@
  * malformed metadata value can never inject a bad `src`.
  */
 
-import { upsertMetadata } from '@/lib/cooklang';
+import { upsertMetadata } from '@/domain/cooklang';
 import { bestRenditions } from '@/domain/recipe/image-renditions';
-import type { ParsedRecipe } from '@/lib/cooklang';
+import type { ParsedRecipe } from '@/domain/cooklang';
 
 const UNDEFINED_NULL_NAN = /^(undefined|null|nan|false)$/iu;
 const WHITESPACE_RUN = /\s+/u;

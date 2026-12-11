@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { snapWidth } from '@/lib/cloudflare/images/address';
+import { snapWidth } from '@/domain/images/cloudflare/address';
 import {
   BROWSER_SECONDS,
   EDGE_SECONDS,
@@ -8,13 +8,16 @@ import {
   imageHeaders,
   refuse,
   serveImage,
-} from '@/lib/cloudflare/images/service';
+} from '@/domain/images/cloudflare/service';
 import {
   ALLOWED_HOSTS,
   ALLOWED_WIDTHS,
   DEFAULT_WIDTH,
-} from '@/lib/cloudflare/images/site';
-import type { ImageAccess, ImageCache } from '@/lib/cloudflare/images/service';
+} from '@/domain/images/cloudflare/site';
+import type {
+  ImageAccess,
+  ImageCache,
+} from '@/domain/images/cloudflare/service';
 import type { SafeFetcher } from '@/lib/safe-fetch';
 
 const START_DQUOTE_N0_HYPHEN_N9 = /^"[0-9a-f]{32}"$/u;

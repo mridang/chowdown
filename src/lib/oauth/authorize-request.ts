@@ -18,8 +18,8 @@ import {
 import { normaliseScope } from '@/lib/oauth/scopes';
 import { SCOPE_READ } from '@/domain/mcp/app';
 import { logSecurityEvent } from '@/lib/oauth/security-log';
-import { SITE_NAME } from '@/utils/site';
-import { withQueryParams } from '@/utils/query';
+import { SITE_NAME } from '@/domain/site';
+import { withQueryParams } from '@/domain/util/query';
 import { countOf } from '@/lib/intl';
 import type { Scope } from '@/lib/oauth/scopes';
 import type { ClientBusy, OAuthClient } from '@/lib/oauth/client';

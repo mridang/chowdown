@@ -17,7 +17,7 @@ import { getFileContent, updateRecipeFile } from '@/domain/drive/recipe-files';
 import { runInBackground } from '@/lib/core/runtime';
 import { getDatabase } from '@/domain/db/client';
 import { withFavouriteTag } from '@/domain/recipe/favourite-tag';
-import { createKeyedQueue } from '@/lib/async';
+import { createKeyedQueue } from '@/domain/async';
 import { indexRecipeWrite } from '@/domain/recipe/tag-index';
 import type { User } from '@/domain/db/users';
 import type { Database } from '@/domain/db/client';

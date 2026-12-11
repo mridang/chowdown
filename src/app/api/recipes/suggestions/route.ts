@@ -21,7 +21,7 @@ import { budgetRefusal } from '@/domain/api/daily-budget';
 import { getUserAccessToken } from '@/domain/auth/user-access-token';
 import { listRecipeFiles } from '@/domain/drive/recipe-files';
 import { recipesFolderFor } from '@/domain/drive/recipes-folder';
-import { recipeDisplayName } from '@/lib/cooklang';
+import { recipeDisplayName } from '@/domain/cooklang';
 import { embedText } from '@/domain/recipe/embeddings';
 import { ensureEmbeddings, topSimilar } from '@/domain/recipe/similar';
 import { getEnv } from '@/lib/core/runtime';

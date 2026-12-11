@@ -6,7 +6,7 @@
  */
 
 import { z } from 'zod';
-import { isUnitSystem } from '@/lib/cooklang';
+import { isUnitSystem } from '@/domain/cooklang';
 import { errorResult, McpTool, textArg, textResult, writes } from '@/lib/mcp';
 import type { ToolContent, ToolContext } from '@/domain/mcp/tool-context';
 import type { ToolAnnotations, ToolArgs, ToolResult } from '@/lib/mcp';

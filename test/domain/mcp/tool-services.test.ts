@@ -9,7 +9,7 @@ import {
   planBackfill,
 } from '@/domain/mcp/tool-services';
 import type { EmbeddingRow } from '@/domain/db/embeddings';
-import type { DriveFile } from '@/lib/google/drive';
+import type { DriveFile } from '@/domain/drive/api';
 import type { FileOps } from '@/domain/mcp/tool-services';
 
 describe('guarded', () => {
