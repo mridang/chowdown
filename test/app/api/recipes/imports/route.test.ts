@@ -7,7 +7,7 @@ import {
   jest,
 } from '@jest/globals';
 
-import { DAILY_BUDGETS } from '@/domain/daily-budget';
+import { DAILY_BUDGETS } from '@/domain/modules/budget';
 import { APP_MIGRATIONS } from '../../../../fixtures/db/migrations';
 import {
   installCloudflareContext,

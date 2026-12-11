@@ -41,7 +41,7 @@ import { MAX_IMPORT_UNITS, planImport } from '@/domain/recipe/import-blob';
 import { prepareImport } from '@/domain/recipe/prepare-import';
 import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
-import { DAILY_BUDGETS } from '@/domain/daily-budget';
+import { DAILY_BUDGETS } from '@/domain/modules/budget';
 
 export const dynamic = 'force-dynamic';
 

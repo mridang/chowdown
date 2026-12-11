@@ -7,10 +7,10 @@ import {
   jest,
 } from '@jest/globals';
 
-import { DAILY_BUDGETS, spendBudget } from '@/domain/daily-budget';
+import { BudgetService, DAILY_BUDGETS } from '@/domain/modules/budget';
 import { D1RateLimitStore } from '@/lib/cloudflare/database/rate-limits';
-import { APP_MIGRATIONS } from '../fixtures/db/migrations';
-import { sqliteD1 } from '../fixtures/db/sqlite-d1';
+import { APP_MIGRATIONS } from '../../../fixtures/db/migrations';
+import { sqliteD1 } from '../../../fixtures/db/sqlite-d1';
 import type { RateLimit, RateLimitStore } from '@/utils/limit';
 
 const NOW = 1_800_000_000;
@@ -40,40 +40,46 @@ describe('DAILY_BUDGETS', () => {
   });
 });
 
-describe('spendBudget', () => {
+describe('BudgetService.spend', () => {
   it('lets calls through until the budget is used, then says when it renews', async () => {
     for (let index = 0; index < 3; index += 1) {
       expect(
-        await spendBudget(SMALL, 7, { store, now: NOW + index }),
+        await new BudgetService(store, () => NOW + index).spend(SMALL, 7),
       ).toBeUndefined();
     }
-    const wait = await spendBudget(SMALL, 7, { store, now: NOW + 10 });
+    const wait = await new BudgetService(store, () => NOW + 10).spend(SMALL, 7);
     expect(wait).toBeGreaterThan(0);
     expect(wait).toBeLessThanOrEqual(86_400);
   });
 
   it('counts each person on their own', async () => {
     for (let index = 0; index < 3; index += 1) {
-      await spendBudget(SMALL, 7, { store, now: NOW });
+      await new BudgetService(store, () => NOW).spend(SMALL, 7);
     }
-    expect(await spendBudget(SMALL, 7, { store, now: NOW })).toBeDefined();
-    expect(await spendBudget(SMALL, 8, { store, now: NOW })).toBeUndefined();
+    expect(
+      await new BudgetService(store, () => NOW).spend(SMALL, 7),
+    ).toBeDefined();
+    expect(
+      await new BudgetService(store, () => NOW).spend(SMALL, 8),
+    ).toBeUndefined();
   });
 
   it('counts each budget on its own', async () => {
     const other: RateLimit = { ...SMALL, name: 'budget-other' };
     for (let index = 0; index < 3; index += 1) {
-      await spendBudget(SMALL, 7, { store, now: NOW });
+      await new BudgetService(store, () => NOW).spend(SMALL, 7);
     }
-    expect(await spendBudget(other, 7, { store, now: NOW })).toBeUndefined();
+    expect(
+      await new BudgetService(store, () => NOW).spend(other, 7),
+    ).toBeUndefined();
   });
 
   it('starts again once the day has passed', async () => {
     for (let index = 0; index < 4; index += 1) {
-      await spendBudget(SMALL, 7, { store, now: NOW });
+      await new BudgetService(store, () => NOW).spend(SMALL, 7);
     }
     expect(
-      await spendBudget(SMALL, 7, { store, now: NOW + 86_401 }),
+      await new BudgetService(store, () => NOW + 86_401).spend(SMALL, 7),
     ).toBeUndefined();
   });
 
@@ -85,7 +91,7 @@ describe('spendBudget', () => {
       },
       purge: async () => {},
     };
-    expect(await spendBudget(SMALL, 7, { store: broken })).toBeUndefined();
+    expect(await new BudgetService(broken).spend(SMALL, 7)).toBeUndefined();
     expect(spy).toHaveBeenCalled();
   });
 });

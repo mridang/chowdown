@@ -38,7 +38,8 @@ import {
   tagCookSourceBestEffort,
 } from '@/domain/recipe/tagging';
 import { addMissingCover, convertImport } from '@/domain/recipe/to-cooklang';
-import { DAILY_BUDGETS, spendBudget } from '@/domain/daily-budget';
+import { DAILY_BUDGETS } from '@/domain/modules/budget';
+import { services } from '@/domain/services';
 import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
 import { errorMessage, logError } from '@/utils/log';
@@ -367,7 +368,7 @@ export const liveToolServices: ToolServices = {
       setUserUnits(getDatabase(), userId, system),
     ),
   spendModelBudget: async (userId) =>
-    spendBudget(DAILY_BUDGETS.assistantModel, userId),
+    services().budget.spend(DAILY_BUDGETS.assistantModel, userId),
   openDrive: openUserDrive,
   scenario: (user) => ({
     rows: async () =>

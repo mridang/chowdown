@@ -25,7 +25,7 @@ import { recipeDisplayName } from '@/domain/pure/cooklang';
 import { embedText } from '@/domain/recipe/embeddings';
 import { ensureEmbeddings, topSimilar } from '@/domain/recipe/similar';
 import { runtime } from '@/lib/cloudflare';
-import { DAILY_BUDGETS } from '@/domain/daily-budget';
+import { DAILY_BUDGETS } from '@/domain/modules/budget';
 import type { User } from '@/domain/db/users';
 
 export const dynamic = 'force-dynamic';
