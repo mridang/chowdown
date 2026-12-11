@@ -16,15 +16,15 @@
 
 import { requireUser } from '@/domain/api/auth';
 import { driveFailure } from '@/domain/api/drive-failure';
-import { ApiController, page, parseLimit, problems } from '@/lib/core/api';
+import { ApiController, page, parseLimit, problems } from '@/domain/http/api';
 import { budgetRefusal } from '@/domain/api/daily-budget';
 import { getUserAccessToken } from '@/domain/auth/user-access-token';
 import { listRecipeFiles } from '@/domain/drive/recipe-files';
 import { recipesFolderFor } from '@/domain/drive/recipes-folder';
-import { recipeDisplayName } from '@/lib/cooklang';
+import { recipeDisplayName } from '@/domain/cooklang';
 import { embedText } from '@/domain/recipe/embeddings';
 import { ensureEmbeddings, topSimilar } from '@/domain/recipe/similar';
-import { getEnv } from '@/lib/core/runtime';
+import { runtime } from '@/lib/cloudflare';
 import { DAILY_BUDGETS } from '@/domain/daily-budget';
 import type { User } from '@/domain/db/users';
 
@@ -93,7 +93,7 @@ const suggestionsCollection = new ApiController<UserContext>({
       const rows = await ensureEmbeddings(user, files, token);
       const matched = topSimilar(
         rows,
-        await embedText(getEnv(), q),
+        await embedText(runtime.env(), q),
         files,
         limit,
       );

@@ -10,13 +10,13 @@ import { redirect } from 'next/navigation';
 import { cache } from 'react';
 
 import { ENDED_SESSION_PATH } from '@/domain/auth/app';
-import { entityTag } from '@/lib/core/api';
-import { getCurrentUser, getSession } from '@/lib/core/auth';
+import { entityTag } from '@/domain/http/api';
+import { getCurrentUser, getSession } from '@/domain/session/auth';
 import {
   DriveNotConnectedError,
   isDriveConnected,
 } from '@/domain/auth/drive-access';
-import { sessionIsCurrent } from '@/lib/session';
+import { sessionIsCurrent } from '@/domain/session';
 import { getUserAccessToken } from '@/domain/auth/user-access-token';
 import { getRecipePageRows } from '@/domain/db/recipe-page';
 import { claimDriveLease } from '@/domain/db/users';
@@ -24,20 +24,20 @@ import { getFileContent, listRecipeFiles } from '@/domain/drive/recipe-files';
 import { getDatabase } from '@/domain/db/client';
 import { toCardRecipe } from '@/domain/recipe/card-data';
 import { toneFor } from '@/domain/recipe/card-style';
-import { extractNotes, parseRecipe, sourceUrlOf } from '@/lib/cooklang';
+import { extractNotes, parseRecipe, sourceUrlOf } from '@/domain/cooklang';
 import { recipesFolderOf } from '@/domain/recipe/drive-sync';
 import { minutesOf } from '@/domain/recipe/minutes';
 import { initialUnits } from '@/domain/recipe/page-view';
 import { parseSimilar } from '@/domain/recipe/similar';
 import { indexRecipeWrite, rowTags } from '@/domain/recipe/tag-index';
 import type { UnitChoice } from '@/domain/recipe/page-view';
-import type { Note, ParsedRecipe } from '@/lib/cooklang';
+import type { Note, ParsedRecipe } from '@/domain/cooklang';
 import type { CardRecipe } from '@/domain/recipe/card-data';
 import type { Tone } from '@/domain/recipe/card-style';
 import type { User } from '@/domain/db/users';
 import type { RecipePageRows } from '@/domain/db/recipe-page';
 import type { RecipeTags } from '@/domain/recipe/tag-index';
-import type { SessionPayload } from '@/lib/session';
+import type { SessionPayload } from '@/domain/session';
 import type { Database } from '@/domain/db/client';
 
 /** How many "you might also like" recipes the page shows (one full row). */

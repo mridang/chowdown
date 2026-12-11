@@ -6,7 +6,7 @@ import {
   fakeServices,
   folder,
   said,
-} from '../../../lib/mcp/tool-fakes';
+} from '../../../fixtures/mcp/tool-fakes';
 
 describe('favourite_recipe', () => {
   it('hearts a recipe, and removes the heart when asked', async () => {

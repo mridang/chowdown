@@ -17,7 +17,7 @@ import { getDatabase } from '@/domain/db/client';
 import { syncRecipeTags } from '@/domain/recipe/tag-index';
 import type { User } from '@/domain/db/users';
 import type { SyncRecipeRow } from '@/domain/db/recipes';
-import type { DriveFile } from '@/lib/google/drive';
+import type { DriveFile } from '@/domain/drive/api';
 import type { Database } from '@/domain/db/client';
 
 /**

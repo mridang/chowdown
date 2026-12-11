@@ -7,12 +7,12 @@ import {
   jest,
 } from '@jest/globals';
 
-import { fakeCookies } from '../../../domain/auth/auth-test-kit';
+import { fakeHeaders } from '../../../domain/auth/auth-test-kit';
 import { addRecipe, fakeGoogle, fromApp, openWorld, signIn } from '../world';
 import type { World } from '../world';
 
 // eslint-disable-next-line tslop/no-module-mocking -- next/headers is a framework module the code under test imports directly, and it only works inside a Next request
-jest.unstable_mockModule('next/headers', () => ({ cookies: fakeCookies }));
+jest.unstable_mockModule('next/headers', () => ({ headers: fakeHeaders }));
 
 const { GET, POST } = await import('@/app/api/recipes/route');
 
@@ -44,7 +44,7 @@ describe('GET /api/recipes', () => {
 
   it('answers 401 for a session that was ended by signing out everywhere', async () => {
     await signIn(world);
-    world.raw.prepare('UPDATE users SET session_epoch = 1').run();
+    world.raw.prepare('DELETE FROM session').run();
     const res = await GET(fromApp('GET', '/api/recipes'));
     expect(res.status).toBe(401);
   });
@@ -188,7 +188,7 @@ describe('POST /api/recipes', () => {
 
   it('refuses a session that has been ended', async () => {
     await signIn(world, { drive: true });
-    world.raw.prepare('UPDATE users SET session_epoch = 5').run();
+    world.raw.prepare('DELETE FROM session').run();
     const res = await create();
     expect(res.status).toBe(401);
   });

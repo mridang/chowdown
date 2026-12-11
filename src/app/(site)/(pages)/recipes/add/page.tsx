@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 
 import { DriveConnectPanel } from '@/components/site/drive-connect';
 import { Container } from '@/components/ui/layout';
-import { getCurrentUser } from '@/lib/core/auth/current-user';
+import { getCurrentUser } from '@/domain/session/auth/current-user';
 import {
   isDriveConnected,
   wasDriveConnected,

@@ -1,21 +1,16 @@
 /**
  * @packageDocumentation
  *
- * Who the page header should greet. It comes from the signed session cookie, so
- * the common case costs no database read; only a session issued before names,
- * photos and the Drive flag were stored in it falls back to one lookup (cached
- * for the request), and gets the full profile at the next sign-in.
+ * Who the page header should greet. It comes from the person's Better Auth
+ * session and their row in the users table: one lookup per request, cached for
+ * that request.
  */
 
-import { cookies } from 'next/headers';
+import { headers } from 'next/headers';
 import { cache } from 'react';
 
-import { getUserById } from '@/domain/db/users';
-import { getEnv } from '@/lib/core/runtime';
-import { getDatabase } from '@/domain/db/client';
-import { SESSION_COOKIE, driveHint, folderHint } from '@/domain/auth/app';
 import { isDriveConnected } from '@/domain/auth/drive-access';
-import { SessionTokens } from '@/lib/session';
+import { signedInFrom } from '@/domain/session/auth/current-user';
 
 const WHITESPACE_RUN = /\s+/u;
 
@@ -47,70 +42,19 @@ export function firstNameOf(
   return first || email.split('@', 1)[0] || email;
 }
 
-/** What the session token says about the person's profile, any of which may be missing. */
-interface Profile {
-  readonly name?: string;
-  readonly picture?: string;
-  readonly drive?: boolean;
-  readonly folder?: string;
-}
-
-/**
- * Fill the gaps in a profile from the database. A session issued before
- * names, photos and the Drive flag were stored in it lacks some of them; one
- * lookup supplies what is missing. If the lookup fails the profile is used
- * as it is: the header can do without a photo, and offers the connection if
- * unsure.
- */
-async function completeProfile(
-  profile: Profile,
-  uid: number,
-): Promise<Profile> {
-  const { name, picture, drive, folder } = profile;
-  if (drive !== undefined && (name !== undefined || picture !== undefined)) {
-    return profile;
-  }
-  try {
-    const user = await getUserById(getDatabase(), uid);
-    return {
-      name: name ?? user?.name ?? undefined,
-      picture: picture ?? user?.picture ?? undefined,
-      drive: drive ?? (user ? isDriveConnected(user) : false),
-      folder: folder ?? user?.recipes_folder_id ?? undefined,
-    };
-  } catch {
-    return profile;
-  }
-}
-
 /** The signed-in person for the header, or null when signed out. */
 export const getShellUser = cache(async (): Promise<ShellUser | null> => {
-  const jar = await cookies();
-  const token = jar.get(SESSION_COOKIE)?.value;
-  if (!token) {
+  const signed = await signedInFrom(new Headers(await headers()));
+  if (!signed) {
     return null;
   }
-  const payload = await new SessionTokens(getEnv().SESSION_SECRET).verify(
-    token,
-  );
-  if (!payload) {
-    return null;
-  }
-  const { name, picture, drive, folder } = await completeProfile(
-    {
-      name: payload.name,
-      picture: payload.picture,
-      drive: driveHint(payload),
-      folder: folderHint(payload),
-    },
-    payload.uid,
-  );
+  const { user } = signed;
   return {
-    firstName: firstNameOf(name, payload.email),
-    name: name ?? payload.email,
-    email: payload.email,
-    picture,
-    driveConnected: drive === true,
-    recipesFolderId: folder,
+    firstName: firstNameOf(user.name, user.email),
+    name: user.name ?? user.email,
+    email: user.email,
+    picture: user.picture ?? undefined,
+    driveConnected: isDriveConnected(user),
+    recipesFolderId: user.recipes_folder_id ?? undefined,
   };
 });

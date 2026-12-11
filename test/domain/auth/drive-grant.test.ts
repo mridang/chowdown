@@ -63,3 +63,15 @@ describe('checkDriveGrant', () => {
     ).toMatchObject({ result: 'error' });
   });
 });
+
+describe('checkDriveGrant for a person with no Google subject', () => {
+  it('refuses the grant, because no approving account can match them', () => {
+    expect(
+      checkDriveGrant({
+        approvedBy: 'a',
+        signedInAs: '',
+        tokens: { scope: 'openid', refresh_token: 'r' },
+      }),
+    ).toMatchObject({ result: 'error' });
+  });
+});

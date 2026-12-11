@@ -16,7 +16,7 @@ import {
   CARD_RESOURCE_URI,
   LIST_RESOURCE_URI,
 } from '@/domain/mcp/ui-resources';
-import { NOT_BLANK } from '@/lib/mcp';
+import { NOT_BLANK } from '@/domain/mcp/kit';
 
 /** JSON Schema for the recipe-card `structuredContent` (a parsed recipe + extras). */
 export const RECIPE_CARD_OUTPUT_SCHEMA = {

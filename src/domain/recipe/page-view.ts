@@ -11,8 +11,12 @@
 import { facet } from '@/domain/recipe/taxonomy';
 import { FAVOURITE_KEY } from '@/domain/recipe/favourite-tag';
 import { MEDIA_META_KEYS } from '@/domain/recipe/media';
-import { convertQuantity, isUnitSystem, scaleQuantity } from '@/lib/cooklang';
-import type { Note, StepToken, UnitSystem } from '@/lib/cooklang';
+import {
+  convertQuantity,
+  isUnitSystem,
+  scaleQuantity,
+} from '@/domain/cooklang';
+import type { Note, StepToken, UnitSystem } from '@/domain/cooklang';
 
 const DIGITS_PLUS = /\d+/u;
 

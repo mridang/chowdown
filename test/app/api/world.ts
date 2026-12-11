@@ -3,20 +3,20 @@ import { NextRequest } from 'next/server';
 
 import { z } from 'zod';
 
-import { SESSION_COOKIE } from '@/domain/auth/app';
-import { encryptSecret } from '@/lib/crypto';
+import { encryptSecret } from '@/domain/crypto';
 import {
+  SESSION_COOKIE_NAME,
   insertUser,
-  sessionTokenFor,
+  signedSessionFor,
   testEnv,
 } from '../../domain/auth/session-fixture';
 import { jar } from '../../domain/auth/auth-test-kit';
-import { APP_MIGRATIONS } from '../../lib/core/db/migrations';
+import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
 import {
   installCloudflareContext,
   settleBackground,
   sqliteD1,
-} from '../../lib/core/db/sqlite-d1';
+} from '../../fixtures/db/sqlite-d1';
 import type { DatabaseSync } from 'node:sqlite';
 
 const NAME = /"name":"([^"]+)"/u;
@@ -35,10 +35,12 @@ export interface World {
 }
 
 /** Open a world: a fresh in-memory database with every migration, no browser cookies. */
-export function openWorld(): World {
+export function openWorld(
+  overrides: Readonly<Record<string, unknown>> = {},
+): World {
   jar.clear();
   const made = sqliteD1(...APP_MIGRATIONS);
-  const env = testEnv();
+  const env = { ...testEnv(), ...overrides };
   const restore = installCloudflareContext(made.d1, env);
   return {
     raw: made.raw,
@@ -79,8 +81,8 @@ export async function signIn(
     session_epoch: options.epoch ?? 0,
   });
   jar.set(
-    SESSION_COOKIE,
-    await sessionTokenFor({ id }, { ep: options.epoch ?? 0 }),
+    SESSION_COOKIE_NAME,
+    await signedSessionFor(world.raw, id, `user${id}@example.com`),
   );
   return id;
 }

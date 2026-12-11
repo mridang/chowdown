@@ -5,8 +5,9 @@ import { SCOPE_READ, SCOPE_WRITE } from '@/domain/mcp/app';
 import {
   installCloudflareContext,
   sqliteD1,
-} from '../../../../../lib/core/db/sqlite-d1';
-import { APP_MIGRATIONS } from '../../../../../lib/core/db/migrations';
+} from '../../../../../fixtures/db/sqlite-d1';
+import { seedConnections } from '../../../../../fixtures/db/connections';
+import { APP_MIGRATIONS } from '../../../../../fixtures/db/migrations';
 import type { DatabaseSync } from 'node:sqlite';
 import type { CurrentUserResolver } from '@/domain/api/auth';
 
@@ -40,24 +41,7 @@ beforeEach(() => {
   const made = sqliteD1(...APP_MIGRATIONS);
   raw = made.raw;
   restore = installCloudflareContext(made.d1);
-  const client = raw.prepare(
-    'INSERT INTO oauth_clients (client_id, kind, client_name, redirect_uris, created_at) VALUES (?, ?, ?, ?, ?)',
-  );
-  client.run('c1', 'dcr', 'Claude', '[]', '2026-01-01T00:00:00.000Z');
-  client.run('c2', 'dcr', 'ChatGPT', '[]', '2026-01-01T00:00:00.000Z');
-  const grant = raw.prepare(
-    `INSERT INTO oauth_grants (id, user_id, client_id, scope, resource, created_at, last_used_at) VALUES (?, ?, ?, '${SCOPE_READ}', 'r', ?, ?)`,
-  );
-  grant.run('g1-old', 7, 'c1', '2026-02-01T00:00:00.000Z', null);
-  grant.run(
-    'g1',
-    7,
-    'c1',
-    '2026-03-01T00:00:00.000Z',
-    '2026-03-02T00:00:00.000Z',
-  );
-  grant.run('g2', 7, 'c2', '2026-02-15T00:00:00.000Z', null);
-  grant.run('g3', 8, 'c1', '2026-03-01T00:00:00.000Z', null);
+  seedConnections(raw);
 });
 
 afterEach(() => restore());
@@ -92,7 +76,7 @@ describe('GET /api/users/self/connections', () => {
   it('shows the widest access of an app, and says how many installs there are', async () => {
     raw
       .prepare(
-        `INSERT INTO oauth_grants (id, user_id, client_id, scope, resource, created_at) VALUES ('g1-edit', 7, 'c1', '${SCOPE_WRITE}', 'r', '2026-01-15T00:00:00.000Z')`,
+        `INSERT INTO oauth_consent (id, client_id, user_id, resources, scopes, created_at, updated_at) VALUES ('g1-edit', 'c1', 'u7', '["r"]', '["${SCOPE_WRITE}"]', ${Date.parse('2026-01-15T00:00:00.000Z')}, ${Date.parse('2026-01-15T00:00:00.000Z')})`,
       )
       .run();
     const res = await GET(new Request(URL));
@@ -109,12 +93,12 @@ describe('GET /api/users/self/connections', () => {
   it('names the publishing domain of a metadata-document app and leaves it out for an unverified one', async () => {
     raw
       .prepare(
-        "INSERT INTO oauth_clients (client_id, kind, client_name, redirect_uris, created_at) VALUES ('https://claude.ai/meta.json', 'cimd', 'Claude (web)', '[]', '2026-01-01T00:00:00.000Z')",
+        "INSERT INTO oauth_client (id, client_id, name, redirect_uris) VALUES ('https://claude.ai/meta.json', 'https://claude.ai/meta.json', 'Claude (web)', '[]')",
       )
       .run();
     raw
       .prepare(
-        `INSERT INTO oauth_grants (id, user_id, client_id, scope, resource, created_at) VALUES ('g4', 7, 'https://claude.ai/meta.json', '${SCOPE_READ}', 'r', '2026-04-01T00:00:00.000Z')`,
+        `INSERT INTO oauth_consent (id, client_id, user_id, resources, scopes, created_at, updated_at) VALUES ('g4', 'https://claude.ai/meta.json', 'u7', '["r"]', '["${SCOPE_READ}"]', ${Date.parse('2026-04-01T00:00:00.000Z')}, ${Date.parse('2026-04-01T00:00:00.000Z')})`,
       )
       .run();
     const res = await GET(new Request(URL));

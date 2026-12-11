@@ -8,16 +8,24 @@ import {
 } from '@jest/globals';
 
 import { SESSION_COOKIE } from '@/domain/auth/app';
-import { SessionTokens } from '@/lib/session';
-import { APP_MIGRATIONS } from '../../../../lib/core/db/migrations';
+import {
+  SESSION_COOKIE_NAME,
+  signedSessionFor,
+} from '../../../../domain/auth/session-fixture';
+import { APP_MIGRATIONS } from '../../../../fixtures/db/migrations';
 import {
   installCloudflareContext,
   sqliteD1,
-} from '../../../../lib/core/db/sqlite-d1';
+} from '../../../../fixtures/db/sqlite-d1';
 import type { DatabaseSync } from 'node:sqlite';
 import type { User } from '@/domain/db/users';
 
 const SESSION_SECRET = 'test-session-secret-value-0123456789';
+const ENV = {
+  SESSION_SECRET,
+  GOOGLE_OAUTH_CLIENT_ID: 'client-id',
+  GOOGLE_OAUTH_CLIENT_SECRET: 'client-secret',
+};
 const URL = 'https://app.test/api/users/self';
 
 let raw: DatabaseSync;
@@ -48,7 +56,7 @@ beforeEach(async () => {
   tidied.length = 0;
   const made = sqliteD1(...APP_MIGRATIONS);
   raw = made.raw;
-  restore = installCloudflareContext(made.d1, { SESSION_SECRET });
+  restore = installCloudflareContext(made.d1, ENV);
   raw
     .prepare(
       "INSERT INTO users (id, google_sub, email, created_at, updated_at) VALUES (7, 'g7', 'a@b.com', '2026-01-01', 'now'), (8, 'g8', 'c@d.com', 'now', 'now')",
@@ -69,12 +77,7 @@ beforeEach(async () => {
       "INSERT INTO oauth_tokens (token_hash, kind, grant_id, expires_at) VALUES ('t7', 'access', 'g7', 1), ('t8', 'access', 'g8', 1)",
     )
     .run();
-  const token = await new SessionTokens(SESSION_SECRET).create({
-    uid: 7,
-    email: 'a@b.com',
-    ep: 0,
-  });
-  cookie = `${SESSION_COOKIE}=${token}`;
+  cookie = `${SESSION_COOKIE_NAME}=${await signedSessionFor(raw, 7, 'a@b.com')}`;
 });
 
 afterEach(() => restore());
@@ -111,7 +114,7 @@ describe('GET /api/users/self', () => {
   });
 
   it('answers 401 once the session has been ended everywhere', async () => {
-    raw.prepare('UPDATE users SET session_epoch = 1 WHERE id = 7').run();
+    raw.prepare('DELETE FROM session').run();
     const res = await read();
     expect(res.status).toBe(401);
   });
@@ -162,7 +165,7 @@ describe('DELETE /api/users/self', () => {
   });
 
   it('answers 401 once the session has been ended everywhere', async () => {
-    raw.prepare('UPDATE users SET session_epoch = 1 WHERE id = 7').run();
+    raw.prepare('DELETE FROM session').run();
     const res = await remove();
     expect(res.status).toBe(401);
   });

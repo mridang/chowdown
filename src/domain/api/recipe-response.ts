@@ -8,12 +8,12 @@
 
 import { getRecipePageRows } from '@/domain/db/recipe-page';
 import { recipeToJsonLd } from '@/domain/recipe/schema-org';
-import { parseRecipe } from '@/lib/cooklang';
+import { parseRecipe } from '@/domain/cooklang';
 import { getDatabase } from '@/domain/db/client';
-import { entityTag, ifNoneMatchHit, problems } from '@/lib/core/api';
+import { entityTag, ifNoneMatchHit, problems } from '@/domain/http/api';
 import { representationTag } from '@/domain/recipe/etag';
-import { appOrigin } from '@/lib/core/origin';
 import { recipeResource } from '@/domain/api/recipe-resource';
+import { appOrigins } from '@/lib/cloudflare';
 import type { RecipeRepresentation } from '@/domain/recipe/etag';
 
 /** The media type of a recipe's Cooklang source. */
@@ -75,7 +75,7 @@ export async function sendRecipe(
   if (kind === 'ld') {
     const parsed = parseRecipe(rows.recipe.source, rows.recipe.name);
     return Response.json(
-      recipeToJsonLd(parsed, `${appOrigin(request)}/recipe/${id}`),
+      recipeToJsonLd(parsed, `${appOrigins.of(request)}/recipe/${id}`),
       { status, headers: { ...headers, 'Content-Type': JSON_LD_TYPE } },
     );
   }

@@ -7,9 +7,9 @@
 
 import { z } from 'zod';
 import { runScenario } from '@/domain/mcp/tools/recipe-support';
-import { McpTool, READS } from '@/lib/mcp';
+import { McpTool, READS } from '@/domain/mcp/kit';
 import type { ToolContent, ToolContext } from '@/domain/mcp/tool-context';
-import type { ToolAnnotations, ToolArgs, ToolResult } from '@/lib/mcp';
+import type { ToolAnnotations, ToolArgs, ToolResult } from '@/domain/mcp/kit';
 
 export class ListFiltersTool extends McpTool<
   'list_filters',

@@ -12,7 +12,7 @@ import {
   TextInput,
 } from '@/components/ui/field';
 import { useFocusOnChange } from '@/components/ui/use-focus-on-change';
-import { countOf } from '@/lib/intl';
+import { countOf } from '@/domain/format';
 import { problemMessage } from '@/components/api/problem-message';
 import { savedCard } from '@/domain/recipe/saved-card';
 

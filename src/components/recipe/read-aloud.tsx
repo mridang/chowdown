@@ -13,7 +13,7 @@ import {
 } from '@/components/recipe/speaker';
 import { spokenStep } from '@/components/recipe/step-speech';
 import type { ReactElement } from 'react';
-import type { StepToken } from '@/lib/cooklang';
+import type { StepToken } from '@/domain/cooklang';
 
 /** A subscription that never fires: whether the browser can speak does not change. */
 function subscribeToNothing(): () => void {

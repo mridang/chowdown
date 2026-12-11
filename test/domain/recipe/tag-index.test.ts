@@ -1,13 +1,13 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { parseRecipe } from '@/lib/cooklang';
+import { parseRecipe } from '@/domain/cooklang';
 import {
   extractFacetTags,
   rowTags,
   syncRecipeTags,
 } from '@/domain/recipe/tag-index';
 import { aUser } from '../../fixtures/user';
-import { fakeDb } from '../../lib/core/db/fake-db';
+import { fakeDb } from '../../fixtures/db/fake-db';
 import type { TagSyncDeps } from '@/domain/recipe/tag-index';
 
 const SOURCE =

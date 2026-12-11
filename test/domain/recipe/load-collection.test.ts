@@ -3,10 +3,10 @@ import { DriveNotConnectedError } from '@/domain/auth/drive-access';
 import { loadCollection } from '@/domain/recipe/load-collection';
 import { asCalls } from '../../calls';
 
-import { fakeDb } from '../../lib/core/db/fake-db';
+import { fakeDb } from '../../fixtures/db/fake-db';
 import { aRecipe } from '../../fixtures/recipe';
 import { aUser } from '../../fixtures/user';
-import type { SessionPayload } from '@/lib/session';
+import type { SessionPayload } from '@/domain/session';
 import type { AppPageRows } from '@/domain/db/recipe-page';
 import type { CollectionDeps } from '@/domain/recipe/load-collection';
 
@@ -97,14 +97,14 @@ function fakes(
 describe('loadCollection', () => {
   it('sends someone signed out home', async () => {
     const { deps } = fakes([], { session: async () => null });
-    await expect(loadCollection('/app', deps)).rejects.toMatchObject({
+    await expect(loadCollection(deps)).rejects.toMatchObject({
       to: '/',
     });
   });
 
   it('clears the session of an account that is gone, instead of looping home', async () => {
     const { deps } = fakes([rows({ user: false })]);
-    await expect(loadCollection('/app', deps)).rejects.toMatchObject({
+    await expect(loadCollection(deps)).rejects.toMatchObject({
       to: '/auth/refresh',
     });
   });
@@ -113,7 +113,7 @@ describe('loadCollection', () => {
     const { deps } = fakes([rows({ epoch: 1 })], {
       session: async () => ({ ...session(), ep: 0 }),
     });
-    await expect(loadCollection('/app', deps)).rejects.toMatchObject({
+    await expect(loadCollection(deps)).rejects.toMatchObject({
       to: '/auth/refresh',
     });
   });
@@ -122,12 +122,12 @@ describe('loadCollection', () => {
     const { deps } = fakes([rows({ epoch: 2 })], {
       session: async () => ({ ...session(), ep: 2 }),
     });
-    await expect(loadCollection('/app', deps)).resolves.toBeDefined();
+    await expect(loadCollection(deps)).resolves.toBeDefined();
   });
 
   it('shows the cache and refreshes from Drive in the background', async () => {
     const { deps, background } = fakes([rows()]);
-    const collection = await loadCollection('/app', deps);
+    const collection = await loadCollection(deps);
     expect(collection.recipes).toHaveLength(2);
     expect(collection.favouriteIds).toEqual(['r0']);
     expect(collection.drive).toEqual({
@@ -145,7 +145,7 @@ describe('loadCollection', () => {
     const { deps, background } = fakes([rows()], {
       claimLease: async () => false,
     });
-    const collection = await loadCollection('/app', deps);
+    const collection = await loadCollection(deps);
     await Promise.all(background);
     expect(collection.recipes).toHaveLength(2);
     expect(asCalls(deps.sync).mock.calls).toEqual([]);
@@ -159,7 +159,7 @@ describe('loadCollection', () => {
     const views = [0, 1, 2].map(() => fakes([rows()], { claimLease }));
     await Promise.all(
       views.map(async ({ deps, background }) => {
-        await loadCollection('/app', deps);
+        await loadCollection(deps);
         await Promise.all(background);
       }),
     );
@@ -172,7 +172,7 @@ describe('loadCollection', () => {
 
   it('tops up missing embeddings in the background, a few at a time', async () => {
     const { deps, background } = fakes([rows({ recipes: 3, embedded: 1 })]);
-    await loadCollection('/app', deps);
+    await loadCollection(deps);
     await Promise.all(background);
     expect(asCalls(deps.backfill)).toHaveBeenCalledWith(db, 1, 20);
     expect(background).toHaveLength(2);
@@ -197,7 +197,7 @@ describe('loadCollection', () => {
         ],
       },
     ]);
-    const collection = await loadCollection('/app', deps);
+    const collection = await loadCollection(deps);
     await Promise.all(background);
     expect(collection.recipes).toHaveLength(2);
     expect(asCalls(deps.backfill).mock.calls).toEqual([]);
@@ -207,7 +207,7 @@ describe('loadCollection', () => {
     const { deps, background } = fakes([rows({ recipes: 3, embedded: 1 })], {
       claimBackfill: async () => false,
     });
-    const collection = await loadCollection('/app', deps);
+    const collection = await loadCollection(deps);
     await Promise.all(background);
     expect(collection.recipes).toHaveLength(3);
     expect(asCalls(deps.backfill).mock.calls).toEqual([]);
@@ -218,7 +218,7 @@ describe('loadCollection', () => {
       rows({ recipes: 0 }),
       rows({ recipes: 3 }),
     ]);
-    const collection = await loadCollection('/app', deps);
+    const collection = await loadCollection(deps);
     expect(deps.sync).toHaveBeenCalledTimes(1);
     expect(pageRows).toHaveBeenCalledTimes(2);
     expect(collection.recipes).toHaveLength(3);
@@ -232,7 +232,7 @@ describe('loadCollection', () => {
     const { deps } = fakes([rows({ recipes: 0 }), rows({ recipes: 0 })], {
       claimLease: async () => false,
     });
-    const collection = await loadCollection('/app', deps);
+    const collection = await loadCollection(deps);
     expect(deps.sync).not.toHaveBeenCalled();
     expect(collection.drive).toEqual({
       connected: true,
@@ -247,7 +247,7 @@ describe('loadCollection', () => {
         throw new Error('network blip');
       },
     });
-    const collection = await loadCollection('/app', deps);
+    const collection = await loadCollection(deps);
     expect(collection.drive).toEqual({
       connected: true,
       reconnect: false,
@@ -262,7 +262,7 @@ describe('loadCollection', () => {
         throw new DriveNotConnectedError();
       },
     });
-    const collection = await loadCollection('/app', deps);
+    const collection = await loadCollection(deps);
     expect(collection.drive).toEqual({
       connected: false,
       reconnect: true,
@@ -274,20 +274,13 @@ describe('loadCollection', () => {
     const { deps } = fakes([rows({ token: null, folder: null })], {
       session: async () => session(false),
     });
-    const collection = await loadCollection('/app', deps);
+    const collection = await loadCollection(deps);
     expect(deps.sync).not.toHaveBeenCalled();
     expect(deps.claimLease).not.toHaveBeenCalled();
     expect(collection.drive).toEqual({
       connected: false,
       reconnect: false,
       unreachable: false,
-    });
-  });
-
-  it('reissues the session through a route when its Drive hint is stale', async () => {
-    const { deps } = fakes([rows()], { session: async () => session(false) });
-    await expect(loadCollection('/app/home?x=1', deps)).rejects.toMatchObject({
-      to: '/auth/refresh?returnTo=%2Fapp%2Fhome%3Fx%3D1',
     });
   });
 });

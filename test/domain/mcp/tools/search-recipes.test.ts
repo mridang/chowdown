@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { PANCAKES, call, folder, said } from '../../../lib/mcp/tool-fakes';
+import { PANCAKES, call, folder, said } from '../../../fixtures/mcp/tool-fakes';
 
 describe('search_recipes', () => {
   const fake = () =>

@@ -1,20 +1,14 @@
 /**
  * @packageDocumentation
  *
- * What this app does at the edges of the shared sign-in flow (see `sign-in.ts`
- * and the callback route): after someone signs in, and for any ask a Google
- * round trip can be for besides signing in. Every app has this module with the
- * same exports; here, signing in has nothing more to do, and the one other ask
- * is connecting Google Drive (see `drive-callback.ts`).
+ * What this app does at the edge of a Google round trip that is not signing in:
+ * connecting Google Drive, the one other ask a round trip can be for (see
+ * `drive-return.ts` and `drive-callback.ts`). Signing in itself is Better Auth's,
+ * with the new user recorded by `claimUser` through its sign-up hook.
  */
 
 import { driveResultPath } from '@/domain/auth/drive-access';
 import { completeDriveConnect } from '@/domain/auth/drive-callback';
-import type { User } from '@/domain/db/users';
-
-/** What runs once the person is recorded and before their session is issued. */
-export const afterSignIn: (user: Readonly<User>) => Promise<void> = async () =>
-  undefined;
 
 /** The asks besides signing in, by the purpose label in their `state` (see `EXTRA_PURPOSES` in `app.ts`). */
 export const OTHER_FLOWS = {

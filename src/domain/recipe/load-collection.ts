@@ -10,24 +10,23 @@
 
 import { redirect } from 'next/navigation';
 
-import { ENDED_SESSION_PATH, driveHint } from '@/domain/auth/app';
-import { getSession } from '@/lib/core/auth';
+import { ENDED_SESSION_PATH } from '@/domain/auth/app';
+import { getSession } from '@/domain/session/auth';
 import {
   DriveNotConnectedError,
   isDriveConnected,
-  sessionHintStale,
   wasDriveConnected,
 } from '@/domain/auth/drive-access';
-import { sessionIsCurrent } from '@/lib/session';
+import { sessionIsCurrent } from '@/domain/session';
 import { getAppPageRows } from '@/domain/db/recipe-page';
 import { claimBackfillLease, claimDriveLease } from '@/domain/db/users';
-import { getEnv, runInBackground } from '@/lib/core/runtime';
+import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
 import { syncFromDrive } from '@/domain/recipe/drive-sync';
 import { backfillEmbeddings } from '@/domain/recipe/embed-write';
 import type { User } from '@/domain/db/users';
 import type { AppPageRows } from '@/domain/db/recipe-page';
-import type { SessionPayload } from '@/lib/session';
+import type { SessionPayload } from '@/domain/session';
 import type { Database } from '@/domain/db/client';
 
 /** Whether the person's Google Drive is connected, and how to word asking again. */
@@ -97,9 +96,9 @@ const liveDeps: CollectionDeps = {
   },
   claimBackfill: claimBackfillLease,
   backfill: async (db, userId, limit) => {
-    await backfillEmbeddings(db, getEnv(), userId, limit);
+    await backfillEmbeddings(db, runtime.env(), userId, limit);
   },
-  background: runInBackground,
+  background: (work) => runtime.runInBackground(work),
   redirect,
 };
 
@@ -167,11 +166,9 @@ async function backfillIfFree(
  * Someone signed in without a Drive connection (never made, or Google rejected
  * it) gets whatever is cached and a `drive` status the page turns into an offer
  * to connect; nothing is synced for them.
- * @param returnTo - Where to come back to if the session needs reissuing.
  * @param deps - Collaborators; leave out to use the real ones.
  */
 export async function loadCollection(
-  returnTo = '/app',
   deps: CollectionDeps = liveDeps,
 ): Promise<Collection> {
   const session = (await deps.session()) ?? deps.redirect('/');
@@ -207,13 +204,6 @@ export async function loadCollection(
   ) {
     // Top up missing embeddings (bounded per visit) so "find similar" fills in.
     deps.background(backfillIfFree(deps, db, session.uid));
-  }
-  if (sessionHintStale(driveHint(session), status.connected)) {
-    // The header's idea of the Drive connection (kept in the session) is out of
-    // date: Google revoked it, it was made on another device, or the cookie
-    // predates the hint. A cookie can only be changed by a route, so go through
-    // one and come straight back.
-    deps.redirect(`/auth/refresh?returnTo=${encodeURIComponent(returnTo)}`);
   }
   return {
     recipes,

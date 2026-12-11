@@ -8,12 +8,12 @@
  */
 
 import { matchesFilters, parseFilters } from '@/domain/recipe/facet-filter';
-import { compareCodeUnits, compareText } from '@/lib/intl';
+import { compareCodeUnits, compareText } from '@/domain/format';
 import type {
   FilterableRecipe,
   SearchParams,
 } from '@/domain/recipe/facet-filter';
-import type { CursorPosition } from '@/lib/core/api';
+import type { CursorPosition } from '@/domain/http/api';
 
 const START_LT_SIGN_GT_PLUS = /^(?<sign>[+-]?)(?<field>title|modified_at)$/u;
 const LEADING_SPACE = /^ /u;

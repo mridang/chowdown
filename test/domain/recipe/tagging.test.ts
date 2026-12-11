@@ -5,7 +5,7 @@ import {
   tagCookSource,
   tagCookSourceBestEffort,
 } from '@/domain/recipe/tagging';
-import { parseRecipe } from '@/lib/cooklang';
+import { parseRecipe } from '@/domain/cooklang';
 import { fakeEnv } from '../../fixtures/env';
 
 const DIET_VEGETARIAN = /- diet [^\n]*Vegetarian/u;

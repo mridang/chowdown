@@ -13,14 +13,10 @@
  * controller-side resolver.
  */
 
-import { SessionTokens, sessionIsCurrent } from '@/lib/session';
-import { SESSION_COOKIE } from '@/domain/auth/app';
-import { getSessionEpoch, getUserById } from '@/domain/auth/store';
-import { isSameOriginPost } from '@/lib/web-security';
-import { appOrigin } from '@/lib/core/origin';
-import { getEnv } from '@/lib/core/runtime';
-import { problems } from '@/lib/core/api';
-import type { SessionPayload } from '@/lib/session';
+import { signedInFrom } from '@/domain/session/auth/current-user';
+import { isSameOriginPost } from '@/domain/web-security';
+import { appOrigins } from '@/lib/cloudflare';
+import { problems } from '@/domain/http/api';
 import type { User } from '@/domain/db/users';
 
 /** Methods that never change data and so need no origin check. */
@@ -30,7 +26,7 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 function crossSite(request: Request): boolean {
   return (
     !SAFE_METHODS.has(request.method) &&
-    !isSameOriginPost(request.headers, appOrigin(request))
+    !isSameOriginPost(request.headers, appOrigins.of(request))
   );
 }
 
@@ -48,56 +44,24 @@ export interface CurrentUserResolver {
   currentUser(request: Request): Promise<User | null>;
 }
 
-/** Read one cookie's value from a request's `Cookie` header. */
-function cookieValue(request: Request, name: string): string | undefined {
-  const header = request.headers.get('cookie');
-  if (!header) {
-    return undefined;
-  }
-  return header
-    .split(';')
-    .map((part) => ({ part, eq: part.indexOf('=') }))
-    .filter(({ part, eq }) => eq !== -1 && part.slice(0, eq).trim() === name)
-    .map(({ part, eq }) => part.slice(eq + 1).trim())[0];
-}
-
-/** The signed session claims on a request, or null when there is no trustworthy cookie. */
-async function sessionOf(request: Request): Promise<SessionPayload | null> {
-  const token = cookieValue(request, SESSION_COOKIE);
-  const secret = getEnv().SESSION_SECRET;
-  if (!token || !secret) {
-    return null;
-  }
-  return new SessionTokens(secret).verify(token);
-}
-
 /**
- * The production resolver: identity from the signed session cookie on the
- * request. Mirrors the checks the RSC-side `current-user` makes, but reads the
- * cookie off the request rather than the ambient request scope.
+ * The production resolver: identity from the request's Better Auth session.
+ * Each lookup reads the session and the person's row, so a session ended on
+ * another device stops working at once; {@link currentUid} is kept as the
+ * cheaper name for the same answer.
  */
 export const requestCookieResolver: CurrentUserResolver = {
   async currentUid(request) {
-    const session = await sessionOf(request);
-    return session?.uid ?? null;
+    const signed = await signedInFrom(new Headers(request.headers));
+    return signed?.session.uid ?? null;
   },
   async currentLiveUid(request) {
-    const session = await sessionOf(request);
-    if (!session) {
-      return null;
-    }
-    const epoch = await getSessionEpoch(session.uid);
-    return epoch !== undefined && sessionIsCurrent(session, epoch)
-      ? session.uid
-      : null;
+    const signed = await signedInFrom(new Headers(request.headers));
+    return signed?.session.uid ?? null;
   },
   async currentUser(request) {
-    const session = await sessionOf(request);
-    if (!session) {
-      return null;
-    }
-    const user = await getUserById(session.uid);
-    return user && sessionIsCurrent(session, user.session_epoch) ? user : null;
+    const signed = await signedInFrom(new Headers(request.headers));
+    return signed?.user ?? null;
   },
 };
 

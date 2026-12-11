@@ -9,9 +9,9 @@ import { promisify } from 'node:util';
 
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 
-import { isObject } from '@/lib/core/api/json';
+import { isObject } from '@/domain/http/api/json';
 import { respondToMcp } from '@/domain/mcp/http';
-import { SCOPE_READ, SCOPE_WRITE } from '@/lib/oauth';
+import { SCOPE_READ, SCOPE_WRITE } from '@/domain/oauth';
 import { aUser } from '../fixtures/user';
 import type { Server } from 'node:http';
 

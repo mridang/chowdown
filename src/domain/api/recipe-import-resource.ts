@@ -10,7 +10,7 @@ import type {
   RecipeImport,
   RecipeImportListing,
 } from '@/domain/db/recipe-imports';
-import type { CursorPosition } from '@/lib/core/api';
+import type { CursorPosition } from '@/domain/http/api';
 
 /** Largest pasted blob accepted, in characters. */
 export const MAX_INPUT = 100_000;

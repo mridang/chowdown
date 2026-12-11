@@ -15,7 +15,7 @@ import { NextResponse } from 'next/server';
 
 import { requireLiveUid, requireUser } from '@/domain/api/auth';
 import { driveFailure } from '@/domain/api/drive-failure';
-import { problems, readJson, readJsonObject } from '@/lib/core/api';
+import { problems, readJson, readJsonObject } from '@/domain/http/api';
 import { settleMutation } from '@/domain/api/mutation-response';
 import {
   MAX_RECIPE_BODY_BYTES,
@@ -25,7 +25,7 @@ import { sendRecipe } from '@/domain/api/recipe-response';
 import { deleteRecipeForUser } from '@/domain/recipe/delete-recipe';
 import { mutateRecipeForUser } from '@/domain/recipe/mutate-recipe-live';
 import { applyRecipePatch } from '@/domain/recipe/recipe-patch';
-import type { IdContext } from '@/lib/core/api';
+import type { IdContext } from '@/domain/http/api';
 import type { MutateOutcome } from '@/domain/recipe/mutate-recipe';
 
 /** Turn a mutation outcome into the response to send: a refusal, or the recipe as it now stands. */

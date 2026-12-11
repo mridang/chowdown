@@ -12,7 +12,7 @@ import { NextResponse } from 'next/server';
 
 import { requireLiveUid, requireUser } from '@/domain/api/auth';
 import { driveFailure } from '@/domain/api/drive-failure';
-import { problems, readJsonObject } from '@/lib/core/api';
+import { problems, readJsonObject } from '@/domain/http/api';
 import { settleMutation } from '@/domain/api/mutation-response';
 import {
   noteIndex,
@@ -20,7 +20,7 @@ import {
   parseNoteInput,
 } from '@/domain/api/note-resource';
 import { getRecipeByFileId } from '@/domain/db/recipes';
-import { extractNotes, removeNote, replaceNote } from '@/lib/cooklang';
+import { extractNotes, removeNote, replaceNote } from '@/domain/cooklang';
 import { mutateRecipeForUser } from '@/domain/recipe/mutate-recipe-live';
 import { getDatabase } from '@/domain/db/client';
 

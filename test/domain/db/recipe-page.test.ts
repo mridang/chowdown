@@ -1,9 +1,9 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { getAppPageRows, getRecipePageRows } from '@/domain/db/recipe-page';
-import { APP_MIGRATIONS } from '../../lib/core/db/migrations';
-import { fakeDb } from '../../lib/core/db/fake-db';
-import { sqliteDatabase } from '../../lib/core/db/sqlite-db';
+import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
+import { fakeDb } from '../../fixtures/db/fake-db';
+import { sqliteDatabase } from '../../fixtures/db/sqlite-db';
 
 /** A fake database whose batch returns canned rows. */
 function dbReturning(results: unknown[]) {

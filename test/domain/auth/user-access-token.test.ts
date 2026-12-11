@@ -9,13 +9,13 @@ import {
 
 import { z } from 'zod';
 
-import { encryptSecret } from '@/lib/crypto';
+import { encryptSecret } from '@/domain/crypto';
 import { DriveNotConnectedError } from '@/domain/auth/drive-access';
-import { APP_MIGRATIONS } from '../../lib/core/db/migrations';
+import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
 import {
   installCloudflareContext,
   sqliteD1,
-} from '../../lib/core/db/sqlite-d1';
+} from '../../fixtures/db/sqlite-d1';
 import { insertUser, testEnv } from './session-fixture';
 import type { DatabaseSync } from 'node:sqlite';
 

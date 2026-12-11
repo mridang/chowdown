@@ -1,30 +1,27 @@
 /**
- * Bring the session cookie up to date with the database (today: whether Google
- * Drive is connected, which the header shows) and send the person back where
- * they were going. Pages can't change cookies, so one that notices the two
- * disagree redirects here. Someone not signed in goes home, and a session
- * cookie that no longer stands for anyone (the session was ended, or the
- * account deleted) is cleared on the way, so pages stop treating them as
- * signed in.
+ * Where pages send someone whose session has ended, or who came back to a page
+ * whose header is out of date. Someone signed in goes on to the safe `?returnTo=`
+ * path (or `/app`). Someone not signed in goes home, and the old session cookie,
+ * if their browser still holds one, is cleared on the way.
  */
 
 import { NextResponse } from 'next/server';
 
-import { getCurrentUser, getSession, setSessionCookie } from '@/lib/core/auth';
-import { safeReturnPath } from '@/lib/web-security';
+import { getCurrentUser } from '@/domain/session/auth/current-user';
+import { safeReturnPath } from '@/domain/web-security';
 import { SESSION_COOKIE } from '@/domain/auth/app';
-import { getEnv } from '@/lib/core/runtime';
-import { appOrigin } from '@/lib/core/origin';
+import { appOrigins } from '@/lib/cloudflare';
 import type { NextRequest } from 'next/server';
 
 /**
- * `GET /auth/refresh`: reissue the session cookie from the database and
- * send the person on to the safe `?returnTo=` path (or `/app`). Answers a
- * redirect; someone who is not signed in goes to the home page with any dead
- * session cookie cleared.
+ * `GET /auth/refresh`: send the person on to the safe `?returnTo=` path (or
+ * `/app`), or home with any dead session cookie cleared when they are not signed in.
+ *
+ * @param request - the request
+ * @returns the redirect
  */
 export async function GET(request: NextRequest): Promise<Response> {
-  const origin = appOrigin(request);
+  const origin = appOrigins.of(request);
   const user = await getCurrentUser();
   if (!user) {
     const home = NextResponse.redirect(`${origin}/`);
@@ -32,14 +29,5 @@ export async function GET(request: NextRequest): Promise<Response> {
     return home;
   }
   const returnTo = safeReturnPath(request.nextUrl.searchParams.get('returnTo'));
-  const response = NextResponse.redirect(`${origin}${returnTo ?? '/app'}`);
-  const session = await getSession();
-  await setSessionCookie(response, user, {
-    secret: getEnv().SESSION_SECRET,
-    secure: origin.startsWith('https'),
-    // Correcting the hint must not lengthen the session: a copied cookie
-    // could otherwise be kept alive for ever by calling this route.
-    exp: session?.exp,
-  });
-  return response;
+  return NextResponse.redirect(`${origin}${returnTo ?? '/app'}`);
 }

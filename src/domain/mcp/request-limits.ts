@@ -8,21 +8,26 @@
  * on tool invocations).
  */
 
-import { readJsonBody as readJsonBodyUpTo } from '@/lib/core/api';
-import { runInBackground } from '@/lib/core/runtime';
-import { countOf } from '@/lib/intl';
+import { readJsonBody as readJsonBodyUpTo } from '@/domain/http/api';
+import { runtime } from '@/lib/cloudflare';
+import { countOf } from '@/domain/format';
 import { getDatabase } from '@/domain/db/client';
-import { errorMessage, logError } from '@/utils/logging';
-import { D1RateLimitStore, purgeRateLimits, rateLimit } from '@/lib/rate-limit';
+import { errorMessage, logError } from '@/utils/log';
+import { D1RateLimitStore } from '@/lib/cloudflare/database/rate-limits';
+import { RateLimiter } from '@/utils/limit';
 import {
   ERROR_INTERNAL,
   isNotification,
   protocolRefusal,
   replyIdOf,
-} from '@/lib/mcp';
-import type { RateLimit, RateLimitStore } from '@/lib/rate-limit';
-import type { JsonBody } from '@/lib/core/api';
-import type { ProtocolMessage, ReplyId, ProtocolRefusal } from '@/lib/mcp';
+} from '@/domain/mcp/kit';
+import type { RateLimit, RateLimitStore } from '@/utils/limit';
+import type { JsonBody } from '@/domain/http/api';
+import type {
+  ProtocolMessage,
+  ReplyId,
+  ProtocolRefusal,
+} from '@/domain/mcp/kit';
 import type { User } from '@/domain/db/users';
 
 /** The largest request body, in bytes. An import page is the biggest legitimate message and fits easily. */
@@ -133,11 +138,18 @@ async function enforce(
     const decisions = await Promise.all(
       limits.map(async (limit) => ({
         limit,
-        decision: await rateLimit(store, limit, String(user.id), now),
+        decision: await new RateLimiter(store, { nowSeconds: () => now }).check(
+          limit,
+          String(user.id),
+        ),
       })),
     );
     if (deps.random() < PURGE_PROBABILITY) {
-      runInBackground(purgeRateLimits(store, PURGE_IDLE_SECONDS, now));
+      runtime.runInBackground(
+        new RateLimiter(store, { nowSeconds: () => now }).purge(
+          PURGE_IDLE_SECONDS,
+        ),
+      );
     }
     const over = decisions.flatMap(({ limit, decision }) =>
       decision.allowed

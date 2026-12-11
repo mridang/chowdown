@@ -6,14 +6,14 @@ import { MoreMenu, ShareButton } from '@/components/recipe/actions';
 import { Breadcrumb } from '@/components/ui/breadcrumb';
 import { Eyebrow } from '@/components/ui/layout';
 import { TextLink } from '@/components/ui/text-link';
-import { sentenceCase } from '@/utils/text';
+import { sentenceCase } from '@/domain/util/text';
 import {
   AuthorLine,
   SourceLine,
 } from '@/app/(site)/recipe/[id]/_components/byline';
 import { EditableTitle } from '@/app/(site)/recipe/[id]/_components/editable-title';
 import type { Tone } from '@/domain/recipe/card-style';
-import type { StepToken } from '@/lib/cooklang';
+import type { StepToken } from '@/domain/cooklang';
 
 import type { Crumb } from '@/components/ui/breadcrumb';
 import type { ReactElement } from 'react';

@@ -11,8 +11,8 @@
  */
 
 import { DIET_TYPES } from '@/domain/recipe/diet-type';
-import { sentenceCase } from '@/utils/text';
-import { compareCodeUnits, compareText, foldText } from '@/lib/intl';
+import { sentenceCase } from '@/domain/util/text';
+import { compareCodeUnits, compareText, foldText } from '@/domain/format';
 import type { CardRecipe } from '@/domain/recipe/card-data';
 
 const WHITESPACE_RUN = /\s+/u;

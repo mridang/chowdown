@@ -8,7 +8,7 @@ import {
   fakeServices,
   folder,
   said,
-} from '../../../lib/mcp/tool-fakes';
+} from '../../../fixtures/mcp/tool-fakes';
 
 describe('annotate_recipe', () => {
   it('attaches a note to an ingredient', async () => {

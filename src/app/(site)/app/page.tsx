@@ -33,7 +33,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Container } from '@/components/ui/layout';
 import { PageHeader } from '@/components/ui/page-header';
 import { driveAttemptOf } from '@/domain/auth/drive-access';
-import { countOf } from '@/lib/intl';
+import { countOf } from '@/domain/format';
 import { toCardRecipe } from '@/domain/recipe/card-data';
 import { loadCollection } from '@/domain/recipe/load-collection';
 import type { RawParams } from '@/components/recipes/search-query';

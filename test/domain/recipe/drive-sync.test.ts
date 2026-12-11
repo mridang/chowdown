@@ -2,7 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 
 import { recipesFolderOf, syncFromDrive } from '@/domain/recipe/drive-sync';
 import { aUser } from '../../fixtures/user';
-import { fakeDb } from '../../lib/core/db/fake-db';
+import { fakeDb } from '../../fixtures/db/fake-db';
 import type { DriveSyncDeps } from '@/domain/recipe/drive-sync';
 
 const { db } = fakeDb();

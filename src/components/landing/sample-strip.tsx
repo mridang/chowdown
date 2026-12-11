@@ -3,7 +3,7 @@ import { Card } from '@/components/ui/card';
 import { cn } from '@/components/ui/cn';
 import { Container } from '@/components/ui/layout';
 import { TintTile } from '@/components/ui/tint-tile';
-import { duration } from '@/utils/text';
+import { duration } from '@/domain/util/text';
 import type { SampleRecipe } from '@/components/landing/demo-recipes';
 import type { ReactElement } from 'react';
 

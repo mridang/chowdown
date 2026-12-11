@@ -18,15 +18,21 @@ import {
   WEB_URL,
 } from '@/domain/mcp/tools/schemas';
 import { importRecipe } from '@/domain/recipe/import-recipe';
-import { recipeDisplayName } from '@/lib/cooklang';
-import { errorResult, McpTool, NOT_BLANK, textArg, writes } from '@/lib/mcp';
+import { recipeDisplayName } from '@/domain/cooklang';
+import {
+  errorResult,
+  McpTool,
+  NOT_BLANK,
+  textArg,
+  writes,
+} from '@/domain/mcp/kit';
 import type { ToolContent, ToolContext } from '@/domain/mcp/tool-context';
 import type {
   JsonSchema,
   ToolAnnotations,
   ToolArgs,
   ToolResult,
-} from '@/lib/mcp';
+} from '@/domain/mcp/kit';
 
 export class ImportRecipeTool extends McpTool<
   'import_recipe',

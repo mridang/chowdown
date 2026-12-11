@@ -10,7 +10,7 @@ import {
 } from '@/components/icons';
 import { Fact } from '@/components/recipe/fact';
 import { Difficulty } from '@/components/ui/difficulty';
-import { duration, sentenceCase } from '@/utils/text';
+import { duration, sentenceCase } from '@/domain/util/text';
 import { firstTag } from '@/domain/recipe/first-tag';
 import type { ReactElement, ReactNode } from 'react';
 import type { RecipeTags } from '@/domain/recipe/tag-index';

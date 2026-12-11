@@ -7,8 +7,8 @@ import {
   jest,
 } from '@jest/globals';
 
-import { entityTag } from '@/lib/core/api';
-import { fakeCookies } from '../../../../../domain/auth/auth-test-kit';
+import { entityTag } from '@/domain/http/api';
+import { fakeHeaders } from '../../../../../domain/auth/auth-test-kit';
 import {
   addRecipe,
   fakeGoogle,
@@ -19,7 +19,7 @@ import {
 import type { World } from '../../../world';
 
 // eslint-disable-next-line tslop/no-module-mocking -- next/headers is a framework module the code under test imports directly, and it only works inside a Next request
-jest.unstable_mockModule('next/headers', () => ({ cookies: fakeCookies }));
+jest.unstable_mockModule('next/headers', () => ({ headers: fakeHeaders }));
 
 const { GET, POST } = await import('@/app/api/recipes/[id]/notes/route');
 

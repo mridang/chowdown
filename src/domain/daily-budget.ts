@@ -12,10 +12,11 @@
  * because a fault in bookkeeping must not stop a person using the app.
  */
 
-import { D1RateLimitStore, rateLimit } from '@/lib/rate-limit';
-import { errorMessage, logError } from '@/utils/logging';
+import { D1RateLimitStore } from '@/lib/cloudflare/database/rate-limits';
+import { RateLimiter } from '@/utils/limit';
+import { errorMessage, logError } from '@/utils/log';
 import { getDatabase } from '@/domain/db/client';
-import type { RateLimit, RateLimitStore } from '@/lib/rate-limit';
+import type { RateLimit, RateLimitStore } from '@/utils/limit';
 
 /** Seconds in a day. */
 const DAY_SECONDS = 86_400;
@@ -53,7 +54,10 @@ export async function spendBudget(
 ): Promise<number | undefined> {
   try {
     const store = deps.store ?? new D1RateLimitStore(getDatabase().$client);
-    const decision = await rateLimit(store, budget, `u:${userId}`, deps.now);
+    const now = deps.now ?? Math.floor(Date.now() / 1000);
+    const decision = await new RateLimiter(store, {
+      nowSeconds: () => now,
+    }).check(budget, `u:${userId}`);
     return decision.allowed ? undefined : decision.retryAfterSeconds;
   } catch (error) {
     logError({ event: 'budget.counter_failed', error: errorMessage(error) });

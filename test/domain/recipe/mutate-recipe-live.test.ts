@@ -3,7 +3,7 @@ import { mutateRecipeForUser } from '@/domain/recipe/mutate-recipe-live';
 import { asCalls } from '../../calls';
 
 import { aUser } from '../../fixtures/user';
-import { fakeDb } from '../../lib/core/db/fake-db';
+import { fakeDb } from '../../fixtures/db/fake-db';
 import type { MutateLiveDeps } from '@/domain/recipe/mutate-recipe-live';
 
 const { db } = fakeDb();

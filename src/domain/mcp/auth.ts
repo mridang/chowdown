@@ -1,22 +1,23 @@
 /**
  * @packageDocumentation
  *
- * Who is calling the MCP endpoint: the bearer token on the request, resolved
- * to a user and the scopes they approved. The token store and user lookup are
- * passed in, so the decision can be tested without a database.
+ * Who is calling the MCP endpoint: the bearer token on the request, checked by
+ * Better Auth's MCP guard (a signed JWT for this resource, issued by this
+ * app's OAuth server), then resolved to the app's user and the scopes the
+ * person approved. The verifier and user lookup are passed in, so the decision
+ * can be tested without a database.
  */
 
-import { D1OAuthStore } from '@/domain/db/oauth';
-import { getUserById } from '@/domain/db/users';
-import {
-  ACCESS_PREFIX,
-  authenticateAccessToken,
-  bearerToken,
-  resourceUri,
-} from '@/lib/oauth';
+import { requireMcpAuth } from '@better-auth/mcp';
+import { eq } from 'drizzle-orm';
+
+import { appAuth } from '@/domain/auth/better-auth';
 import { getDatabase } from '@/domain/db/client';
-import { setErrorContext } from '@/lib/core/observability/context';
-import type { AccessIdentity } from '@/lib/oauth';
+import { getUserById } from '@/domain/db/users';
+import { user } from '@/domain/db/schema';
+import { SCOPE_READ } from '@/domain/mcp/app';
+import { bearerToken } from '@/domain/oauth';
+import { errorContext } from '@/utils/tracing';
 import type { User } from '@/domain/db/users';
 
 /** Who the request is from, or why it is not allowed in. */
@@ -32,49 +33,103 @@ export type McpAuth =
       readonly scope: readonly string[];
     };
 
+/** The claims of a token the guard has verified. */
+export interface VerifiedClaims {
+  /** The sign-in user the token was issued to. */
+  readonly sub?: string;
+  /** The client the token was issued to. */
+  readonly azp?: string;
+  /** The approved scopes, space separated. */
+  readonly scope?: string;
+  /** When the token ends, in Unix seconds. */
+  readonly exp?: number;
+  readonly [name: string]: unknown;
+}
+
 /** What authenticating reaches out to. */
 export interface McpAuthDeps {
-  /** Resolve an access token for `resource` to the grant behind it. */
-  readonly identify: (
-    token: string,
+  /**
+   * Verify the bearer token of `request` for `resource`: the claims of a good
+   * token, or `undefined` when the token is not good.
+   */
+  readonly verify: (
+    request: Request,
     resource: string,
-    now: number,
-  ) => Promise<AccessIdentity | undefined>;
-  /** The user with this id, if they still exist. */
-  readonly findUser: (id: number) => Promise<User | undefined>;
-  /** The time now, in Unix seconds. */
-  readonly now: () => number;
+  ) => Promise<VerifiedClaims | undefined>;
+  /** The app's user for a sign-in user id, if they still exist. */
+  readonly findUser: (subject: string) => Promise<User | undefined>;
 }
 
 /**
- * What an access token we issued looks like: our prefix, an underscore, then
- * base64url characters (256 random bits come out at 43; the range tolerates a
- * change of length). Anything else cannot be one of ours, so it is turned away
- * without a database lookup, which keeps a flood of made-up tokens from costing
- * two D1 reads apiece.
+ * Verify a bearer token with Better Auth's MCP guard. The guard answers with a
+ * challenge for a bad token; the handler only runs for a good one, and hands
+ * its claims back through `claims`.
+ *
+ * @param request - the request carrying the token
+ * @param resource - the MCP resource the token must be issued for
+ * @returns the claims, or `undefined` when the token is not good
  */
-const ACCESS_TOKEN_PATTERN = new RegExp(
-  `^${ACCESS_PREFIX}_[A-Za-z0-9_-]{20,200}$`,
-  'u',
-);
+async function verifyWithBetterAuth(
+  request: Request,
+  resource: string,
+): Promise<VerifiedClaims | undefined> {
+  const verified = new Response(null, { status: 204 });
+  const captured = Promise.withResolvers<VerifiedClaims>();
+  const answer = await requireMcpAuth(
+    appAuth(),
+    async (_request, claims) => {
+      captured.resolve(claims);
+      return verified;
+    },
+    { resource, challengeScopes: [SCOPE_READ] },
+  )(request);
+  return answer === verified ? captured.promise : undefined;
+}
 
-/** The real database, opened only once a token has actually been sent. */
-function liveDeps(): McpAuthDeps {
+/**
+ * The app's user linked to a sign-in user, read from the Better Auth `user`
+ * row and then the `users` row it points at.
+ *
+ * @param subject - the sign-in user id, which is the token's `sub`
+ * @returns the app's user, or undefined when there is none
+ */
+async function appUserOf(subject: string): Promise<User | undefined> {
   const db = getDatabase();
-  const store = new D1OAuthStore(db);
+  const [link] = await db
+    .select({ appUserId: user.appUserId })
+    .from(user)
+    .where(eq(user.id, subject))
+    .limit(1);
+  if (typeof link?.appUserId !== 'number') {
+    return undefined;
+  }
+  return getUserById(db, link.appUserId);
+}
+
+/** The real verifier and user lookup. */
+function liveDeps(): McpAuthDeps {
   return {
-    identify: async (token, resource, now) =>
-      authenticateAccessToken(store, token, resource, now),
-    findUser: async (id) => getUserById(db, id),
-    now: () => Math.floor(Date.now() / 1000),
+    verify: verifyWithBetterAuth,
+    findUser: appUserOf,
   };
 }
 
 /**
- * Resolve the request's bearer token. `origin` is this site's public origin
- * (a token is only good for the MCP server it was issued for). `deps` is a
- * function so the database is not touched for requests that carry no token, or
- * a token that is not shaped like one we issue.
+ * What a token Better Auth issues looks like: three base64url parts joined by
+ * dots. Anything else cannot be one of ours, so it is turned away before any
+ * verification, which keeps a flood of made-up tokens off the database.
+ */
+const TOKEN_FORMAT = /^[\w-]{1,4096}\.[\w-]{1,4096}\.[\w-]{1,4096}$/u;
+
+/**
+ * Resolve the request's bearer token. `origin` is this site's public origin: a
+ * token is only good for the MCP server it was issued for. `deps` is a function
+ * so the database is not touched for requests that carry no token.
+ *
+ * @param request - the request
+ * @param origin - the site's public origin
+ * @param deps - the verifier and user lookup
+ * @returns who is calling, or why not
  */
 export async function authenticateMcpRequest(
   request: Request,
@@ -82,23 +137,29 @@ export async function authenticateMcpRequest(
   deps: () => McpAuthDeps = liveDeps,
 ): Promise<McpAuth> {
   const token = bearerToken(request);
-  if (!token) {
+  if (token === undefined) {
     return { kind: 'no-token' };
   }
-  if (!ACCESS_TOKEN_PATTERN.test(token)) {
+  if (!TOKEN_FORMAT.test(token)) {
     return { kind: 'invalid-token' };
   }
-  const { identify, findUser, now } = deps();
-  const identity = await identify(token, resourceUri(origin), now());
-  const user = identity ? await findUser(identity.userId) : undefined;
-  if (!identity || !user) {
+  const { verify, findUser } = deps();
+  const claims = await verify(request, `${origin}/mcp`);
+  if (typeof claims?.sub !== 'string' || claims.sub === '') {
     return { kind: 'invalid-token' };
   }
-  // Who and which grant, never the token itself.
-  await setErrorContext({
-    'user.id': user.id,
+  const person = await findUser(claims.sub);
+  if (!person) {
+    return { kind: 'invalid-token' };
+  }
+  // Who and which client, never the token itself.
+  await errorContext.set({
+    'user.id': person.id,
     'auth.method': 'mcp',
-    'auth.grant_id': identity.grantId,
+    'auth.client_id': typeof claims.azp === 'string' ? claims.azp : '',
   });
-  return { kind: 'ok', user, scope: identity.scope };
+  const scope = (typeof claims.scope === 'string' ? claims.scope : '')
+    .split(' ')
+    .filter((each) => each !== '');
+  return { kind: 'ok', user: person, scope };
 }

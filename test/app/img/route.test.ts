@@ -14,7 +14,7 @@ import {
   ALLOWED_HOSTS,
   ALLOWED_WIDTHS,
   DEFAULT_WIDTH,
-} from '@/lib/cloudflare/images/site';
+} from '@/domain/images/cloudflare/site';
 
 const PUBLIC_MAX_AGE = /^public, max-age=\d+, s-maxage=\d+, immutable$/u;
 

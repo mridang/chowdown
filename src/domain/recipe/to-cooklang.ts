@@ -19,7 +19,7 @@ import {
   removeEmptyMetadata,
   sourceUrlOf,
   upsertMetadata,
-} from '@/lib/cooklang';
+} from '@/domain/cooklang';
 import { withAuthor } from '@/domain/recipe/author';
 import { withoutScriptsAndStyles } from '@/domain/recipe/html-text';
 import { fetchPage } from '@/domain/recipe/fetch-page';

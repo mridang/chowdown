@@ -1,10 +1,10 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { setFavouriteAndTag } from '@/domain/recipe/favourite';
-import { createKeyedQueue } from '@/lib/async';
+import { createKeyedQueue } from '@/domain/async';
 import { asCalls } from '../../calls';
 
 import { aUser } from '../../fixtures/user';
-import { fakeDb } from '../../lib/core/db/fake-db';
+import { fakeDb } from '../../fixtures/db/fake-db';
 import type { User } from '@/domain/db/users';
 import type { FavouriteDeps } from '@/domain/recipe/favourite';
 

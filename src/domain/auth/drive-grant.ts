@@ -10,7 +10,7 @@
 
 import { grantedDrive } from '@/domain/auth/drive-oauth';
 import type { DriveAttempt } from '@/domain/auth/drive-access';
-import type { TokenResponse } from '@/lib/google';
+import type { TokenResponse } from '@/domain/google';
 
 /** What the check needs to know. */
 export interface DriveGrant {

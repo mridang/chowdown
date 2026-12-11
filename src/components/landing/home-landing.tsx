@@ -10,7 +10,7 @@ import { WorksWith } from '@/components/landing/works-with';
 import { ButtonLink } from '@/components/ui/button';
 import { Callout } from '@/components/ui/callout';
 import { Container, Eyebrow, Heading } from '@/components/ui/layout';
-import { jsonLdText, landingJsonLd } from '@/lib/core/seo';
+import { jsonLdText, landingJsonLd } from '@/domain/seo';
 import type { ReactElement } from 'react';
 
 /**

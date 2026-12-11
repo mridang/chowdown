@@ -4,7 +4,7 @@ import {
   CARD_RESOURCE_URI,
   LIST_RESOURCE_URI,
 } from '@/domain/mcp/ui-resources';
-import { uncuratedFilename } from '@/lib/cooklang';
+import { uncuratedFilename } from '@/domain/cooklang';
 import {
   buildRecipeCardData,
   buildRecipeListData,
@@ -12,7 +12,7 @@ import {
   recipeListResult,
   recipeListSummaryResult,
 } from '@/domain/mcp/tool-results';
-import { errorResult, textResult } from '@/lib/mcp';
+import { errorResult, textResult } from '@/domain/mcp/kit';
 
 const SOURCE = [
   '>> servings: 4',

@@ -132,6 +132,26 @@ export async function clearRefreshToken(
 }
 
 /**
+ * Refresh the profile fields a sign-in brings back from the provider. Only what
+ * was supplied is written, and the email is kept lower-cased by the caller.
+ */
+export async function updateProfile(
+  db: Database,
+  userId: number,
+  input: Readonly<{ email: string; name?: string; picture?: string }>,
+): Promise<void> {
+  await db
+    .update(users)
+    .set({
+      email: input.email,
+      ...(input.name === undefined ? {} : { name: input.name }),
+      ...(input.picture === undefined ? {} : { picture: input.picture }),
+      updated_at: now(),
+    })
+    .where(eq(users.id, userId));
+}
+
+/**
  * The epoch the person's sessions must carry to be honoured, or undefined when
  * the account no longer exists. One small read, for callers that must check a
  * session is still valid but have no use for the rest of the row.
@@ -220,4 +240,39 @@ export async function claimBackfillLease(
     )
     .run();
   return result.meta.changes > 0;
+}
+
+/**
+ * The `users` row for a person who has just signed in through Better Auth: the
+ * one already kept under the same email (rows from before Better Auth, and rows
+ * the release before it made, keep their domains), or a new one with no Google
+ * subject, which Better Auth's own account row carries instead.
+ */
+export async function claimUser(
+  db: Database,
+  input: Readonly<{ email: string; name?: string; picture?: string }>,
+): Promise<User> {
+  const [existing] = await db
+    .select()
+    .from(users)
+    .where(sql`lower(${users.email}) = lower(${input.email})`)
+    .limit(1);
+  if (existing) {
+    return existing;
+  }
+  const timestamp = now();
+  const [row] = await db
+    .insert(users)
+    .values({
+      email: input.email,
+      name: input.name ?? null,
+      picture: input.picture ?? null,
+      created_at: timestamp,
+      updated_at: timestamp,
+    })
+    .returning();
+  if (!row) {
+    throw new Error('Saving the user returned no row');
+  }
+  return row;
 }

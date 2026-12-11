@@ -1,12 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 
 import { requireLiveUid, requireUid, requireUser } from '@/domain/api/auth';
-import { APP_MIGRATIONS } from '../../lib/core/db/migrations';
+import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
 import {
   installCloudflareContext,
   sqliteD1,
-} from '../../lib/core/db/sqlite-d1';
-import { insertUser, sessionTokenFor, testEnv } from '../auth/session-fixture';
+} from '../../fixtures/db/sqlite-d1';
+import {
+  SESSION_COOKIE_NAME,
+  insertUser,
+  signedSessionFor,
+  testEnv,
+} from '../auth/session-fixture';
 import { jar } from '../auth/auth-test-kit';
 import type { DatabaseSync } from 'node:sqlite';
 import type { Auth } from '@/domain/api/auth';
@@ -22,7 +27,7 @@ beforeEach(async () => {
   raw = made.raw;
   restore = installCloudflareContext(made.d1, testEnv());
   insertUser(raw);
-  jar.set('chowdown_session', await sessionTokenFor({ id: 1 }));
+  jar.set(SESSION_COOKIE_NAME, await signedSessionFor(raw, 1));
 });
 
 afterEach(() => restore());
@@ -134,20 +139,15 @@ describe('what each gate returns', () => {
 
 describe('a session that has been ended', () => {
   beforeEach(() => {
-    raw.prepare('UPDATE users SET session_epoch = 1 WHERE id = 1').run();
+    raw.prepare('DELETE FROM session').run();
   });
 
-  it('is still accepted by requireUid, which reads nothing from the database', async () => {
-    expect(await statusOf(await requireUid(request('GET')))).toBe('ok');
-  });
-
-  it('is refused by requireLiveUid', async () => {
-    expect(await statusOf(await requireLiveUid(request('GET')))).toBe(401);
-  });
-
-  it('is refused by requireUser', async () => {
-    expect(await statusOf(await requireUser(request('GET')))).toBe(401);
-  });
+  it.each(gates)(
+    'is refused by %s, which reads the session from the database',
+    async (_name, gate) => {
+      expect(await statusOf(await gate(request('GET')))).toBe(401);
+    },
+  );
 });
 
 describe('a cookie whose account has been deleted', () => {

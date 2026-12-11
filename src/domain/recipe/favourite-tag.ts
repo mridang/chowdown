@@ -8,7 +8,7 @@
  * file (other apps, a future import, an assistant).
  */
 
-import { removeMetadata, upsertMetadata } from '@/lib/cooklang';
+import { removeMetadata, upsertMetadata } from '@/domain/cooklang';
 
 const TRUE_YES = /^(true|yes|1)$/iu;
 

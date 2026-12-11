@@ -9,8 +9,8 @@
  * runs only when it has none.)
  */
 
-import { problems } from '@/lib/core/api';
-import { getSessionUid } from '@/lib/core/auth';
+import { problems } from '@/domain/http/api';
+import { getSessionUid } from '@/domain/session/auth';
 import { getDatabase } from '@/domain/db/client';
 import { userHasConnectedLogo } from '@/domain/db/oauth';
 import { userHasCover } from '@/domain/images/cover-ownership';

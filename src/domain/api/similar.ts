@@ -6,7 +6,7 @@
  * route file only mounts it.
  */
 
-import { ApiController, page, problems } from '@/lib/core/api';
+import { ApiController, page, problems } from '@/domain/http/api';
 import { liveUid } from '@/domain/api/auth';
 import { getRecipePageRows } from '@/domain/db/recipe-page';
 import { parseSimilar } from '@/domain/recipe/similar';

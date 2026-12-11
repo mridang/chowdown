@@ -6,7 +6,7 @@ import {
   fakeServices,
   folder,
   said,
-} from '../../../lib/mcp/tool-fakes';
+} from '../../../fixtures/mcp/tool-fakes';
 
 describe('tag_recipe', () => {
   it('writes the tags onto the recipe', async () => {

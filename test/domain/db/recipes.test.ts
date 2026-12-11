@@ -14,11 +14,11 @@ import {
   staleRecipeIds,
   upsertRecipe,
 } from '@/domain/db/recipes';
-import { APP_MIGRATIONS } from '../../lib/core/db/migrations';
-import { indexedPlan, planOf } from '../../lib/core/db/plan';
-import { sqliteDatabase } from '../../lib/core/db/sqlite-db';
+import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
+import { indexedPlan, planOf } from '../../helpers/db/plans';
+import { sqliteDatabase } from '../../fixtures/db/sqlite-db';
 import urls from '../../fixtures/insecure-urls.json' with { type: 'json' };
-import { fakeDb } from '../../lib/core/db/fake-db';
+import { fakeDb } from '../../fixtures/db/fake-db';
 
 const collator = new Intl.Collator();
 

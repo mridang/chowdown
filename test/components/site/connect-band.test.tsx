@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { ConnectBand } from '@/components/site/connect-band';
-import { MCP_URL } from '@/utils/site';
+import { MCP_URL } from '@/domain/site';
 import { html } from '../render';
 
 const HREF_CONNECT_SET = /<a [^>]*href="\/connect"[^>]*>Set it up/u;

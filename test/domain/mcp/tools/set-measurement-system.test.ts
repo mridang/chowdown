@@ -2,7 +2,12 @@ import { describe, expect, it, jest } from '@jest/globals';
 
 import { callTool } from '@/domain/mcp/tool-calls';
 import { SetMeasurementSystemTool } from '@/domain/mcp/tools/set-measurement-system';
-import { USER, fakeServices, folder, said } from '../../../lib/mcp/tool-fakes';
+import {
+  USER,
+  fakeServices,
+  folder,
+  said,
+} from '../../../fixtures/mcp/tool-fakes';
 
 describe('set_measurement_system', () => {
   it('remembers the system without opening Drive', async () => {

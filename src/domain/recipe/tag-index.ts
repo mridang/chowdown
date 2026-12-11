@@ -13,16 +13,16 @@
 
 import { listSyncRecipes, upsertRecipe } from '@/domain/db/recipes';
 import { getFileContent } from '@/domain/drive/recipe-files';
-import { getEnv, runInBackground } from '@/lib/core/runtime';
+import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
-import { parseRecipe } from '@/lib/cooklang';
+import { parseRecipe } from '@/domain/cooklang';
 import { embedRecipe } from '@/domain/recipe/embed-write';
-import { mapSequentially } from '@/lib/async';
+import { mapSequentially } from '@/domain/async';
 import { classifyDietType } from '@/domain/recipe/diet-type';
 import { canonicalValue, facet } from '@/domain/recipe/taxonomy';
-import type { ParsedRecipe } from '@/lib/cooklang';
+import type { ParsedRecipe } from '@/domain/cooklang';
 import type { Recipe } from '@/domain/db/recipes';
-import type { DriveFile } from '@/lib/google/drive';
+import type { DriveFile } from '@/domain/drive/api';
 import type { User } from '@/domain/db/users';
 import type { Database } from '@/domain/db/client';
 
@@ -118,10 +118,10 @@ export async function indexRecipeWrite(
   // Embed in the background so "find similar" stays current without making the
   // write (or the next page view) wait for the model.
   if (options.embed !== false) {
-    runInBackground(
+    runtime.runInBackground(
       embedRecipe(
         db,
-        getEnv(),
+        runtime.env(),
         userId,
         driveFileId,
         name,

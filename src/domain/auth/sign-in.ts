@@ -1,49 +1,44 @@
 /**
  * @packageDocumentation
  *
- * Finishing a Google sign-in: record the person, run the app's own hook for a
- * new sign-in, issue the session cookie and send them on. Also what has to be
- * configured before any of it can work; without it sign-in is refused up front
- * rather than half working.
+ * Signing in with Google, through Better Auth: starting it, and carrying the
+ * provider's callback to Better Auth's own callback path. What has to be
+ * configured before any of it can work is named up front, so sign-in is refused
+ * with the missing names rather than half working.
  */
 
-import { LANDING_PATH } from '@/domain/auth/app';
-import { finishFlow, setSessionCookie } from '@/lib/core/auth';
-import { setErrorContext } from '@/lib/core/observability/context';
-import { afterSignIn } from '@/domain/auth/hooks';
-import { requireSessionSecret } from '@/lib/session/index';
-import { upsertGoogleUser } from '@/domain/auth/store';
-import type { GoogleUserResponse, TokenResponse } from '@/lib/google/auth';
-import type { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 
-/** Where a round trip stands: who is asking, and where it came from. */
-export interface FlowContext {
-  readonly request: NextRequest;
-  readonly env: CloudflareEnv;
-  /** This site's public origin. */
-  readonly origin: string;
-  /** Where to land afterwards, from the cookie set when the trip began. */
-  readonly returnTo: string | undefined;
-}
-
-/** How an ask other than signing in finishes, and where it sends people when it does not. */
-export interface OtherFlow {
-  /** Where to send someone whose round trip failed (`error`) or who closed the window or pressed Cancel (`denied`). */
-  readonly failurePath: (kind: 'error' | 'denied') => string;
-  /** Finish the round trip for a code that has been exchanged. */
-  readonly complete: (
-    context: FlowContext,
-    info: GoogleUserResponse,
-    tokens: TokenResponse,
-  ) => Promise<NextResponse>;
-}
+import { LANDING_PATH, SIGN_IN_FAILED_PATH } from '@/domain/auth/app';
+import {
+  appAuth,
+  AUTH_BASE_PATH,
+  cookieHeaders,
+} from '@/domain/auth/better-auth';
+import { updateProfile } from '@/domain/db/users';
+import { getDatabase } from '@/domain/db/client';
+import { safeReturnPath } from '@/domain/web-security';
+import { problem } from '@/domain/http/api';
+import { appOrigins, runtime } from '@/lib/cloudflare';
+import { errorContext } from '@/utils/tracing';
+import { logError } from '@/utils/log';
 
 /**
  * The names of the settings signing in needs that are not set, in the order
  * to report them. Empty when sign-in can go ahead. Only names are ever
  * reported, never values.
+ *
+ * @param env - the Worker's settings
+ * @returns the names that are missing
  */
-export function missingSignInSettings(env: CloudflareEnv): string[] {
+export function missingSignInSettings(
+  env: Partial<
+    Pick<
+      CloudflareEnv,
+      'GOOGLE_OAUTH_CLIENT_ID' | 'GOOGLE_OAUTH_CLIENT_SECRET' | 'SESSION_SECRET'
+    >
+  >,
+): string[] {
   const required: ReadonlyArray<readonly [string, string | undefined]> = [
     ['GOOGLE_OAUTH_CLIENT_ID', env.GOOGLE_OAUTH_CLIENT_ID],
     ['GOOGLE_OAUTH_CLIENT_SECRET', env.GOOGLE_OAUTH_CLIENT_SECRET],
@@ -52,30 +47,115 @@ export function missingSignInSettings(env: CloudflareEnv): string[] {
   return required.flatMap(([name, value]) => (value ? [] : [name]));
 }
 
-/** Finish a sign-in: record the person, issue their session and send them on. */
-export async function completeSignIn(
-  { env, origin, returnTo }: FlowContext,
-  info: GoogleUserResponse,
-): Promise<NextResponse> {
-  if (!info.email) {
-    // Signing in asked for the email scope, so Google not sharing one is a
-    // failed sign-in, not an account without an address.
-    throw new Error('Google did not share an email address');
+/**
+ * The request Better Auth should see for Google's callback: the same request,
+ * on Better Auth's own callback path for Google.
+ *
+ * @param request - the request Google sent the browser back with
+ * @returns the request to hand to Better Auth
+ */
+export function callbackRequest(request: Request): Request {
+  const { search } = new URL(request.url);
+  const url = new URL(
+    `${AUTH_BASE_PATH}/callback/google${search}`,
+    request.url,
+  );
+  return new Request(url, request);
+}
+
+/**
+ * Start a Google sign-in and redirect the browser to Google's consent page.
+ * Better Auth keeps the one-time state itself; its cookies ride on the redirect.
+ * Refuses with a problem naming what is missing when the server is not set up
+ * for signing in.
+ *
+ * @param request - the request to the sign-in route
+ * @returns the redirect
+ */
+export async function startSignIn(request: Request): Promise<Response> {
+  const origin = appOrigins.of(request);
+  const missing = missingSignInSettings(runtime.env());
+  if (missing.length > 0) {
+    await errorContext.set({ 'auth.failure': 'not_configured' });
+    logError({ event: 'auth.login.not_configured', missing });
+    return problem(
+      503,
+      '/problems/not-configured',
+      'Sign-in is not set up',
+      `Sign-in is not set up on this server. Missing: ${missing.join(', ')}.`,
+    );
   }
-  const secret = requireSessionSecret(env.SESSION_SECRET);
-  const user = await upsertGoogleUser({
-    sub: info.sub,
-    email: info.email,
-    name: info.name,
-    picture: info.picture,
+  const params = new URL(request.url).searchParams;
+  const answer = await appAuth().api.signInSocial({
+    body: {
+      provider: 'google',
+      callbackURL: safeReturnPath(params.get('returnTo')) ?? LANDING_PATH,
+      errorCallbackURL: SIGN_IN_FAILED_PATH,
+    },
+    headers: request.headers,
+    asResponse: true,
   });
-  // From here an error is shown with the person it happened to.
-  await setErrorContext({ 'user.id': user.id });
-  await afterSignIn(user);
-  const response = finishFlow(origin, returnTo ?? LANDING_PATH);
-  await setSessionCookie(response, user, {
-    secret,
-    secure: origin.startsWith('https'),
+  const answered: unknown = await answer.json();
+  const url =
+    typeof answered === 'object' && answered !== null && 'url' in answered
+      ? answered.url
+      : undefined;
+  if (typeof url !== 'string') {
+    return NextResponse.redirect(`${origin}${SIGN_IN_FAILED_PATH}`);
+  }
+  return NextResponse.redirect(url, {
+    headers: cookieHeaders(answer.headers),
   });
-  return response;
+}
+
+/**
+ * Carry the answer of a finished sign-in back to the browser, and refresh the
+ * person's profile from the session it made: Google's current name, email and
+ * picture, as a return sign-in always did. A failure there is logged and does
+ * not undo the sign-in. Better Auth's own error page (a state it did not issue,
+ * say) becomes the app's sign-in failure, with its fixed flag.
+ *
+ * @param answer - Better Auth's answer to the callback, carrying the session cookie
+ * @param origin - this site's public origin
+ * @returns the answer to send the browser
+ */
+export async function finishSignIn(
+  answer: Response,
+  origin: string,
+): Promise<Response> {
+  const location = answer.headers.get('location');
+  if (
+    location !== null &&
+    new URL(location, origin).pathname.startsWith(`${AUTH_BASE_PATH}/error`)
+  ) {
+    await errorContext.set({ 'auth.failure': 'state_mismatch' });
+    return NextResponse.redirect(`${origin}${SIGN_IN_FAILED_PATH}`);
+  }
+  const cookie = answer.headers
+    .getSetCookie()
+    .map((line) => line.split(';', 1)[0])
+    .join('; ');
+  if (!cookie) {
+    return answer;
+  }
+  try {
+    const session = await appAuth().api.getSession({
+      headers: new Headers({ cookie }),
+      query: { disableCookieCache: true },
+    });
+    const linked = session?.user.appUserId;
+    if (session && typeof linked === 'number') {
+      await updateProfile(getDatabase(), linked, {
+        email: session.user.email,
+        name: session.user.name,
+        picture: session.user.image ?? undefined,
+      });
+    }
+  } catch (error) {
+    logError({
+      event: 'auth.profile_refresh_failed',
+      error: error instanceof Error ? error.name : 'unknown',
+    });
+  }
+  return answer;
 }

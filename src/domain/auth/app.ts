@@ -1,26 +1,23 @@
 /**
  * @packageDocumentation
  *
- * What the shared sign-in code (`google-oauth`, `oauth-state`, `return-to`,
- * `flow-cookies`, `session`, `session-cookie`, `sign-in`, and the login,
- * callback and sessions routes) needs to know about this app: the names of its
- * cookies, where people land, which extra asks a Google round trip can be
- * for, and what its session cookie carries beyond who the person is. The other
- * per-app modules are `store.ts` (the users table) and `hooks.ts` (what
- * happens after sign-in). Every app has these three, with the same exports.
+ * What the sign-in code needs to know about this app: the names of its cookies,
+ * where people land, the path Google sends people back to, and the extra asks
+ * a Google round trip can be for. Sign-in and sessions are Better Auth's (see
+ * `better-auth.ts`); what is left here is the connect-Drive round trip and the
+ * paths around it.
  */
 
-import { isDriveConnected } from '@/domain/auth/drive-access';
-import type { User } from '@/domain/db/users';
-import type { SessionPayload } from '@/lib/session';
-
-/** Name of the session cookie. */
+/**
+ * The cookie the old, self-signed session used. Better Auth never sets it, so
+ * it is only cleared: a browser still holding one is signed out cleanly.
+ */
 export const SESSION_COOKIE = 'chowdown_session';
 
-/** Name of the short-lived cookie holding the OAuth `state` value. */
+/** Name of the short-lived cookie holding the OAuth `state` value of a Drive round trip. */
 export const STATE_COOKIE = 'chowdown_oauth_state';
 
-/** Short-lived cookie holding the path to return to after Google sign-in. */
+/** Short-lived cookie holding the path to return to after a Drive round trip. */
 export const RETURN_COOKIE = 'chowdown_return_to';
 
 /** Where someone lands after signing in, unless they came from somewhere specific. */
@@ -30,57 +27,22 @@ export const LANDING_PATH = '/app';
 export const SIGN_IN_FAILED_PATH = '/?error=auth';
 
 /**
+ * The path Google sends the browser back to, for signing in and for connecting
+ * Drive alike. It is the one path registered with Google, so both asks share it
+ * and the callback tells them apart by the state it is given back.
+ */
+export const GOOGLE_CALLBACK_PATH = '/auth/callback';
+
+/**
  * The asks a Google round trip can be for besides signing in (the label at the
  * front of the `state` value). Connecting Drive is the one this app has.
  */
 export const EXTRA_PURPOSES: readonly string[] = ['drive'];
 
 /**
- * Where a page sends a person whose session cookie still verifies but has been
- * ended (they signed out everywhere, or the account was deleted). The route
- * clears the dead cookie before going home; sending them straight home would
- * find the cookie still there, take it for a signed-in visit, and come back.
+ * Where a page sends a person whose session has been ended (they signed out
+ * everywhere, or the account was deleted). The route clears the dead cookie
+ * before going home; sending them straight home would find the cookie still
+ * there, take it for a signed-in visit, and come back.
  */
 export const ENDED_SESSION_PATH = '/auth/refresh';
-
-/** The extra claims of this app's session cookie. */
-export type SessionClaims = {
-  readonly drive: boolean;
-  readonly folder?: string;
-};
-
-/**
- * The claims this app's session cookie carries besides who the person is. They
- * are hints for the header, so it needs no database read: whether Google Drive
- * is connected (`drive`, which `connected` overrides for the moment Drive has
- * just been connected and `user` is the row from before) and the Drive id of
- * the Recipes folder (`folder`, left out until there is one). Pages that need
- * Drive check the database.
- */
-export function sessionClaims(
-  user: Readonly<Pick<User, 'refresh_token_enc' | 'recipes_folder_id'>>,
-  connected: boolean = isDriveConnected(user),
-): SessionClaims {
-  return {
-    drive: connected,
-    ...(user.recipes_folder_id ? { folder: user.recipes_folder_id } : {}),
-  };
-}
-
-/**
- * Whether the session says Drive was connected when it was issued, or
- * undefined for one issued before the hint existed (those fall back to a
- * lookup).
- */
-export function driveHint(
-  session: Readonly<SessionPayload>,
-): boolean | undefined {
-  return typeof session['drive'] === 'boolean' ? session['drive'] : undefined;
-}
-
-/** The Drive id of the person's Recipes folder, if the session knows it. */
-export function folderHint(
-  session: Readonly<SessionPayload>,
-): string | undefined {
-  return typeof session['folder'] === 'string' ? session['folder'] : undefined;
-}

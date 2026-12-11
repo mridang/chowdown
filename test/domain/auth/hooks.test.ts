@@ -1,30 +1,14 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { EXTRA_PURPOSES } from '@/domain/auth/app';
+import { OTHER_FLOWS } from '@/domain/auth/hooks';
 import { completeDriveConnect } from '@/domain/auth/drive-callback';
-import { OTHER_FLOWS, afterSignIn } from '@/domain/auth/hooks';
-import { aUser } from '../../fixtures/user';
 
-const collator = new Intl.Collator();
-
-describe('afterSignIn', () => {
-  it('has nothing more to do once the person is recorded', async () => {
-    await expect(afterSignIn(aUser({ id: 1 }))).resolves.toBeUndefined();
-  });
-});
-
-describe('OTHER_FLOWS', () => {
-  it('has a flow for every extra ask the app can start', () => {
-    expect(
-      Object.keys(OTHER_FLOWS).toSorted((a, b) => collator.compare(a, b)),
-    ).toEqual([...EXTRA_PURPOSES].toSorted((a, b) => collator.compare(a, b)));
-  });
-
-  it('finishes a Drive round trip by connecting Drive', () => {
+describe('the other asks of a Google round trip', () => {
+  it('has connecting Drive, and finishes it with the Drive completion', () => {
     expect(OTHER_FLOWS.drive.complete).toBe(completeDriveConnect);
   });
 
-  it('sends a failed or cancelled Drive connection back to the list with a fixed reason', () => {
+  it('sends a failed Drive connect back to the Drive result on the app page', () => {
     expect(OTHER_FLOWS.drive.failurePath('error')).toBe('/app?drive=error');
     expect(OTHER_FLOWS.drive.failurePath('denied')).toBe('/app?drive=denied');
   });

@@ -7,9 +7,9 @@
  * our database.
  */
 
-import { decryptSecret } from '@/lib/crypto';
-import { getEnv } from '@/lib/core/runtime';
-import { errorMessage, logError } from '@/utils/logging';
+import { decryptSecret } from '@/domain/crypto';
+import { runtime } from '@/lib/cloudflare';
+import { errorMessage, logError } from '@/utils/log';
 import { revokeToken } from '@/domain/auth/drive-oauth';
 import type { User } from '@/domain/db/users';
 
@@ -26,7 +26,7 @@ export async function revokeDriveLogin(user: Readonly<User>): Promise<void> {
   try {
     const refreshToken = await decryptSecret(
       user.refresh_token_enc,
-      getEnv().TOKEN_ENCRYPTION_KEY,
+      runtime.env().TOKEN_ENCRYPTION_KEY,
     );
     await revokeToken(refreshToken);
   } catch (error) {

@@ -19,7 +19,7 @@ describe('GET /.well-known/oauth-protected-resource', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({
       resource: 'https://app.test/mcp',
-      authorization_servers: ['https://app.test'],
+      authorization_servers: ['https://app.test/api/auth'],
     });
   });
 

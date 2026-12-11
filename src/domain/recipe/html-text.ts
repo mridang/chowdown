@@ -1,4 +1,4 @@
-import { own } from '@/utils/own';
+import { own } from '@/domain/util/own';
 
 const LD_JSON = /ld\+json/iu;
 const LT_SLASH_COLON_SCRIPT_OR =

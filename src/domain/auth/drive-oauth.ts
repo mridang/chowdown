@@ -12,8 +12,8 @@
  * app needs no Google security assessment.
  */
 
-import { GoogleOAuthClient } from '@/lib/google';
-import type { AccessTokenResponse } from '@/lib/google';
+import { GoogleOAuthClient } from '@/domain/google';
+import type { AccessTokenResponse } from '@/domain/google';
 
 const WHITESPACE_RUN = /\s+/u;
 

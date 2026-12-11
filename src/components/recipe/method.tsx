@@ -6,7 +6,7 @@ import { NumberBadge } from '@/components/ui/number-badge';
 
 import { NoteChip } from '@/components/recipe/note-chip';
 import { useRecipeState } from '@/components/recipe/recipe-state';
-import type { StepToken } from '@/lib/cooklang';
+import type { StepToken } from '@/domain/cooklang';
 import type { ReactElement, ReactNode } from 'react';
 
 /**

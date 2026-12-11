@@ -19,11 +19,11 @@ import {
   page,
   problems,
   readJsonObject,
-} from '@/lib/core/api';
+} from '@/domain/http/api';
 import { settleMutation } from '@/domain/api/mutation-response';
 import { noteResource, parseNoteInput } from '@/domain/api/note-resource';
 import { getRecipeByFileId } from '@/domain/db/recipes';
-import { appendNote, extractNotes } from '@/lib/cooklang';
+import { appendNote, extractNotes } from '@/domain/cooklang';
 import { mutateRecipeForUser } from '@/domain/recipe/mutate-recipe-live';
 import { getDatabase } from '@/domain/db/client';
 

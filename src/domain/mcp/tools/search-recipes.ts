@@ -19,16 +19,16 @@ import {
   QUERY,
   RECIPE_LIST_OUTPUT_SCHEMA,
 } from '@/domain/mcp/tools/schemas';
-import { recipeDisplayName } from '@/lib/cooklang';
-import { foldText } from '@/lib/intl';
-import { McpTool, READS, textArg } from '@/lib/mcp';
+import { recipeDisplayName } from '@/domain/cooklang';
+import { foldText } from '@/domain/format';
+import { McpTool, READS, textArg } from '@/domain/mcp/kit';
 import type { ToolContent, ToolContext } from '@/domain/mcp/tool-context';
 import type {
   JsonSchema,
   ToolAnnotations,
   ToolArgs,
   ToolResult,
-} from '@/lib/mcp';
+} from '@/domain/mcp/kit';
 
 export class SearchRecipesTool extends McpTool<
   'search_recipes',

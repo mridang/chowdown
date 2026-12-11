@@ -8,7 +8,7 @@ import { parseDurationMs } from '@/components/recipe/timer-duration';
 import { describeTimer } from '@/components/recipe/timer-state';
 import { useOptionalStepTimers } from '@/components/recipe/use-step-timers';
 import type { TimerView } from '@/components/recipe/timer-state';
-import type { StepToken } from '@/lib/cooklang';
+import type { StepToken } from '@/domain/cooklang';
 import type { ReactElement } from 'react';
 
 /** The look of a timer button in each state: quiet until started, strongest when it has rung. */

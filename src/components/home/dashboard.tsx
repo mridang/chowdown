@@ -23,7 +23,7 @@ import {
   ROW_SIZE,
   todaySeed,
 } from '@/components/home/shelves';
-import { countOf } from '@/lib/intl';
+import { countOf } from '@/domain/format';
 import { toCardRecipe } from '@/domain/recipe/card-data';
 import { loadCollection } from '@/domain/recipe/load-collection';
 import type { CardRecipe } from '@/domain/recipe/card-data';
@@ -96,7 +96,7 @@ function Row({
 export async function Dashboard({
   user,
 }: Readonly<{ user: ShellUser }>): Promise<ReactElement> {
-  const { recipes: rows, favouriteIds, drive } = await loadCollection('/');
+  const { recipes: rows, favouriteIds, drive } = await loadCollection();
   const hearted = new Set(favouriteIds);
   const recipes = rows.map((row) =>
     toCardRecipe(row, hearted.has(row.drive_file_id)),

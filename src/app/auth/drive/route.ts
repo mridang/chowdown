@@ -10,19 +10,15 @@
 
 import { NextResponse } from 'next/server';
 
-import {
-  getCurrentUser,
-  getSession,
-  setSessionCookie,
-  startFlowCookies,
-} from '@/lib/core/auth';
+import { getCurrentUser } from '@/domain/session/auth/current-user';
+import { startFlowCookies } from '@/domain/session/auth/flow-cookies';
+import { GOOGLE_CALLBACK_PATH } from '@/domain/auth/app';
 import { isDriveConnected } from '@/domain/auth/drive-access';
 import { buildDriveAuthUrl } from '@/domain/auth/drive-oauth';
 // eslint-disable-next-line unicorn/no-keyword-prefix -- the name is exported from its module and used by other modules
-import { newState, safeReturnPath } from '@/lib/web-security';
-import { getEnv } from '@/lib/core/runtime';
-import { setErrorContext } from '@/lib/core/observability/context';
-import { appOrigin } from '@/lib/core/origin';
+import { newState, safeReturnPath } from '@/domain/web-security';
+import { runtime, appOrigins } from '@/lib/cloudflare';
+import { errorContext } from '@/utils/tracing';
 import type { NextRequest } from 'next/server';
 
 /**
@@ -32,19 +28,19 @@ import type { NextRequest } from 'next/server';
  * Google's consent screen otherwise.
  */
 export async function GET(request: NextRequest): Promise<Response> {
-  await setErrorContext({
+  await errorContext.set({
     'auth.provider': 'google',
     'auth.flow': 'drive',
     'auth.step': 'start',
   });
-  const env = getEnv();
-  const origin = appOrigin(request);
+  const env = runtime.env();
+  const origin = appOrigins.of(request);
   const secure = origin.startsWith('https');
   const returnTo = safeReturnPath(request.nextUrl.searchParams.get('returnTo'));
 
   const user = await getCurrentUser();
   if (!user) {
-    await setErrorContext({ 'auth.step': 'sign_in_required' });
+    await errorContext.set({ 'auth.step': 'sign_in_required' });
     const query = returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : '';
     const here = `/auth/drive${query}`;
     return NextResponse.redirect(
@@ -54,24 +50,16 @@ export async function GET(request: NextRequest): Promise<Response> {
 
   const force = request.nextUrl.searchParams.get('force') === '1';
   if (isDriveConnected(user) && !force) {
-    await setErrorContext({ 'auth.step': 'already_connected' });
-    const response = NextResponse.redirect(`${origin}${returnTo ?? '/app'}`);
-    const session = await getSession();
-    await setSessionCookie(response, user, {
-      secret: env.SESSION_SECRET,
-      secure,
-      // Same lifetime as before: this only corrects the hint.
-      exp: session?.exp,
-    });
-    return response;
+    await errorContext.set({ 'auth.step': 'already_connected' });
+    return NextResponse.redirect(`${origin}${returnTo ?? '/app'}`);
   }
 
-  await setErrorContext({ 'auth.step': 'consent' });
+  await errorContext.set({ 'auth.step': 'consent' });
   const state = newState('drive');
   const response = NextResponse.redirect(
     buildDriveAuthUrl({
       clientId: env.GOOGLE_OAUTH_CLIENT_ID,
-      redirectUri: `${origin}/auth/callback`,
+      redirectUri: `${origin}${GOOGLE_CALLBACK_PATH}`,
       state,
       loginHint: user.email,
     }),

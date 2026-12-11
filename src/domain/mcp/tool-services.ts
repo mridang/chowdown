@@ -23,7 +23,7 @@ import {
 } from '@/domain/drive/recipe-files';
 import { ensureRecipesFolder } from '@/domain/drive/recipes-folder';
 import { indexRecipeWrite } from '@/domain/recipe/tag-index';
-import { isUnitSystem } from '@/lib/cooklang';
+import { isUnitSystem } from '@/domain/cooklang';
 import { DriveNotConnectedError } from '@/domain/auth/drive-access';
 import { listEmbeddings } from '@/domain/db/embeddings';
 import { listFavouriteIds } from '@/domain/db/favourites';
@@ -39,17 +39,17 @@ import {
 } from '@/domain/recipe/tagging';
 import { addMissingCover, convertImport } from '@/domain/recipe/to-cooklang';
 import { DAILY_BUDGETS, spendBudget } from '@/domain/daily-budget';
-import { getEnv, runInBackground } from '@/lib/core/runtime';
+import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
-import { errorMessage, logError } from '@/utils/logging';
-import { BackendFailureError } from '@/lib/mcp';
+import { errorMessage, logError } from '@/utils/log';
+import { BackendFailureError } from '@/domain/mcp/kit';
 import type { ScenarioDeps } from '@/domain/mcp/scenarios';
 import type { ConversionOptions } from '@/domain/recipe/to-cooklang';
-import type { UnitSystem } from '@/lib/cooklang';
+import type { UnitSystem } from '@/domain/cooklang';
 import type { ExistingRecipe } from '@/domain/recipe/import-recipe';
 import type { User } from '@/domain/db/users';
 import type { EmbeddingRow } from '@/domain/db/embeddings';
-import type { DriveFile } from '@/lib/google/drive';
+import type { DriveFile } from '@/domain/drive/api';
 
 /**
  * Run one outside call and turn any failure of it into a {@link BackendFailureError}
@@ -339,7 +339,7 @@ export const liveToolServices: ToolServices = {
     };
   },
   embedQuery: async (text) =>
-    guarded('the AI model', async () => embedText(getEnv(), text)),
+    guarded('the AI model', async () => embedText(runtime.env(), text)),
   findImported: async (userId, url) =>
     guarded('the recipe database', async () => {
       const row = await findRecipeBySourceUrl(getDatabase(), userId, url);
@@ -349,13 +349,13 @@ export const liveToolServices: ToolServices = {
     }),
   convertImport: async (content, options) =>
     guarded('the recipe converter', async () =>
-      convertImport(content, getEnv(), options),
+      convertImport(content, runtime.env(), options),
     ),
   tagBestEffort: async (source, name) =>
-    tagCookSourceBestEffort(source, name, getEnv()),
+    tagCookSourceBestEffort(source, name, runtime.env()),
   tag: async (source, filename) =>
     guarded('the recipe tagger', async () =>
-      tagCookSource(source, filename, getEnv()),
+      tagCookSource(source, filename, runtime.env()),
     ),
   addCover: addMissingCover,
   setFavourite: async (userId, fileId, on) =>
@@ -382,6 +382,6 @@ export const liveToolServices: ToolServices = {
     sync: async () => {
       await syncFromDrive(user);
     },
-    inBackground: runInBackground,
+    inBackground: (work) => runtime.runInBackground(work),
   }),
 };

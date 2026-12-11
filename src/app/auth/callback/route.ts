@@ -1,17 +1,30 @@
 /**
- * Google's way back into the app.
+ * Google's way back into the app, for signing in and for connecting Drive.
  *
- * Signing in: validates the `state`, exchanges the code, loads the identity,
- * records the user, issues the session cookie and sends them on (to the app's
- * landing page unless they came from somewhere specific). An app can have other
- * asks that come back the same way (see `EXTRA_PURPOSES` in `app.ts`); the
- * `state` says which one this was, and the app's own flow (see `hooks.ts`)
- * finishes it. Any failure sends them back with a fixed flag rather than
- * leaking details.
- *
- * The behaviour lives in the app's sign-in kit; this file only mounts it.
+ * Google sends every round trip to this one path. A Drive return (the `state`
+ * was made for Drive and matches its one-time cookie) is finished here. Anything
+ * else is a sign-in, handed to Better Auth's own Google callback, which signs the
+ * person in and sends them on.
  */
 
-import { authKit } from '@/domain/auth/kit';
+import { finishDriveReturn, isDriveReturn } from '@/domain/auth/drive-return';
+import { appAuth } from '@/domain/auth/better-auth';
+import { callbackRequest, finishSignIn } from '@/domain/auth/sign-in';
+import { appOrigins } from '@/lib/cloudflare';
+import type { NextRequest } from 'next/server';
 
-export const GET = authKit.callbackHandler();
+export const dynamic = 'force-dynamic';
+
+/**
+ * `GET /auth/callback`: finish the round trip Google sent the browser back from.
+ *
+ * @param request - the request Google sent the browser back with
+ * @returns the redirect that ends the round trip
+ */
+export async function GET(request: NextRequest): Promise<Response> {
+  if (isDriveReturn(request)) {
+    return finishDriveReturn(request);
+  }
+  const answer = await appAuth().handler(callbackRequest(request));
+  return finishSignIn(answer, appOrigins.of(request));
+}

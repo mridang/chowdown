@@ -8,7 +8,7 @@
  * will read so a huge request cannot hog the server.
  */
 
-import { isPlainObject } from '@/lib/mcp';
+import { isPlainObject } from '@/domain/mcp/kit';
 import { isUnitWord, parsePantryItem } from '@/domain/recipe/pantry-match';
 import type { PantryItem } from '@/domain/recipe/pantry-match';
 

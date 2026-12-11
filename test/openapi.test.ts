@@ -11,11 +11,11 @@ import {
   jest,
 } from '@jest/globals';
 
-import { isObject } from '@/lib/core/api/json';
+import { isObject } from '@/domain/http/api/json';
 import { createRecipeImport } from '@/domain/db/recipe-imports';
 import { getDatabase } from '@/domain/db/client';
 import { SCOPE_READ } from '@/domain/mcp/app';
-import { appendNote } from '@/lib/cooklang';
+import { appendNote } from '@/domain/cooklang';
 import {
   addRecipe,
   fakeGoogle,
@@ -23,7 +23,7 @@ import {
   openWorld,
   signIn,
 } from './app/api/world';
-import { fakeCookies } from './domain/auth/auth-test-kit';
+import { fakeHeaders } from './domain/auth/auth-test-kit';
 import type { World } from './app/api/world';
 import type { ImportItem } from '@/domain/recipe/prepare-import';
 import type { ImportUnit } from '@/domain/recipe/import-blob';
@@ -35,7 +35,7 @@ const START_N3_DOT_N1_DOT = /^3\.1\./u;
 const START_HASH_SLASH = /^#\//u;
 
 // eslint-disable-next-line tslop/no-module-mocking -- next/headers is a framework module the code under test imports directly, and it only works inside a Next request
-jest.unstable_mockModule('next/headers', () => ({ cookies: fakeCookies }));
+jest.unstable_mockModule('next/headers', () => ({ headers: fakeHeaders }));
 // Importing fetches web pages and calls a model; the contract is about the API.
 // eslint-disable-next-line tslop/no-module-mocking -- @/domain/recipe/prepare-import is imported directly by the code under test, which has no parameter to take it instead
 jest.unstable_mockModule('@/domain/recipe/prepare-import', () => ({
@@ -263,14 +263,19 @@ async function arrange(): Promise<void> {
   ]);
   world.raw
     .prepare(
-      'INSERT INTO oauth_clients (client_id, kind, client_name, redirect_uris, created_at) VALUES (?, ?, ?, ?, ?)',
+      "INSERT INTO user (id, name, email, email_verified, created_at, updated_at, app_user_id) VALUES (?, 'Ann', ?, 1, 0, 0, ?)",
     )
-    .run('c1', 'dcr', 'Claude', '[]', '2026-01-01T00:00:00.000Z');
+    .run(`u${uid}`, `ann${uid}@example.com`, uid);
   world.raw
     .prepare(
-      `INSERT INTO oauth_grants (id, user_id, client_id, scope, resource, created_at) VALUES ('g1', ?, 'c1', '${SCOPE_READ}', 'r', '2026-01-01T00:00:00.000Z')`,
+      "INSERT INTO oauth_client (id, client_id, name, redirect_uris) VALUES ('c1', 'c1', 'Claude', '[]')",
     )
-    .run(uid);
+    .run();
+  world.raw
+    .prepare(
+      `INSERT INTO oauth_consent (id, client_id, user_id, resources, scopes, created_at, updated_at) VALUES ('g1', 'c1', ?, '["r"]', '["${SCOPE_READ}"]', 0, 0)`,
+    )
+    .run(`u${uid}`);
 }
 
 /** What a request carries beyond the path of its operation. */

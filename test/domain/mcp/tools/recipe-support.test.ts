@@ -9,7 +9,7 @@ import {
   fakeServices,
   folder,
   said,
-} from '../../../lib/mcp/tool-fakes';
+} from '../../../fixtures/mcp/tool-fakes';
 
 const AND_MORE = /; and 2 more\./u;
 const ALLOWANCE_USED_UP = /allowance.*used up.*2 hour/u;

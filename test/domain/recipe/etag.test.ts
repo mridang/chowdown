@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { ifNoneMatchHit } from '@/lib/core/api';
+import { ifNoneMatchHit } from '@/domain/http/api';
 import {
   ifMatchSatisfiedForRecipe,
   representationTag,

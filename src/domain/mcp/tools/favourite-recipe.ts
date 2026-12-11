@@ -8,9 +8,9 @@
 import { z } from 'zod';
 import { label, withRecipe } from '@/domain/mcp/tools/recipe-support';
 import { RECIPE_REFERENCE } from '@/domain/mcp/tools/schemas';
-import { McpTool, textResult, writes } from '@/lib/mcp';
+import { McpTool, textResult, writes } from '@/domain/mcp/kit';
 import type { ToolContent, ToolContext } from '@/domain/mcp/tool-context';
-import type { ToolAnnotations, ToolArgs, ToolResult } from '@/lib/mcp';
+import type { ToolAnnotations, ToolArgs, ToolResult } from '@/domain/mcp/kit';
 
 export class FavouriteRecipeTool extends McpTool<
   'favourite_recipe',
