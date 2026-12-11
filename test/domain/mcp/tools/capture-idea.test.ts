@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { call, folder, said } from '../../../lib/mcp/tool-fakes';
+import { call, folder, said } from '../../../fixtures/mcp/tool-fakes';
 
 describe('capture_idea', () => {
   it('saves an uncurated stub with the request kept verbatim, and caches it', async () => {

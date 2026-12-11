@@ -5,7 +5,7 @@ import {
   deleteRecipeForUser,
 } from '@/domain/recipe/delete-recipe';
 import { aUser } from '../../fixtures/user';
-import { fakeDb } from '../../lib/core/db/fake-db';
+import { fakeDb } from '../../fixtures/db/fake-db';
 import type { DeleteDeps, DeleteLiveDeps } from '@/domain/recipe/delete-recipe';
 
 /** Fake dependencies; `overrides` swap individual behaviours. */

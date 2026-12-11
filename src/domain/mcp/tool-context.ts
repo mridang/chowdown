@@ -6,10 +6,10 @@
  * failures are worth explaining to an assistant.
  */
 
-import { ReadWriteScopes } from '@/lib/mcp';
+import { ReadWriteScopes } from '@/domain/mcp/kit';
 import { SCOPE_READ, SCOPE_WRITE, explainFailure } from '@/domain/mcp/app';
 import { liveToolServices } from '@/domain/mcp/tool-services';
-import type { FailureExplainer } from '@/lib/mcp';
+import type { FailureExplainer } from '@/domain/mcp/kit';
 import type { RecipeCardData, RecipeListData } from '@/domain/mcp/ui-types';
 import type { User } from '@/domain/db/users';
 import type { ToolServices } from '@/domain/mcp/tool-services';

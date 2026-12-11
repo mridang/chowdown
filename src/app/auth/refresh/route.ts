@@ -17,8 +17,8 @@ import {
 } from '@/domain/session/auth';
 import { safeReturnPath } from '@/domain/web-security';
 import { SESSION_COOKIE } from '@/domain/auth/app';
-import { getEnv } from '@/lib/core/runtime';
-import { appOrigin } from '@/lib/core/origin';
+import { getEnv } from '@/domain/runtime';
+import { appOrigin } from '@/domain/origin';
 import type { NextRequest } from 'next/server';
 
 /**

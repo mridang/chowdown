@@ -8,7 +8,7 @@
  * browser.
  */
 
-import { isObject } from '@/lib/core/api/json';
+import { isObject } from '@/domain/http/api/json';
 import { domainOf, parseRecipe } from '@/domain/cooklang';
 import { minutesOf } from '@/domain/recipe/minutes';
 import { cleanTitle, levelOf, toneFor } from '@/domain/recipe/card-style';

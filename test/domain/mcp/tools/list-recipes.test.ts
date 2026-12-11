@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { z } from 'zod';
 
-import { PANCAKES, call, folder, said } from '../../../lib/mcp/tool-fakes';
+import { PANCAKES, call, folder, said } from '../../../fixtures/mcp/tool-fakes';
 
 describe('list_recipes', () => {
   it('says how many recipes there are and lists them with their ids', async () => {

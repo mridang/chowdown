@@ -7,7 +7,7 @@ import {
 } from '@/domain/recipe/load-recipe';
 import { serializeSimilar } from '@/domain/recipe/similar';
 import { aUser } from '../../fixtures/user';
-import { fakeDb } from '../../lib/core/db/fake-db';
+import { fakeDb } from '../../fixtures/db/fake-db';
 import { aRecipe } from '../../fixtures/recipe';
 import type { RecipeLoadDeps } from '@/domain/recipe/load-recipe';
 import type { SessionPayload } from '@/domain/session';

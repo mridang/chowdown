@@ -8,7 +8,7 @@ import {
   noStoreJson,
   preflight,
 } from '@/domain/oauth';
-import { appOrigin } from '@/lib/core/origin';
+import { appOrigin } from '@/domain/origin';
 
 /**
  * `GET /.well-known/oauth-authorization-server`: the discovery document for

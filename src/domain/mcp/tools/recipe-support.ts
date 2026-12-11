@@ -33,8 +33,8 @@ import {
   offsetArg,
   textArg,
   textResult,
-} from '@/lib/mcp';
-import type { ToolArgs, ToolResult } from '@/lib/mcp';
+} from '@/domain/mcp/kit';
+import type { ToolArgs, ToolResult } from '@/domain/mcp/kit';
 import type { DriveFile } from '@/domain/drive/api';
 import type { DriveContext, ToolServices } from '@/domain/mcp/tool-services';
 import type { parseRecipe } from '@/domain/cooklang';

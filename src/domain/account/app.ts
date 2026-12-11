@@ -10,7 +10,7 @@
 
 import { revokeDriveLogin } from '@/domain/auth/drive-login';
 import { forgetAccessTokens } from '@/domain/auth/user-access-token';
-import { runInBackground } from '@/lib/core/runtime';
+import { runInBackground } from '@/domain/runtime';
 import type { User } from '@/domain/db/users';
 
 /**

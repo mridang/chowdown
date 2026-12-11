@@ -11,7 +11,7 @@ import { cookies } from 'next/headers';
 import { cache } from 'react';
 
 import { getUserById } from '@/domain/db/users';
-import { getEnv } from '@/lib/core/runtime';
+import { getEnv } from '@/domain/runtime';
 import { getDatabase } from '@/domain/db/client';
 import { SESSION_COOKIE, driveHint, folderHint } from '@/domain/auth/app';
 import { isDriveConnected } from '@/domain/auth/drive-access';

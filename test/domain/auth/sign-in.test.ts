@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { LANDING_PATH, SESSION_COOKIE, sessionClaims } from '@/domain/auth/app';
-import { installFakeTracing } from '../../lib/core/observability/fake-tracing';
+import { installFakeTracing } from '../../fixtures/observability/fake-tracing';
 import { aUser } from '../../fixtures/user';
 import { fakeEnv } from '../../fixtures/env';
 import { SESSION_SECRET, appRequest } from './auth-test-kit';

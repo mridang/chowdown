@@ -7,7 +7,7 @@
  */
 
 import { oauthSweeps, saveClient } from '@/domain/db/oauth';
-import { readBodyText } from '@/lib/core/api';
+import { readBodyText } from '@/domain/http/api';
 import {
   MAX_REGISTRATION_BYTES,
   clientAddress,
@@ -19,7 +19,7 @@ import {
   tooManyRequests,
 } from '@/domain/oauth';
 import { D1RateLimitStore } from '@/domain/rate-limit';
-import { runInBackground } from '@/lib/core/runtime';
+import { runInBackground } from '@/domain/runtime';
 import { getDatabase } from '@/domain/db/client';
 
 /**

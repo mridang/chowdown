@@ -9,7 +9,7 @@ import {
 } from '@modelcontextprotocol/core';
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { isObject } from '@/lib/core/api/json';
+import { isObject } from '@/domain/http/api/json';
 import { SCENARIO_TOOLS } from '@/domain/mcp/scenarios';
 import {
   CACHE_HINTS,
@@ -23,7 +23,7 @@ import {
   InvalidToolArgumentsError,
   UnknownToolError,
   textResult,
-} from '@/lib/mcp';
+} from '@/domain/mcp/kit';
 import {
   CAPABILITIES,
   INSTRUCTIONS,
@@ -32,10 +32,15 @@ import {
 import { APP_RESOURCES } from '@/domain/mcp/ui-resources';
 import { TOOLS } from '@/domain/mcp/tool-definitions';
 import { SCOPE_READ, SCOPE_WRITE, scopeForTool } from '@/domain/oauth';
-import { PANCAKES, call, fakeServices, folder } from '../../lib/mcp/tool-fakes';
+import {
+  PANCAKES,
+  call,
+  fakeServices,
+  folder,
+} from '../../fixtures/mcp/tool-fakes';
 import { aUser } from '../../fixtures/user';
 import type { ToolRunner } from '@/domain/mcp/server';
-import type { JsonRpcResponse } from '@/lib/mcp';
+import type { JsonRpcResponse } from '@/domain/mcp/kit';
 import type { RecipeLister } from '@/domain/mcp/recipe-resources';
 
 const collator = new Intl.Collator();

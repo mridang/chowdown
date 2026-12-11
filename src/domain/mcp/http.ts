@@ -12,7 +12,7 @@
  * request it answers carries that request's id.
  */
 
-import { errorMessage, logError } from '@/utils/logging';
+import { errorMessage, logError } from '@/domain/util/logging';
 import {
   CORS_HEADERS,
   SCOPE_READ,
@@ -37,7 +37,7 @@ import {
   withoutId,
   MODERN_VERSION,
   replyIdOf,
-} from '@/lib/mcp';
+} from '@/domain/mcp/kit';
 import {
   MAX_BATCH,
   checkRateLimits,
@@ -50,7 +50,7 @@ import type {
   JsonRpcResponse,
   ProtocolMessage,
   ProtocolRefusal,
-} from '@/lib/mcp';
+} from '@/domain/mcp/kit';
 import type { RateLimitDeps } from '@/domain/mcp/request-limits';
 import type { McpAuth } from '@/domain/mcp/auth';
 import type { User } from '@/domain/db/users';

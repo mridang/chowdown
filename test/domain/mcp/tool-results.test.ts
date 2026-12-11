@@ -12,7 +12,7 @@ import {
   recipeListResult,
   recipeListSummaryResult,
 } from '@/domain/mcp/tool-results';
-import { errorResult, textResult } from '@/lib/mcp';
+import { errorResult, textResult } from '@/domain/mcp/kit';
 
 const SOURCE = [
   '>> servings: 4',

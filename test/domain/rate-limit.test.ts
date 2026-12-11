@@ -5,7 +5,7 @@ import path from 'node:path';
 import { beforeEach, describe, expect, it } from '@jest/globals';
 
 import { purgeRateLimits, rateLimit } from '@/domain/rate-limit';
-import { APP_MIGRATIONS } from '../lib/core/db/migrations';
+import { APP_MIGRATIONS } from '../fixtures/db/migrations';
 import type { RateLimit, RateLimitStore } from '@/domain/rate-limit';
 
 /** The statement the real store runs, read from the source so the test cannot drift from it. */

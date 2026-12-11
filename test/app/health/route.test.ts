@@ -7,12 +7,12 @@ const app = {
 };
 
 // eslint-disable-next-line tslop/no-module-mocking -- @/lib/core/runtime is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/lib/core/runtime', () => ({
+jest.unstable_mockModule('@/domain/runtime', () => ({
   isDatabaseBound: () => app.bound,
 }));
 
 // eslint-disable-next-line tslop/no-module-mocking -- @/lib/core/health is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/lib/core/health', () => ({
+jest.unstable_mockModule('@/domain/health', () => ({
   appHealth: async () => app.health,
 }));
 

@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { entityTag } from '@/lib/core/api';
+import { entityTag } from '@/domain/http/api';
 import { mutateRecipe } from '@/domain/recipe/mutate-recipe';
 import type { MutateDeps } from '@/domain/recipe/mutate-recipe';
 

@@ -14,7 +14,7 @@
  */
 
 import { isPublicWebUrl } from '@/domain/http/safe-fetch';
-import { parseUrl } from '@/utils/url';
+import { parseUrl } from '@/domain/util/url';
 import { ALLOWED_HOSTS, ALLOWED_WIDTHS } from '@/domain/images/cloudflare/site';
 
 // The service reads the catalog through this render surface, so the

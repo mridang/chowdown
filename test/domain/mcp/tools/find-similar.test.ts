@@ -7,7 +7,7 @@ import {
   fakeServices,
   folder,
   said,
-} from '../../../lib/mcp/tool-fakes';
+} from '../../../fixtures/mcp/tool-fakes';
 
 describe('find_similar', () => {
   it('asks the index to cover the named recipe first', async () => {

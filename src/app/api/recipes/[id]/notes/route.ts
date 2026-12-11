@@ -19,7 +19,7 @@ import {
   page,
   problems,
   readJsonObject,
-} from '@/lib/core/api';
+} from '@/domain/http/api';
 import { settleMutation } from '@/domain/api/mutation-response';
 import { noteResource, parseNoteInput } from '@/domain/api/note-resource';
 import { getRecipeByFileId } from '@/domain/db/recipes';

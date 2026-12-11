@@ -8,7 +8,7 @@
  * test keeps the two in step).
  */
 
-import { REPORTING_ENDPOINTS } from '@/lib/core/http/reporting';
+import { REPORTING_ENDPOINTS } from '@/domain/http/reporting';
 import {
   OPEN_FILES,
   PAGE_CACHE_RULES,

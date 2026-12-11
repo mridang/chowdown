@@ -13,7 +13,7 @@ import { encryptSecret } from '@/domain/crypto';
 import {
   installCloudflareContext,
   sqliteD1,
-} from '../../lib/core/db/sqlite-d1';
+} from '../../fixtures/db/sqlite-d1';
 import { aUser } from '../../fixtures/user';
 import { testEnv } from './session-fixture';
 

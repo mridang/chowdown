@@ -5,7 +5,7 @@ import { getUserAccessToken } from '@/domain/auth/user-access-token';
 import { getDatabase } from '@/domain/db/client';
 import { getUserById } from '@/domain/db/users';
 import { addRecipe, fakeGoogle, openWorld, signIn } from '../../app/api/world';
-import { settleBackground } from '../../lib/core/db/sqlite-d1';
+import { settleBackground } from '../../fixtures/db/sqlite-d1';
 import type { GoogleFake, World } from '../../app/api/world';
 import type { User } from '@/domain/db/users';
 

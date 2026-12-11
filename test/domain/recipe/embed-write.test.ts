@@ -1,10 +1,10 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { backfillEmbeddings, embedRecipe } from '@/domain/recipe/embed-write';
-import { isObject } from '@/lib/core/api/json';
+import { isObject } from '@/domain/http/api/json';
 import { asCalls } from '../../calls';
 
 import { fakeEnv } from '../../fixtures/env';
-import { fakeDb } from '../../lib/core/db/fake-db';
+import { fakeDb } from '../../fixtures/db/fake-db';
 import type { Database } from '@/domain/db/client';
 import type { EmbedWriteDeps } from '@/domain/recipe/embed-write';
 

@@ -16,7 +16,7 @@ import {
   jar,
   nextResponseOf,
 } from '../../../domain/auth/auth-test-kit';
-import { installFakeTracing } from '../../../lib/core/observability/fake-tracing';
+import { installFakeTracing } from '../../../fixtures/observability/fake-tracing';
 import { locationOf, nextRequest, openWorld, signIn } from '../../api/world';
 import type { World } from '../../api/world';
 

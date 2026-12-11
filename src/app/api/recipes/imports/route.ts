@@ -25,7 +25,7 @@ import {
   problems,
   readJson,
   sliceAfter,
-} from '@/lib/core/api';
+} from '@/domain/http/api';
 import { compareNewestFirst } from '@/domain/api/newest-first';
 import {
   importPosition,
@@ -39,7 +39,7 @@ import {
 } from '@/domain/db/recipe-imports';
 import { MAX_IMPORT_UNITS, planImport } from '@/domain/recipe/import-blob';
 import { prepareImport } from '@/domain/recipe/prepare-import';
-import { getEnv } from '@/lib/core/runtime';
+import { getEnv } from '@/domain/runtime';
 import { getDatabase } from '@/domain/db/client';
 import { DAILY_BUDGETS } from '@/domain/daily-budget';
 

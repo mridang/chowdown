@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { RECIPE_TEXT_CLOSE, RECIPE_TEXT_OPEN } from '@/domain/mcp/tool-text';
-import { PANCAKES, call, folder, said } from '../../../lib/mcp/tool-fakes';
+import { PANCAKES, call, folder, said } from '../../../fixtures/mcp/tool-fakes';
 
 describe('get_recipe', () => {
   it('shows the recipe as a card and as readable text', async () => {

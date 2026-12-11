@@ -16,7 +16,7 @@
  * server says about itself is in `server-info.ts`.
  */
 
-import { errorMessage, logError } from '@/utils/logging';
+import { errorMessage, logError } from '@/domain/util/logging';
 import {
   ERROR_INVALID_PARAMS,
   InvalidToolArgumentsError,
@@ -26,7 +26,7 @@ import {
   UnknownToolError,
   isPlainObject,
   negotiateLegacyVersion,
-} from '@/lib/mcp';
+} from '@/domain/mcp/kit';
 import {
   CAPABILITIES,
   INSTRUCTIONS,
@@ -49,7 +49,7 @@ import {
   findAppResource,
 } from '@/domain/mcp/ui-resources';
 import type { RecipeLister } from '@/domain/mcp/recipe-resources';
-import type { CacheHint, JsonRpcResponse } from '@/lib/mcp';
+import type { CacheHint, JsonRpcResponse } from '@/domain/mcp/kit';
 import type { User } from '@/domain/db/users';
 
 const RECIPES = /^recipes:(\d{1,9})$/u;

@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 
 import { requireLiveUid, requireUid, requireUser } from '@/domain/api/auth';
-import { APP_MIGRATIONS } from '../../lib/core/db/migrations';
+import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
 import {
   installCloudflareContext,
   sqliteD1,
-} from '../../lib/core/db/sqlite-d1';
+} from '../../fixtures/db/sqlite-d1';
 import { insertUser, sessionTokenFor, testEnv } from '../auth/session-fixture';
 import { jar } from '../auth/auth-test-kit';
 import type { DatabaseSync } from 'node:sqlite';

@@ -5,8 +5,8 @@ import { SCOPE_READ, SCOPE_WRITE } from '@/domain/mcp/app';
 import {
   installCloudflareContext,
   sqliteD1,
-} from '../../../../../lib/core/db/sqlite-d1';
-import { APP_MIGRATIONS } from '../../../../../lib/core/db/migrations';
+} from '../../../../../fixtures/db/sqlite-d1';
+import { APP_MIGRATIONS } from '../../../../../fixtures/db/migrations';
 import type { DatabaseSync } from 'node:sqlite';
 import type { CurrentUserResolver } from '@/domain/api/auth';
 

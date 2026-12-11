@@ -16,7 +16,7 @@
 
 import { requireUser } from '@/domain/api/auth';
 import { driveFailure } from '@/domain/api/drive-failure';
-import { ApiController, page, parseLimit, problems } from '@/lib/core/api';
+import { ApiController, page, parseLimit, problems } from '@/domain/http/api';
 import { budgetRefusal } from '@/domain/api/daily-budget';
 import { getUserAccessToken } from '@/domain/auth/user-access-token';
 import { listRecipeFiles } from '@/domain/drive/recipe-files';
@@ -24,7 +24,7 @@ import { recipesFolderFor } from '@/domain/drive/recipes-folder';
 import { recipeDisplayName } from '@/domain/cooklang';
 import { embedText } from '@/domain/recipe/embeddings';
 import { ensureEmbeddings, topSimilar } from '@/domain/recipe/similar';
-import { getEnv } from '@/lib/core/runtime';
+import { getEnv } from '@/domain/runtime';
 import { DAILY_BUDGETS } from '@/domain/daily-budget';
 import type { User } from '@/domain/db/users';
 

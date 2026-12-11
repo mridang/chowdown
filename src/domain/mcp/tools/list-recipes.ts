@@ -16,14 +16,14 @@ import {
   RECIPE_LIST_OUTPUT_SCHEMA,
   WIDGET_CALLABLE,
 } from '@/domain/mcp/tools/schemas';
-import { McpTool, READS } from '@/lib/mcp';
+import { McpTool, READS } from '@/domain/mcp/kit';
 import type { ToolContent, ToolContext } from '@/domain/mcp/tool-context';
 import type {
   JsonSchema,
   ToolAnnotations,
   ToolArgs,
   ToolResult,
-} from '@/lib/mcp';
+} from '@/domain/mcp/kit';
 
 export class ListRecipesTool extends McpTool<
   'list_recipes',

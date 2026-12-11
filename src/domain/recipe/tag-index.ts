@@ -13,7 +13,7 @@
 
 import { listSyncRecipes, upsertRecipe } from '@/domain/db/recipes';
 import { getFileContent } from '@/domain/drive/recipe-files';
-import { getEnv, runInBackground } from '@/lib/core/runtime';
+import { getEnv, runInBackground } from '@/domain/runtime';
 import { getDatabase } from '@/domain/db/client';
 import { parseRecipe } from '@/domain/cooklang';
 import { embedRecipe } from '@/domain/recipe/embed-write';

@@ -10,7 +10,7 @@
 
 import { NextResponse } from 'next/server';
 
-import { appOrigin } from '@/lib/core/origin';
+import { appOrigin } from '@/domain/origin';
 import { isSameOriginPost } from '@/domain/web-security';
 import { getCurrentUser } from '@/domain/session/auth/current-user';
 import type { User } from '@/domain/db/users';

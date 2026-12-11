@@ -7,9 +7,15 @@
 
 import { z } from 'zod';
 import { isUnitSystem } from '@/domain/cooklang';
-import { errorResult, McpTool, textArg, textResult, writes } from '@/lib/mcp';
+import {
+  errorResult,
+  McpTool,
+  textArg,
+  textResult,
+  writes,
+} from '@/domain/mcp/kit';
 import type { ToolContent, ToolContext } from '@/domain/mcp/tool-context';
-import type { ToolAnnotations, ToolArgs, ToolResult } from '@/lib/mcp';
+import type { ToolAnnotations, ToolArgs, ToolResult } from '@/domain/mcp/kit';
 
 export class SetMeasurementSystemTool extends McpTool<
   'set_measurement_system',

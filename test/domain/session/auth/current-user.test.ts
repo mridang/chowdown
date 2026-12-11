@@ -14,7 +14,7 @@ import {
   jar,
   tokenFor,
 } from '../../auth/auth-test-kit';
-import { installFakeTracing } from '../../../lib/core/observability/fake-tracing';
+import { installFakeTracing } from '../../../fixtures/observability/fake-tracing';
 import { aUser } from '../../../fixtures/user';
 
 const tracing = installFakeTracing();

@@ -21,7 +21,7 @@
  */
 
 import { safeJsonParse } from '@/domain/util/json';
-import { errorMessage, logError } from '@/utils/logging';
+import { errorMessage, logError } from '@/domain/util/logging';
 import { upsertMetadata } from '@/domain/cooklang';
 import { decodeEntities, visibleText } from '@/domain/recipe/html-text';
 import { scanHtml } from '@/domain/recipe/import-html-scan';

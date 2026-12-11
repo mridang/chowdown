@@ -15,7 +15,7 @@ import {
   installEnv,
   jar,
 } from '../../auth/auth-test-kit';
-import { installFakeTracing } from '../../../lib/core/observability/fake-tracing';
+import { installFakeTracing } from '../../../fixtures/observability/fake-tracing';
 import { aUser } from '../../../fixtures/user';
 import type { User } from '@/domain/db/users';
 

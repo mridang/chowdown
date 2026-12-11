@@ -14,7 +14,7 @@ import { isFavourite, setFavourite } from '@/domain/db/favourites';
 import { getRecipeByFileId } from '@/domain/db/recipes';
 import { getUserById } from '@/domain/db/users';
 import { getFileContent, updateRecipeFile } from '@/domain/drive/recipe-files';
-import { runInBackground } from '@/lib/core/runtime';
+import { runInBackground } from '@/domain/runtime';
 import { getDatabase } from '@/domain/db/client';
 import { withFavouriteTag } from '@/domain/recipe/favourite-tag';
 import { createKeyedQueue } from '@/domain/async';

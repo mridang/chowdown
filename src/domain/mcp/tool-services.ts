@@ -39,10 +39,10 @@ import {
 } from '@/domain/recipe/tagging';
 import { addMissingCover, convertImport } from '@/domain/recipe/to-cooklang';
 import { DAILY_BUDGETS, spendBudget } from '@/domain/daily-budget';
-import { getEnv, runInBackground } from '@/lib/core/runtime';
+import { getEnv, runInBackground } from '@/domain/runtime';
 import { getDatabase } from '@/domain/db/client';
-import { errorMessage, logError } from '@/utils/logging';
-import { BackendFailureError } from '@/lib/mcp';
+import { errorMessage, logError } from '@/domain/util/logging';
+import { BackendFailureError } from '@/domain/mcp/kit';
 import type { ScenarioDeps } from '@/domain/mcp/scenarios';
 import type { ConversionOptions } from '@/domain/recipe/to-cooklang';
 import type { UnitSystem } from '@/domain/cooklang';

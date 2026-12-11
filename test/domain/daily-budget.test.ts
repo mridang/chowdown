@@ -9,8 +9,8 @@ import {
 
 import { DAILY_BUDGETS, spendBudget } from '@/domain/daily-budget';
 import { D1RateLimitStore } from '@/domain/rate-limit';
-import { APP_MIGRATIONS } from '../lib/core/db/migrations';
-import { sqliteD1 } from '../lib/core/db/sqlite-d1';
+import { APP_MIGRATIONS } from '../fixtures/db/migrations';
+import { sqliteD1 } from '../fixtures/db/sqlite-d1';
 import type { RateLimit, RateLimitStore } from '@/domain/rate-limit';
 
 const NOW = 1_800_000_000;

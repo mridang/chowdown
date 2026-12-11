@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-import { installFakeTracing } from '../../lib/core/observability/fake-tracing';
+import { installFakeTracing } from '../../fixtures/observability/fake-tracing';
 
 const tracing = installFakeTracing();
 const { operatorRefusal } = await import('@/domain/api/operator-auth');

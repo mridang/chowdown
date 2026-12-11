@@ -11,7 +11,7 @@
  * shape the recipe page and facet filter read back.
  */
 
-import { isObject } from '@/lib/core/api';
+import { isObject } from '@/domain/http/api';
 import { parseRecipe, upsertMetadata } from '@/domain/cooklang';
 import { buildEmbeddingText } from '@/domain/recipe/embeddings';
 import { FACETS, validateTags } from '@/domain/recipe/taxonomy';

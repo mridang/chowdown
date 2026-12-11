@@ -15,9 +15,9 @@ import { handleConsent } from '@/app/oauth/consent/handler';
 import {
   installCloudflareContext,
   sqliteD1,
-} from '../../../lib/core/db/sqlite-d1';
+} from '../../../fixtures/db/sqlite-d1';
 import { quietSecurityLogs } from '../../../domain/oauth/quiet-logs';
-import { APP_MIGRATIONS } from '../../../lib/core/db/migrations';
+import { APP_MIGRATIONS } from '../../../fixtures/db/migrations';
 import urls from '../../../fixtures/insecure-urls.json' with { type: 'json' };
 import type { DatabaseSync } from 'node:sqlite';
 import type { CurrentUserResolver } from '@/domain/api/auth';

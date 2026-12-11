@@ -18,7 +18,7 @@ import {
   base64UrlToBytes,
   bufferSource,
   bytesToBase64Url,
-} from '@/utils/base64';
+} from '@/domain/util/base64';
 
 /** How long a session stays valid, in seconds (30 days). */
 export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;

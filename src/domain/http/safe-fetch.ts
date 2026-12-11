@@ -18,7 +18,7 @@
  * It introduces itself with one honest `User-Agent` that says who to contact.
  */
 
-import { parseUrl } from '@/utils/url';
+import { parseUrl } from '@/domain/util/url';
 
 const IS_PUBLIC_WEB_URL_PATTERN = /\.$/u;
 const IS_PUBLIC_WEB_URL_PATTERN_2 = /^[\d.]+$/u;

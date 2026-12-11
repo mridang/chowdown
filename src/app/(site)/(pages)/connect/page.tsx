@@ -8,7 +8,7 @@ import {
   wasDriveConnected,
 } from '@/domain/auth/drive-access';
 import { mcpUrl } from '@/domain/connected-apps';
-import { appOriginFromHeaders } from '@/lib/core/origin';
+import { appOriginFromHeaders } from '@/domain/origin';
 import { Card } from '@/components/ui/card';
 import { CopyField } from '@/components/ui/copy-field';
 import { Container, Heading } from '@/components/ui/layout';

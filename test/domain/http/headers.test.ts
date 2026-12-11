@@ -11,7 +11,7 @@ import {
   PAGE_CACHE_RULES,
   PUBLIC_PAGES,
   RARELY_CHANGING,
-} from '@/lib/core/http';
+} from '@/domain/http';
 
 const at = (pathname: string) => new Request(`https://app.test${pathname}`);
 

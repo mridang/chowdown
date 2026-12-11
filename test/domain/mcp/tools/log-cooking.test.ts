@@ -8,7 +8,7 @@ import {
   fakeServices,
   folder,
   said,
-} from '../../../lib/mcp/tool-fakes';
+} from '../../../fixtures/mcp/tool-fakes';
 
 describe('log_cooking', () => {
   it('appends a dated note, saves it and refreshes the cache', async () => {

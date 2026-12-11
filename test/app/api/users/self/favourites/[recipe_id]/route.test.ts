@@ -9,7 +9,7 @@ import {
 
 import { insertUser } from '../../../../../../domain/auth/session-fixture';
 import { fakeCookies } from '../../../../../../domain/auth/auth-test-kit';
-import { settleBackground } from '../../../../../../lib/core/db/sqlite-d1';
+import { settleBackground } from '../../../../../../fixtures/db/sqlite-d1';
 import {
   addRecipe,
   fakeGoogle,

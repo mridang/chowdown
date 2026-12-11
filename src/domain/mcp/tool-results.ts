@@ -21,8 +21,8 @@ import {
   CARD_RESOURCE_URI,
   LIST_RESOURCE_URI,
 } from '@/domain/mcp/ui-resources';
-import { textResult } from '@/lib/mcp';
-import type { ToolResult } from '@/lib/mcp';
+import { textResult } from '@/domain/mcp/kit';
+import type { ToolResult } from '@/domain/mcp/kit';
 import type { RecipeCardData, RecipeListData } from '@/domain/mcp/ui-types';
 
 import type { UnitSystem } from '@/domain/cooklang';

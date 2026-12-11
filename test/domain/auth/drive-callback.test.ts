@@ -11,7 +11,7 @@ import { SESSION_COOKIE, SIGN_IN_FAILED_PATH } from '@/domain/auth/app';
 import { DRIVE_SCOPE } from '@/domain/auth/drive-oauth';
 import { SessionTokens } from '@/domain/session';
 import { decryptSecret } from '@/domain/crypto';
-import { installFakeTracing } from '../../lib/core/observability/fake-tracing';
+import { installFakeTracing } from '../../fixtures/observability/fake-tracing';
 import { ORIGIN, nextRequest, openWorld, signIn } from '../../app/api/world';
 import { fakeEnv } from '../../fixtures/env';
 import { sessionTokenFor } from './session-fixture';

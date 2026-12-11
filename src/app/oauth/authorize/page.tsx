@@ -14,7 +14,7 @@ import {
   validateAuthorizeRequest,
 } from '@/domain/oauth';
 import { getDatabase } from '@/domain/db/client';
-import { appOriginFromHeaders } from '@/lib/core/origin';
+import { appOriginFromHeaders } from '@/domain/origin';
 
 import { approvalGate } from '@/app/oauth/authorize/app-gate';
 import { ConsentCard } from '@/app/oauth/authorize/consent-card';

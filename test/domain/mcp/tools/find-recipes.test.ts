@@ -6,7 +6,7 @@ import {
   fakeServices,
   folder,
   said,
-} from '../../../lib/mcp/tool-fakes';
+} from '../../../fixtures/mcp/tool-fakes';
 
 describe('find_recipes', () => {
   it('ranks the recipes against the query', async () => {

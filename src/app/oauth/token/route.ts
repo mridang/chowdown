@@ -20,9 +20,9 @@ import {
   tooManyRequests,
 } from '@/domain/oauth';
 import { D1RateLimitStore } from '@/domain/rate-limit';
-import { runInBackground } from '@/lib/core/runtime';
+import { runInBackground } from '@/domain/runtime';
 import { getDatabase } from '@/domain/db/client';
-import { appOrigin } from '@/lib/core/origin';
+import { appOrigin } from '@/domain/origin';
 
 const BASIC = /^basic\s/iu;
 

@@ -18,14 +18,20 @@ import {
   RECIPE_REFERENCE,
 } from '@/domain/mcp/tools/schemas';
 import { appendCookingLog } from '@/domain/cooklang';
-import { errorResult, McpTool, NOT_BLANK, textArg, writes } from '@/lib/mcp';
+import {
+  errorResult,
+  McpTool,
+  NOT_BLANK,
+  textArg,
+  writes,
+} from '@/domain/mcp/kit';
 import type { ToolContent, ToolContext } from '@/domain/mcp/tool-context';
 import type {
   JsonSchema,
   ToolAnnotations,
   ToolArgs,
   ToolResult,
-} from '@/lib/mcp';
+} from '@/domain/mcp/kit';
 
 export class LogCookingTool extends McpTool<
   'log_cooking',

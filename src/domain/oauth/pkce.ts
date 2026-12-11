@@ -6,7 +6,7 @@
  * authorization code is useless on its own.
  */
 
-import { bytesToBase64Url } from '@/utils/base64';
+import { bytesToBase64Url } from '@/domain/util/base64';
 
 /** The format of a code challenge: 43 base64url characters. */
 const CHALLENGE_FORMAT = /^[A-Za-z0-9\-_]{43}$/u;

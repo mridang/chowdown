@@ -1,14 +1,19 @@
 import { describe, expect, it } from '@jest/globals';
 import Ajv2020 from 'ajv/dist/2020.js';
 
-import { isObject } from '@/lib/core/api/json';
-import { validateJson, unsupportedKeywords } from '@/lib/mcp';
+import { isObject } from '@/domain/http/api/json';
+import { validateJson, unsupportedKeywords } from '@/domain/mcp/kit';
 import { MAX_BODY_BYTES } from '@/domain/mcp/request-limits';
 import { TOOLS, toolNamed } from '@/domain/mcp/tool-definitions';
 import { CONTENT_MAX, PAGE_DEFAULT } from '@/domain/mcp/tools/schemas';
 import { APP_RESOURCES } from '@/domain/mcp/ui-resources';
 import { SCOPE_READ, scopeForTool } from '@/domain/oauth';
-import { PANCAKES, call, fakeServices, folder } from '../../lib/mcp/tool-fakes';
+import {
+  PANCAKES,
+  call,
+  fakeServices,
+  folder,
+} from '../../fixtures/mcp/tool-fakes';
 
 const collator = new Intl.Collator();
 

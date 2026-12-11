@@ -16,7 +16,7 @@
 import { RESOURCE_NAME, SUPPORTED_SCOPES } from '@/domain/mcp/app';
 import { ASSERTION_ALGORITHMS } from '@/domain/oauth/client';
 import { SCOPE_OFFLINE_ACCESS } from '@/domain/oauth/scopes';
-import { parseUrl } from '@/utils/url';
+import { parseUrl } from '@/domain/util/url';
 
 /** Path of the OAuth-protected MCP endpoint. */
 export const MCP_PATH = '/mcp';

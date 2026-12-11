@@ -13,7 +13,7 @@
 
 import { authenticateMcpRequest } from '@/domain/mcp/auth';
 import { respondToMcp } from '@/domain/mcp/http';
-import { appOrigin } from '@/lib/core/origin';
+import { appOrigin } from '@/domain/origin';
 
 /** Answer any request to the endpoint with the real token check. */
 async function respond(request: Request): Promise<Response> {

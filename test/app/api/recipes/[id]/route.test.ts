@@ -7,7 +7,7 @@ import {
   jest,
 } from '@jest/globals';
 
-import { entityTag } from '@/lib/core/api';
+import { entityTag } from '@/domain/http/api';
 import { insertUser } from '../../../../domain/auth/session-fixture';
 import { fakeCookies } from '../../../../domain/auth/auth-test-kit';
 import { addRecipe, fakeGoogle, fromApp, openWorld, signIn } from '../../world';

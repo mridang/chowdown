@@ -12,7 +12,7 @@
  * for a field the person skipped) is simply not mentioned.
  */
 
-import { ERROR_INVALID_PARAMS, RpcError } from '@/lib/mcp';
+import { ERROR_INVALID_PARAMS, RpcError } from '@/domain/mcp/kit';
 
 const START_DIGITS_END = /^\d{1,3}$/u;
 

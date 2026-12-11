@@ -1,7 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
 import { DriveNotConnectedError } from '@/domain/auth/drive-access';
-import { BackendFailureError, RpcError } from '@/lib/mcp';
+import { BackendFailureError, RpcError } from '@/domain/mcp/kit';
 import {
   RECIPE_TEMPLATE,
   cachedRecipeLister,
@@ -10,8 +10,8 @@ import {
   recipeResource,
   recipeUri,
 } from '@/domain/mcp/recipe-resources';
-import { sqliteDatabase } from '../../lib/core/db/sqlite-db';
-import { APP_MIGRATIONS } from '../../lib/core/db/migrations';
+import { sqliteDatabase } from '../../fixtures/db/sqlite-db';
+import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
 import { aUser } from '../../fixtures/user';
 import type { DriveContext } from '@/domain/mcp/tool-services';
 import type { User } from '@/domain/db/users';

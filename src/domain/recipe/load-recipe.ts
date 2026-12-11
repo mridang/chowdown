@@ -10,7 +10,7 @@ import { redirect } from 'next/navigation';
 import { cache } from 'react';
 
 import { ENDED_SESSION_PATH } from '@/domain/auth/app';
-import { entityTag } from '@/lib/core/api';
+import { entityTag } from '@/domain/http/api';
 import { getCurrentUser, getSession } from '@/domain/session/auth';
 import {
   DriveNotConnectedError,

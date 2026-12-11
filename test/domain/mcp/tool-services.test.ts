@@ -1,7 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
 import { DriveNotConnectedError } from '@/domain/auth/drive-access';
-import { BackendFailureError } from '@/lib/mcp';
+import { BackendFailureError } from '@/domain/mcp/kit';
 import {
   EMBEDDINGS_PER_CALL,
   guardFileOps,

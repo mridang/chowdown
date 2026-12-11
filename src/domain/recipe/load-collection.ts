@@ -21,7 +21,7 @@ import {
 import { sessionIsCurrent } from '@/domain/session';
 import { getAppPageRows } from '@/domain/db/recipe-page';
 import { claimBackfillLease, claimDriveLease } from '@/domain/db/users';
-import { getEnv, runInBackground } from '@/lib/core/runtime';
+import { getEnv, runInBackground } from '@/domain/runtime';
 import { getDatabase } from '@/domain/db/client';
 import { syncFromDrive } from '@/domain/recipe/drive-sync';
 import { backfillEmbeddings } from '@/domain/recipe/embed-write';

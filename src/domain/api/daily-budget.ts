@@ -6,7 +6,7 @@
  */
 
 import { spendBudget } from '@/domain/daily-budget';
-import { problems } from '@/lib/core/api';
+import { problems } from '@/domain/http/api';
 import { countOf } from '@/domain/format';
 import type { BudgetDeps } from '@/domain/daily-budget';
 import type { RateLimit } from '@/domain/rate-limit';

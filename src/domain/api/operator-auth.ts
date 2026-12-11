@@ -7,10 +7,10 @@
  * `./operator-rule`; this wraps it with the problem response and logging.
  */
 
-import { setErrorContext } from '@/lib/core/observability/context';
-import { logError } from '@/utils/logging';
+import { setErrorContext } from '@/domain/observability/context';
+import { logError } from '@/domain/util/logging';
 import { isOperator } from '@/domain/api/operator-rule';
-import { problem } from '@/lib/core/api/problem';
+import { problem } from '@/domain/http/api/problem';
 
 /** The refusal to send when the caller is not the operator, or undefined when they are. */
 export function operatorRefusal(

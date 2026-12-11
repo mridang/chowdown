@@ -15,7 +15,7 @@
  * header back to their base before delegating to the generic matcher.
  */
 
-import { ifMatchSatisfied } from '@/lib/core/api';
+import { ifMatchSatisfied } from '@/domain/http/api';
 
 /** The ways one recipe can be sent: JSON, Cooklang text, or schema.org JSON-LD. */
 export type RecipeRepresentation = 'json' | 'cooklang' | 'ld';

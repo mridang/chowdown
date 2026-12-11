@@ -20,9 +20,9 @@ import { isDriveConnected } from '@/domain/auth/drive-access';
 import { buildDriveAuthUrl } from '@/domain/auth/drive-oauth';
 // eslint-disable-next-line unicorn/no-keyword-prefix -- the name is exported from its module and used by other modules
 import { newState, safeReturnPath } from '@/domain/web-security';
-import { getEnv } from '@/lib/core/runtime';
-import { setErrorContext } from '@/lib/core/observability/context';
-import { appOrigin } from '@/lib/core/origin';
+import { getEnv } from '@/domain/runtime';
+import { setErrorContext } from '@/domain/observability/context';
+import { appOrigin } from '@/domain/origin';
 import type { NextRequest } from 'next/server';
 
 /**

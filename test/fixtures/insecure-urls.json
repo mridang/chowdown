@@ -31,5 +31,7 @@
   "hostABBase": "http://a.b/",
   "hostBComLink": "http://b.com/y",
   "hostBComImage": "http://b.com/2.png",
-  "schemaGluten": "http://schema.org/GlutenFreeDiet"
+  "schemaGluten": "http://schema.org/GlutenFreeDiet",
+  "ftp": "ftp://",
+  "http": "http://"
 }

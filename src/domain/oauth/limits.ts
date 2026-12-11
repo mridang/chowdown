@@ -12,10 +12,10 @@
  * assistant out of the app.
  */
 
-import { errorMessage, logError } from '@/utils/logging';
+import { errorMessage, logError } from '@/domain/util/logging';
 import { oauthError } from '@/domain/oauth/http';
 import { logSecurityEvent } from '@/domain/oauth/security-log';
-import { clientSubject } from '@/lib/core/http/client-address';
+import { clientSubject } from '@/domain/http/client-address';
 import { rateLimit } from '@/domain/rate-limit';
 import { countOf } from '@/domain/format';
 import type { RateLimit, RateLimitStore } from '@/domain/rate-limit';

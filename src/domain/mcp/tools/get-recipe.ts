@@ -18,7 +18,7 @@ import {
   RECIPE_REFERENCE,
   WIDGET_CALLABLE,
 } from '@/domain/mcp/tools/schemas';
-import { McpTool, READS } from '@/lib/mcp';
+import { McpTool, READS } from '@/domain/mcp/kit';
 import type { ToolContent, ToolContext } from '@/domain/mcp/tool-context';
 import type {
   ArgumentSpellings,
@@ -26,7 +26,7 @@ import type {
   ToolAnnotations,
   ToolArgs,
   ToolResult,
-} from '@/lib/mcp';
+} from '@/domain/mcp/kit';
 
 export class GetRecipeTool extends McpTool<
   'get_recipe',

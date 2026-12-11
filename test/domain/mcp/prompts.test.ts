@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { PROMPT_DEFINITIONS, getPrompt } from '@/domain/mcp/prompts';
-import { RpcError } from '@/lib/mcp';
+import { RpcError } from '@/domain/mcp/kit';
 import { TOOLS } from '@/domain/mcp/tool-definitions';
 
 const START_A_HYPHEN_Z_PLUS = /^[a-z]+(?:-[a-z]+)*$/u;

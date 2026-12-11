@@ -1,7 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { EDGE_LIMITS, genericClass, nonceOf, serve } from '@/lib/core/http';
-import type { ServeApp } from '@/lib/core/http';
+import { EDGE_LIMITS, genericClass, nonceOf, serve } from '@/domain/http';
+import type { ServeApp } from '@/domain/http';
 
 /** A cache that keeps responses in memory, keyed by URL. */
 function memoryCache(): Cache & { readonly stored: Map<string, Response> } {

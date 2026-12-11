@@ -5,7 +5,7 @@
  * themselves. Nothing about a tool is written down here.
  */
 
-import { ToolCatalogue } from '@/lib/mcp';
+import { ToolCatalogue } from '@/domain/mcp/kit';
 import { TOOL_SCOPES } from '@/domain/mcp/tool-context';
 import { TOOL_REGISTRY } from '@/domain/mcp/tools';
 

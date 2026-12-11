@@ -9,7 +9,7 @@
 
 import { LANDING_PATH } from '@/domain/auth/app';
 import { finishFlow, setSessionCookie } from '@/domain/session/auth';
-import { setErrorContext } from '@/lib/core/observability/context';
+import { setErrorContext } from '@/domain/observability/context';
 import { afterSignIn } from '@/domain/auth/hooks';
 import { requireSessionSecret } from '@/domain/session';
 import { upsertGoogleUser } from '@/domain/auth/store';

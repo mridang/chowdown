@@ -6,7 +6,7 @@ import {
   fakeServices,
   folder,
   said,
-} from '../../../lib/mcp/tool-fakes';
+} from '../../../fixtures/mcp/tool-fakes';
 
 describe('import_recipe', () => {
   it('converts the content, saves it and shows the card', async () => {

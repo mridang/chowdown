@@ -7,7 +7,7 @@
  * so that stays a thin handler in the route file.
  */
 
-import { ApiController, problems, readJsonObject } from '@/lib/core/api';
+import { ApiController, problems, readJsonObject } from '@/domain/http/api';
 import { sessionUser } from '@/domain/api/auth';
 import { parseUserPatch, userResource } from '@/domain/api/user-resource';
 import { getUserById, setUserUnits } from '@/domain/db/users';

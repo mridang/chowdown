@@ -21,11 +21,11 @@ import { NextResponse } from 'next/server';
 import { GoogleOAuthClient } from '@/domain/google/auth';
 // eslint-disable-next-line unicorn/no-keyword-prefix -- exported name from the web-security module, used across the app
 import { checkState, newState, safeReturnPath } from '@/domain/web-security';
-import { problem } from '@/lib/core/api';
-import { setErrorContext } from '@/lib/core/observability/context';
-import { getEnv } from '@/lib/core/runtime';
-import { appOrigin } from '@/lib/core/origin';
-import { logError, logWarn } from '@/utils/logging';
+import { problem } from '@/domain/http/api';
+import { setErrorContext } from '@/domain/observability/context';
+import { getEnv } from '@/domain/runtime';
+import { appOrigin } from '@/domain/origin';
+import { logError, logWarn } from '@/domain/util/logging';
 import { getCurrentUser } from '@/domain/session/auth/current-user';
 import {
   finishFlow,

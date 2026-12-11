@@ -11,9 +11,9 @@ import {
   saveClient,
 } from '@/domain/db/oauth';
 import { SCOPE_READ, SCOPE_WRITE } from '@/domain/mcp/app';
-import { fakeDb, firstArgOf } from '../../lib/core/db/fake-db';
-import { APP_MIGRATIONS } from '../../lib/core/db/migrations';
-import { sqliteDatabase } from '../../lib/core/db/sqlite-db';
+import { fakeDb, firstArgOf } from '../../fixtures/db/fake-db';
+import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
+import { sqliteDatabase } from '../../fixtures/db/sqlite-db';
 import { quietSecurityLogs } from '../oauth/quiet-logs';
 import type { RateLimitStore } from '@/domain/rate-limit';
 

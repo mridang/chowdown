@@ -10,11 +10,11 @@ import { s256 } from '@/domain/oauth';
 import {
   installCloudflareContext,
   sqliteD1,
-} from '../../../lib/core/db/sqlite-d1';
+} from '../../../fixtures/db/sqlite-d1';
 
 import { quietSecurityLogs } from '../../../domain/oauth/quiet-logs';
 import { htmlAt } from '../../../components/render';
-import { APP_MIGRATIONS } from '../../../lib/core/db/migrations';
+import { APP_MIGRATIONS } from '../../../fixtures/db/migrations';
 import type { ReactElement } from 'react';
 import type { DatabaseSync } from 'node:sqlite';
 

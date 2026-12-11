@@ -10,9 +10,9 @@ import {
   MAX_IMPORTS_PER_USER,
   purgeExpiredRecipeImports,
 } from '@/domain/db/recipe-imports';
-import { fakeDb, firstArgOf } from '../../lib/core/db/fake-db';
-import { APP_MIGRATIONS } from '../../lib/core/db/migrations';
-import { sqliteDatabase } from '../../lib/core/db/sqlite-db';
+import { fakeDb, firstArgOf } from '../../fixtures/db/fake-db';
+import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
+import { sqliteDatabase } from '../../fixtures/db/sqlite-db';
 import type { ImportItem } from '@/domain/recipe/prepare-import';
 
 const START_N0_HYPHEN_N9_A = /^[0-9a-f-]{36}$/u;

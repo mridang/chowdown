@@ -3,7 +3,7 @@ import { DriveNotConnectedError } from '@/domain/auth/drive-access';
 import { loadCollection } from '@/domain/recipe/load-collection';
 import { asCalls } from '../../calls';
 
-import { fakeDb } from '../../lib/core/db/fake-db';
+import { fakeDb } from '../../fixtures/db/fake-db';
 import { aRecipe } from '../../fixtures/recipe';
 import { aUser } from '../../fixtures/user';
 import type { SessionPayload } from '@/domain/session';

@@ -10,7 +10,7 @@ import { NextResponse } from 'next/server';
 
 import { requestCookieResolver } from '@/domain/api/auth';
 import { D1OAuthStore, resolveClient } from '@/domain/db/oauth';
-import { readFormBody } from '@/lib/core/api';
+import { readFormBody } from '@/domain/http/api';
 import {
   MAX_OAUTH_FORM_BYTES,
   authorizeParamsFrom,
@@ -23,7 +23,7 @@ import {
 } from '@/domain/oauth';
 import { isSameOriginPost } from '@/domain/web-security';
 import { getDatabase } from '@/domain/db/client';
-import { appOrigin } from '@/lib/core/origin';
+import { appOrigin } from '@/domain/origin';
 import type { CurrentUserResolver } from '@/domain/api/auth';
 
 /** A plain-text error page response, with a `Retry-After` when the caller should wait. */

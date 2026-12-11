@@ -5,9 +5,9 @@ import { OPTIONS, POST } from '@/app/oauth/revoke/route';
 import {
   installCloudflareContext,
   sqliteD1,
-} from '../../../lib/core/db/sqlite-d1';
+} from '../../../fixtures/db/sqlite-d1';
 import { quietSecurityLogs } from '../../../domain/oauth/quiet-logs';
-import { APP_MIGRATIONS } from '../../../lib/core/db/migrations';
+import { APP_MIGRATIONS } from '../../../fixtures/db/migrations';
 import type { DatabaseSync } from 'node:sqlite';
 
 const START_DIGITS_PLUS_END = /^\d+$/u;

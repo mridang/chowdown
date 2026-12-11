@@ -8,11 +8,11 @@
  * on tool invocations).
  */
 
-import { readJsonBody as readJsonBodyUpTo } from '@/lib/core/api';
-import { runInBackground } from '@/lib/core/runtime';
+import { readJsonBody as readJsonBodyUpTo } from '@/domain/http/api';
+import { runInBackground } from '@/domain/runtime';
 import { countOf } from '@/domain/format';
 import { getDatabase } from '@/domain/db/client';
-import { errorMessage, logError } from '@/utils/logging';
+import { errorMessage, logError } from '@/domain/util/logging';
 import {
   D1RateLimitStore,
   purgeRateLimits,
@@ -23,10 +23,14 @@ import {
   isNotification,
   protocolRefusal,
   replyIdOf,
-} from '@/lib/mcp';
+} from '@/domain/mcp/kit';
 import type { RateLimit, RateLimitStore } from '@/domain/rate-limit';
-import type { JsonBody } from '@/lib/core/api';
-import type { ProtocolMessage, ReplyId, ProtocolRefusal } from '@/lib/mcp';
+import type { JsonBody } from '@/domain/http/api';
+import type {
+  ProtocolMessage,
+  ReplyId,
+  ProtocolRefusal,
+} from '@/domain/mcp/kit';
 import type { User } from '@/domain/db/users';
 
 /** The largest request body, in bytes. An import page is the biggest legitimate message and fits easily. */

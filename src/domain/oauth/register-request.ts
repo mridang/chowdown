@@ -13,7 +13,7 @@ import {
 } from '@/domain/oauth/client';
 import { OAUTH_LIMITS, retryAfterIfLimited } from '@/domain/oauth/limits';
 import type { OAuthClient } from '@/domain/oauth/client';
-import type { TextBody } from '@/lib/core/api';
+import type { TextBody } from '@/domain/http/api';
 import type { RateLimitStore } from '@/domain/rate-limit';
 
 /** What a registration request came to. */

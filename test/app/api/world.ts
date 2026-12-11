@@ -11,12 +11,12 @@ import {
   testEnv,
 } from '../../domain/auth/session-fixture';
 import { jar } from '../../domain/auth/auth-test-kit';
-import { APP_MIGRATIONS } from '../../lib/core/db/migrations';
+import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
 import {
   installCloudflareContext,
   settleBackground,
   sqliteD1,
-} from '../../lib/core/db/sqlite-d1';
+} from '../../fixtures/db/sqlite-d1';
 import type { DatabaseSync } from 'node:sqlite';
 
 const NAME = /"name":"([^"]+)"/u;

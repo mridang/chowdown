@@ -6,7 +6,7 @@ import {
   BackendFailureError,
   InvalidToolArgumentsError,
   UnknownToolError,
-} from '@/lib/mcp';
+} from '@/domain/mcp/kit';
 import { guardFileOps } from '@/domain/mcp/tool-services';
 import {
   PANCAKES,
@@ -15,7 +15,7 @@ import {
   fakeServices,
   folder,
   said,
-} from '../../lib/mcp/tool-fakes';
+} from '../../fixtures/mcp/tool-fakes';
 import { aUser } from '../../fixtures/user';
 
 const THE_ARGUMENTS_ARE =

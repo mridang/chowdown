@@ -1,16 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 
 import { z } from 'zod';
-import { encodeCursor } from '@/lib/core/api';
+import { encodeCursor } from '@/domain/http/api';
 import { listRecipes } from '@/domain/api/recipe-list';
-import { APP_MIGRATIONS } from '../../lib/core/db/migrations';
+import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
 import {
   installCloudflareContext,
   sqliteD1,
-} from '../../lib/core/db/sqlite-d1';
+} from '../../fixtures/db/sqlite-d1';
 import { insertUser } from '../auth/session-fixture';
 import type { DatabaseSync } from 'node:sqlite';
-import type { ApiResponse } from '@/lib/core/api';
+import type { ApiResponse } from '@/domain/http/api';
 
 /** The fields of a listed recipe these tests read. */
 const SUMMARIES = z.array(

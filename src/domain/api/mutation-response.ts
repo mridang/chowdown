@@ -7,7 +7,7 @@
  * refuse in the same words.
  */
 
-import { problems } from '@/lib/core/api';
+import { problems } from '@/domain/http/api';
 import type { MutateOutcome } from '@/domain/recipe/mutate-recipe';
 
 /** How a route words the failures that depend on what it was changing. */

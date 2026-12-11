@@ -6,8 +6,8 @@
  * OAuth shape, and reading the bearer token.
  */
 
-import { readFormBody } from '@/lib/core/api';
-import type { FormBody } from '@/lib/core/api';
+import { readFormBody } from '@/domain/http/api';
+import type { FormBody } from '@/domain/http/api';
 
 /** An `Authorization: Bearer <token>` header, capturing the token. */
 const BEARER_HEADER = /^Bearer\s+(\S+)$/iu;

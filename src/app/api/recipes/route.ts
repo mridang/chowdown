@@ -15,8 +15,8 @@
 
 import { requireLiveUid, requireUser } from '@/domain/api/auth';
 import { driveFailure } from '@/domain/api/drive-failure';
-import { ApiController, problems, readJsonObject } from '@/lib/core/api';
-import { appOrigin } from '@/lib/core/origin';
+import { ApiController, problems, readJsonObject } from '@/domain/http/api';
+import { appOrigin } from '@/domain/origin';
 import {
   MAX_RECIPE_BODY_BYTES,
   parseNewRecipe,

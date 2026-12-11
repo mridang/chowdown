@@ -23,7 +23,7 @@ import {
   offsetArg,
   stringArg,
   stringListArg,
-} from '@/lib/mcp';
+} from '@/domain/mcp/kit';
 import { pastTheEnd, plainTitle, rangeText } from '@/domain/mcp/tool-text';
 import type { RecipeTags } from '@/domain/recipe/tag-index';
 import type { PantryMatch } from '@/domain/recipe/pantry-match';

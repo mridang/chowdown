@@ -9,7 +9,7 @@
  * rules can be tested.
  */
 
-import { entityTag } from '@/lib/core/api';
+import { entityTag } from '@/domain/http/api';
 import { ifMatchSatisfiedForRecipe } from '@/domain/recipe/etag';
 
 /** The side effects a mutation needs. */

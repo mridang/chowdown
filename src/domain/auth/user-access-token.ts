@@ -15,7 +15,7 @@ import { DriveNotConnectedError } from '@/domain/auth/drive-access';
 import { refreshAccessToken } from '@/domain/auth/drive-oauth';
 import { decryptSecret } from '@/domain/crypto';
 import { clearRefreshToken } from '@/domain/db/users';
-import { getEnv } from '@/lib/core/runtime';
+import { getEnv } from '@/domain/runtime';
 import { getDatabase } from '@/domain/db/client';
 import type { User } from '@/domain/db/users';
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { PANCAKES, call, folder, said } from '../../../lib/mcp/tool-fakes';
+import { PANCAKES, call, folder, said } from '../../../fixtures/mcp/tool-fakes';
 
 describe('set_recipe_images', () => {
   it('sets the cover from image links', async () => {

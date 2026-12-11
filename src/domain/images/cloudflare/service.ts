@@ -14,7 +14,7 @@
  * rest of the API, that nobody caches.
  */
 
-import { problems } from '@/lib/core/api';
+import { problems } from '@/domain/http/api';
 import { isPublicWebUrl } from '@/domain/http/safe-fetch';
 import { SITE_NAME, SITE_URL } from '@/domain/site';
 import { DEFAULT_WIDTH } from '@/domain/images/cloudflare/site';

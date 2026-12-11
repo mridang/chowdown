@@ -8,7 +8,7 @@
  * (see {@link isAcceptableRedirectUri}).
  */
 
-import { parseUrl } from '@/utils/url';
+import { parseUrl } from '@/domain/util/url';
 
 /** A dotted IPv4 address, with each of its four numbers captured. */
 const IPV4_ADDRESS = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/u;

@@ -15,7 +15,7 @@ import {
   parseLimit,
   problems,
   sliceAfter,
-} from '@/lib/core/api';
+} from '@/domain/http/api';
 import {
   comparePositions,
   filterRecipes,
@@ -24,7 +24,7 @@ import {
   sortRecipes,
 } from '@/domain/api/recipe-query';
 import { recipeSummary } from '@/domain/api/recipe-resource';
-import type { ApiResponse } from '@/lib/core/api';
+import type { ApiResponse } from '@/domain/http/api';
 import type { QueryableRecipe } from '@/domain/api/recipe-query';
 import type { RecipeSummary } from '@/domain/api/recipe-resource';
 

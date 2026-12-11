@@ -8,8 +8,8 @@
  * {@link createDatabase}.
  */
 
-import { createDatabase as createGenericDatabase } from '@/lib/core/db/client';
-import { getDB } from '@/lib/core/runtime';
+import { createDatabase as createGenericDatabase } from '@/domain/db/database';
+import { getDB } from '@/domain/runtime';
 import {
   embeddings,
   favourites,
@@ -23,7 +23,7 @@ import {
   recipes,
   users,
 } from '@/domain/db/schema';
-import type { Database as GenericDatabase } from '@/lib/core/db/client';
+import type { Database as GenericDatabase } from '@/domain/db/database';
 
 /** Every table of chowdown's schema, keyed as Drizzle expects. */
 const schema = {

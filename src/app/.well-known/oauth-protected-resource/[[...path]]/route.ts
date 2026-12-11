@@ -13,7 +13,7 @@ import {
   preflight,
   protectedResourceMetadata,
 } from '@/domain/oauth';
-import { appOrigin } from '@/lib/core/origin';
+import { appOrigin } from '@/domain/origin';
 
 /** The route's dynamic segments: the optional rest of the path after the well-known prefix. */
 interface Context {

@@ -6,11 +6,11 @@ import {
   signatureFor,
   signatureValid,
 } from '@/domain/images/access';
-import { APP_MIGRATIONS } from '../../lib/core/db/migrations';
+import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
 import {
   installCloudflareContext,
   sqliteD1,
-} from '../../lib/core/db/sqlite-d1';
+} from '../../fixtures/db/sqlite-d1';
 import type { DatabaseSync } from 'node:sqlite';
 
 /** Who is signed in; null means nobody. Injected in place of the session cookie. */

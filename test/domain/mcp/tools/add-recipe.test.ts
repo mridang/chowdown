@@ -1,6 +1,11 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { call, fakeServices, folder, said } from '../../../lib/mcp/tool-fakes';
+import {
+  call,
+  fakeServices,
+  folder,
+  said,
+} from '../../../fixtures/mcp/tool-fakes';
 
 describe('add_recipe', () => {
   it('tags the recipe, saves it and caches it', async () => {

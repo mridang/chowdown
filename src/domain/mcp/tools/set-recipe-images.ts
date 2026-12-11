@@ -19,14 +19,14 @@ import {
 } from '@/domain/mcp/tools/schemas';
 import { validImageUrls, withImages } from '@/domain/recipe/media';
 import { removeMetadata } from '@/domain/cooklang';
-import { errorResult, McpTool, writes } from '@/lib/mcp';
+import { errorResult, McpTool, writes } from '@/domain/mcp/kit';
 import type { ToolContent, ToolContext } from '@/domain/mcp/tool-context';
 import type {
   JsonSchema,
   ToolAnnotations,
   ToolArgs,
   ToolResult,
-} from '@/lib/mcp';
+} from '@/domain/mcp/kit';
 
 export class SetRecipeImagesTool extends McpTool<
   'set_recipe_images',

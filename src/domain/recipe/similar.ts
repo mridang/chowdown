@@ -18,7 +18,7 @@ import {
   upsertEmbedding,
 } from '@/domain/db/embeddings';
 import { getFileContent } from '@/domain/drive/recipe-files';
-import { getEnv } from '@/lib/core/runtime';
+import { getEnv } from '@/domain/runtime';
 import { getDatabase } from '@/domain/db/client';
 import { parseRecipe, recipeDisplayName } from '@/domain/cooklang';
 import {

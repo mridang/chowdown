@@ -3,8 +3,8 @@ import { SQLiteTable, getTableConfig } from 'drizzle-orm/sqlite-core';
 import { describe, expect, it } from '@jest/globals';
 
 const schema = await import('@/domain/db/schema');
-import { APP_MIGRATIONS } from '../../lib/core/db/migrations';
-import { sqliteD1 } from '../../lib/core/db/sqlite-d1';
+import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
+import { sqliteD1 } from '../../fixtures/db/sqlite-d1';
 import type { DatabaseSync } from 'node:sqlite';
 
 const collator = new Intl.Collator();

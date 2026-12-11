@@ -12,8 +12,8 @@ import { cookies } from 'next/headers';
 import { SESSION_COOKIE } from '@/domain/auth/app';
 import { SessionTokens, sessionIsCurrent } from '@/domain/session';
 import { getSessionEpoch, getUserById } from '@/domain/auth/store';
-import { setErrorContext } from '@/lib/core/observability/context';
-import { getEnv } from '@/lib/core/runtime';
+import { setErrorContext } from '@/domain/observability/context';
+import { getEnv } from '@/domain/runtime';
 import type { User } from '@/domain/db/users';
 import type { SessionPayload } from '@/domain/session';
 

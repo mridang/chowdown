@@ -8,8 +8,8 @@
  */
 
 import { decryptSecret } from '@/domain/crypto';
-import { getEnv } from '@/lib/core/runtime';
-import { errorMessage, logError } from '@/utils/logging';
+import { getEnv } from '@/domain/runtime';
+import { errorMessage, logError } from '@/domain/util/logging';
 import { revokeToken } from '@/domain/auth/drive-oauth';
 import type { User } from '@/domain/db/users';
 
