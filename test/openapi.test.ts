@@ -23,7 +23,7 @@ import {
   openWorld,
   signIn,
 } from './app/api/world';
-import { fakeCookies } from './domain/auth/auth-test-kit';
+import { fakeHeaders } from './domain/auth/auth-test-kit';
 import type { World } from './app/api/world';
 import type { ImportItem } from '@/domain/recipe/prepare-import';
 import type { ImportUnit } from '@/domain/recipe/import-blob';
@@ -35,7 +35,7 @@ const START_N3_DOT_N1_DOT = /^3\.1\./u;
 const START_HASH_SLASH = /^#\//u;
 
 // eslint-disable-next-line tslop/no-module-mocking -- next/headers is a framework module the code under test imports directly, and it only works inside a Next request
-jest.unstable_mockModule('next/headers', () => ({ cookies: fakeCookies }));
+jest.unstable_mockModule('next/headers', () => ({ headers: fakeHeaders }));
 // Importing fetches web pages and calls a model; the contract is about the API.
 // eslint-disable-next-line tslop/no-module-mocking -- @/domain/recipe/prepare-import is imported directly by the code under test, which has no parameter to take it instead
 jest.unstable_mockModule('@/domain/recipe/prepare-import', () => ({

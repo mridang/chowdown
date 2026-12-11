@@ -283,11 +283,4 @@ describe('loadCollection', () => {
       unreachable: false,
     });
   });
-
-  it('reissues the session through a route when its Drive hint is stale', async () => {
-    const { deps } = fakes([rows()], { session: async () => session(false) });
-    await expect(loadCollection('/app/home?x=1', deps)).rejects.toMatchObject({
-      to: '/auth/refresh?returnTo=%2Fapp%2Fhome%3Fx%3D1',
-    });
-  });
 });

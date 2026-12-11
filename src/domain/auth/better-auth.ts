@@ -10,10 +10,13 @@
  */
 
 import { OAuth } from '@/lib/oauth';
+import { runtime } from '@/lib/cloudflare';
 import { claimUser } from '@/domain/db/users';
+import { getDatabase } from '@/domain/db/client';
 import { createMetadataFetch } from '@/domain/auth/client-metadata';
 import { MCP_URL, SITE_NAME, SITE_URL } from '@/domain/site';
 import { SCOPE_READ, SCOPE_WRITE } from '@/domain/mcp/app';
+import { GOOGLE_CALLBACK_PATH } from '@/domain/auth/app';
 import {
   account,
   jwks,
@@ -73,19 +76,37 @@ export interface AppAuthOptions {
 }
 
 /**
+ * The Google callback address registered with Google: this site's origin and
+ * {@link GOOGLE_CALLBACK_PATH}. Sign-in and the Drive consent flow send the same
+ * address, so both round trips come back to one route.
+ *
+ * @param baseUrl - the site's public origin
+ * @returns the full callback address
+ */
+export function googleRedirectUri(baseUrl: string = SITE_URL): string {
+  return `${baseUrl}${GOOGLE_CALLBACK_PATH}`;
+}
+
+/**
  * The Better Auth instance of this app.
  *
  * @param options - what sign-in is set up with
  * @returns the instance
  */
 export function createAppAuth(options: Readonly<AppAuthOptions>): AppAuth {
+  const baseUrl = options.baseUrl ?? SITE_URL;
   return new OAuth({
     name: SITE_NAME,
-    baseUrl: options.baseUrl ?? SITE_URL,
+    baseUrl,
     secret: options.secret,
     database: options.database,
     schema: authTables,
-    providers: { google: options.google },
+    providers: {
+      google: {
+        ...options.google,
+        redirectURI: googleRedirectUri(baseUrl),
+      },
+    },
     trustedProviders: ['google'],
     basePath: AUTH_BASE_PATH,
     scopes: ['openid', SCOPE_READ, SCOPE_WRITE],
@@ -105,4 +126,22 @@ export function createAppAuth(options: Readonly<AppAuthOptions>): AppAuth {
       return { appUserId: row.id };
     },
   }).instance;
+}
+
+/**
+ * The Better Auth instance for the current request, built from the Worker's
+ * settings and database. Callers check the settings first (see `sign-in.ts`).
+ *
+ * @returns the instance
+ */
+export function appAuth(): AppAuth {
+  const env = runtime.env();
+  return createAppAuth({
+    database: getDatabase(),
+    secret: env.SESSION_SECRET,
+    google: {
+      clientId: env.GOOGLE_OAUTH_CLIENT_ID,
+      clientSecret: env.GOOGLE_OAUTH_CLIENT_SECRET,
+    },
+  });
 }

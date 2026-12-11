@@ -10,12 +10,9 @@
 
 import { NextResponse } from 'next/server';
 
-import {
-  getCurrentUser,
-  getSession,
-  setSessionCookie,
-  startFlowCookies,
-} from '@/domain/session/auth';
+import { getCurrentUser } from '@/domain/session/auth/current-user';
+import { startFlowCookies } from '@/domain/session/auth/flow-cookies';
+import { GOOGLE_CALLBACK_PATH } from '@/domain/auth/app';
 import { isDriveConnected } from '@/domain/auth/drive-access';
 import { buildDriveAuthUrl } from '@/domain/auth/drive-oauth';
 // eslint-disable-next-line unicorn/no-keyword-prefix -- the name is exported from its module and used by other modules
@@ -54,15 +51,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   const force = request.nextUrl.searchParams.get('force') === '1';
   if (isDriveConnected(user) && !force) {
     await errorContext.set({ 'auth.step': 'already_connected' });
-    const response = NextResponse.redirect(`${origin}${returnTo ?? '/app'}`);
-    const session = await getSession();
-    await setSessionCookie(response, user, {
-      secret: env.SESSION_SECRET,
-      secure,
-      // Same lifetime as before: this only corrects the hint.
-      exp: session?.exp,
-    });
-    return response;
+    return NextResponse.redirect(`${origin}${returnTo ?? '/app'}`);
   }
 
   await errorContext.set({ 'auth.step': 'consent' });
@@ -70,7 +59,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   const response = NextResponse.redirect(
     buildDriveAuthUrl({
       clientId: env.GOOGLE_OAUTH_CLIENT_ID,
-      redirectUri: `${origin}/auth/callback`,
+      redirectUri: `${origin}${GOOGLE_CALLBACK_PATH}`,
       state,
       loginHint: user.email,
     }),

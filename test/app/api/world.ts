@@ -3,11 +3,11 @@ import { NextRequest } from 'next/server';
 
 import { z } from 'zod';
 
-import { SESSION_COOKIE } from '@/domain/auth/app';
 import { encryptSecret } from '@/domain/crypto';
 import {
+  SESSION_COOKIE_NAME,
   insertUser,
-  sessionTokenFor,
+  signedSessionFor,
   testEnv,
 } from '../../domain/auth/session-fixture';
 import { jar } from '../../domain/auth/auth-test-kit';
@@ -79,8 +79,8 @@ export async function signIn(
     session_epoch: options.epoch ?? 0,
   });
   jar.set(
-    SESSION_COOKIE,
-    await sessionTokenFor({ id }, { ep: options.epoch ?? 0 }),
+    SESSION_COOKIE_NAME,
+    await signedSessionFor(world.raw, id, `user${id}@example.com`),
   );
   return id;
 }

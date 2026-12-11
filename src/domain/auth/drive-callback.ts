@@ -3,9 +3,9 @@
  *
  * Connecting Drive, the one ask besides signing in that a Google round trip can
  * be for. It runs for someone already signed in: it confirms the Google account
- * that approved is the signed-in one, that Drive was actually granted (Google
- * lets people untick it), seals the refresh token, makes sure the app-managed
- * "Recipes" folder exists and refreshes the session.
+ * that approved is the one signed in with, that Drive was actually granted
+ * (Google lets people untick it), seals the refresh token and makes sure the
+ * app-managed "Recipes" folder exists.
  */
 
 import { encryptSecret } from '@/domain/crypto';
@@ -18,41 +18,67 @@ import { ensureRecipesFolder } from '@/domain/drive/recipes-folder';
 import { getDatabase } from '@/domain/db/client';
 import { errorContext } from '@/utils/tracing';
 import { logError } from '@/utils/log';
-import {
-  LANDING_PATH,
-  SESSION_COOKIE,
-  SIGN_IN_FAILED_PATH,
-  sessionClaims,
-} from '@/domain/auth/app';
+import { LANDING_PATH, SIGN_IN_FAILED_PATH } from '@/domain/auth/app';
+import { appAuth } from '@/domain/auth/better-auth';
 import { driveResultPath } from '@/domain/auth/drive-access';
 import { checkDriveGrant } from '@/domain/auth/drive-grant';
 import { finishFlow } from '@/domain/session/auth/flow-cookies';
-import { SessionTokens, sessionIsCurrent } from '@/domain/session';
-import { setSessionCookie } from '@/domain/session/auth/session-cookie';
+import { signedInFrom } from '@/domain/session/auth/current-user';
 import type { GoogleUserResponse, TokenResponse } from '@/domain/google';
 import type { NextResponse } from 'next/server';
-import type { FlowContext } from '@/domain/auth/sign-in';
+
+/** Where a Drive round trip stands: who is asking, and where it came from. */
+export interface DriveContext {
+  /** The request the Drive round trip came back with, carrying the session. */
+  readonly request: Request;
+  readonly env: CloudflareEnv;
+  /** This site's public origin. */
+  readonly origin: string;
+  /** Where to land afterwards, from the cookie set when the trip began. */
+  readonly returnTo: string | undefined;
+}
+
+/**
+ * The Google account id Better Auth kept for the signed-in person, which is
+ * their Google subject. A person who signed up through Better Auth has no
+ * `users.google_sub`, so this is the one place it is read from.
+ *
+ * @param requestHeaders - the request's headers, carrying the session
+ * @returns the account id, or undefined when there is no session or no Google account
+ */
+export async function googleSubOf(
+  requestHeaders: Headers,
+): Promise<string | undefined> {
+  const auth = appAuth();
+  const answer = await auth.api.getSession({
+    headers: requestHeaders,
+    query: { disableCookieCache: true },
+  });
+  if (!answer) {
+    return undefined;
+  }
+  const context = await auth.$context;
+  const accounts = await context.internalAdapter.findAccounts(answer.user.id);
+  return accounts.find((account) => account.providerId === 'google')?.accountId;
+}
 
 /**
  * Finish connecting Drive: only for the person who is signed in, and only if
  * the Google account that just approved is theirs.
+ *
+ * @param context - the round trip
+ * @param info - the Google account that approved
+ * @param tokens - the tokens Google issued for the Drive grant
+ * @returns the redirect that ends the round trip
  */
 export async function completeDriveConnect(
-  { request, env, origin, returnTo }: FlowContext,
+  { request, env, origin, returnTo }: DriveContext,
   info: GoogleUserResponse,
   tokens: TokenResponse,
 ): Promise<NextResponse> {
   const db = getDatabase();
-  const session = await new SessionTokens(env.SESSION_SECRET).verify(
-    request.cookies.get(SESSION_COOKIE)?.value ?? '',
-  );
-  const found = session ? await getUserById(db, session.uid) : undefined;
-  // A session the person has since ended (signed out everywhere) cannot be
-  // used to attach a Drive login to the account.
-  const user =
-    session && found && sessionIsCurrent(session, found.session_epoch)
-      ? found
-      : undefined;
+  const signed = await signedInFrom(new Headers(request.headers));
+  const user = signed ? await getUserById(db, signed.user.id) : undefined;
   if (!user) {
     await errorContext.set({ 'auth.failure': 'no_session' });
     return finishFlow(origin, SIGN_IN_FAILED_PATH);
@@ -60,9 +86,7 @@ export async function completeDriveConnect(
   await errorContext.set({ 'user.id': user.id });
   const grant = checkDriveGrant({
     approvedBy: info.sub,
-    // A person who signed up through Better Auth has no Google subject, so no
-    // approving account can match them: an empty string is refused.
-    signedInAs: user.google_sub ?? '',
+    signedInAs: (await googleSubOf(new Headers(request.headers))) ?? '',
     tokens,
   });
   if (!grant.ok) {
@@ -87,16 +111,5 @@ export async function completeDriveConnect(
     user.id,
     await encryptSecret(grant.refreshToken, env.TOKEN_ENCRYPTION_KEY),
   );
-  const response = finishFlow(origin, returnTo ?? LANDING_PATH);
-  // `user` is the row from before the folder existed: the cookie needs the new id.
-  await setSessionCookie(response, user, {
-    secret: env.SESSION_SECRET,
-    secure: origin.startsWith('https'),
-    claims: sessionClaims(
-      { ...user, recipes_folder_id: recipesFolderId },
-      true,
-    ),
-    exp: session?.exp,
-  });
-  return response;
+  return finishFlow(origin, returnTo ?? LANDING_PATH);
 }

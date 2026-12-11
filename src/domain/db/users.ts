@@ -132,6 +132,26 @@ export async function clearRefreshToken(
 }
 
 /**
+ * Refresh the profile fields a sign-in brings back from the provider. Only what
+ * was supplied is written, and the email is kept lower-cased by the caller.
+ */
+export async function updateProfile(
+  db: Database,
+  userId: number,
+  input: Readonly<{ email: string; name?: string; picture?: string }>,
+): Promise<void> {
+  await db
+    .update(users)
+    .set({
+      email: input.email,
+      ...(input.name === undefined ? {} : { name: input.name }),
+      ...(input.picture === undefined ? {} : { picture: input.picture }),
+      updated_at: now(),
+    })
+    .where(eq(users.id, userId));
+}
+
+/**
  * The epoch the person's sessions must carry to be honoured, or undefined when
  * the account no longer exists. One small read, for callers that must check a
  * session is still valid but have no use for the rest of the row.

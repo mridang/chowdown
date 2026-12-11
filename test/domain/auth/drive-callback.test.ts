@@ -7,15 +7,14 @@ import {
   jest,
 } from '@jest/globals';
 
-import { SESSION_COOKIE, SIGN_IN_FAILED_PATH } from '@/domain/auth/app';
+import { SIGN_IN_FAILED_PATH } from '@/domain/auth/app';
 import { DRIVE_SCOPE } from '@/domain/auth/drive-oauth';
-import { SessionTokens } from '@/domain/session';
 import { decryptSecret } from '@/domain/crypto';
 import { installFakeTracing } from '../../fixtures/observability/fake-tracing';
 import { ORIGIN, nextRequest, openWorld, signIn } from '../../app/api/world';
 import { fakeEnv } from '../../fixtures/env';
-import { sessionTokenFor } from './session-fixture';
-import { answerFetch, SESSION_SECRET } from './auth-test-kit';
+import { SESSION_COOKIE_NAME, signedSessionFor } from './session-fixture';
+import { answerFetch } from './auth-test-kit';
 import type { World } from '../../app/api/world';
 import type { NextResponse } from 'next/server';
 
@@ -36,11 +35,16 @@ const DRIVE_URL = 'https://www.googleapis.com/drive/v3/files';
 
 const json = (value: unknown, status = 200) => Response.json(value, { status });
 
-/** Everything the flow set on the response, by cookie name. */
+/** Every cookie the flow set on the response, by name. */
 const cookiesOf = (res: NextResponse) =>
   Object.fromEntries(res.cookies.getAll().map((c) => [c.name, c.value]));
 
 const where = (res: Response) => res.headers.get('location');
+
+/** The browser's cookies for a person signed in through Better Auth. */
+async function cookiesFor(id = 1): Promise<Record<string, string>> {
+  return { [SESSION_COOKIE_NAME]: await signedSessionFor(world.raw, id) };
+}
 
 /** The Drive API, making a folder called `new-folder` when asked to. */
 const driveAnswers = () =>
@@ -83,12 +87,22 @@ async function connect(
   );
 }
 
+/** The stored refresh token, sealed, or null when there is none. */
+function sealedToken(): unknown {
+  return world.raw.prepare('SELECT refresh_token_enc AS t FROM users').get()?.[
+    't'
+  ];
+}
+
 describe('completeDriveConnect — error context', () => {
   it('names the person once they are known', async () => {
     await signIn(world);
     driveAnswers();
-    await connect({ [SESSION_COOKIE]: await sessionTokenFor({ id: 1 }) });
-    expect(tracing.attributes).toEqual({ 'user.id': 1 });
+    await connect(await cookiesFor(1));
+    expect(tracing.attributes).toEqual({
+      'user.id': 1,
+      'auth.method': 'session',
+    });
   });
 
   it('says no_session for someone who is not signed in, with no user', async () => {
@@ -100,7 +114,7 @@ describe('completeDriveConnect — error context', () => {
   it('says why a grant was turned away', async () => {
     await signIn(world);
     driveAnswers();
-    const cookies = { [SESSION_COOKIE]: await sessionTokenFor({ id: 1 }) };
+    const cookies = await cookiesFor(1);
     await connect(cookies, { scope: 'openid' });
     expect(tracing.attributes['auth.failure']).toBe('drive_not_granted');
     await connect(cookies, { refresh: false });
@@ -109,13 +123,10 @@ describe('completeDriveConnect — error context', () => {
 });
 
 describe('completeDriveConnect', () => {
-  it('seals the refresh token, makes the folder, and reissues the session with Drive on', async () => {
+  it('seals the refresh token and makes the folder, then goes back to the app', async () => {
     await signIn(world);
-    const soon = Math.floor(Date.now() / 1000) + 3600;
     driveAnswers();
-    const res = await connect({
-      [SESSION_COOKIE]: await sessionTokenFor({ id: 1 }, { exp: soon }),
-    });
+    const res = await connect(await cookiesFor(1));
     expect(where(res)).toBe(`${ORIGIN}/app`);
     const row = world.raw
       .prepare(
@@ -130,32 +141,22 @@ describe('completeDriveConnect', () => {
         String(world.env['TOKEN_ENCRYPTION_KEY']),
       ),
     ).toBe('the-refresh-token');
-    const session = await new SessionTokens(SESSION_SECRET).verify(
-      cookiesOf(res)[SESSION_COOKIE] ?? '',
-    );
-    expect(session).toMatchObject({ drive: true, exp: soon });
+  });
+
+  it('sets no session cookie, since the session is Better Auth’s', async () => {
+    await signIn(world);
+    driveAnswers();
+    const res = await connect(await cookiesFor(1));
+    expect(cookiesOf(res)[SESSION_COOKIE_NAME]).toBeUndefined();
   });
 
   it('lands on the returnTo the trip began with', async () => {
     await signIn(world);
     driveAnswers();
-    const res = await connect(
-      { [SESSION_COOKIE]: await sessionTokenFor({ id: 1 }) },
-      { returnTo: '/recipe/abc' },
-    );
-    expect(where(res)).toBe(`${ORIGIN}/recipe/abc`);
-  });
-
-  it('puts the folder it made in the new session, for the header’s Open Drive link', async () => {
-    await signIn(world);
-    driveAnswers();
-    const res = await connect({
-      [SESSION_COOKIE]: await sessionTokenFor({ id: 1 }),
+    const res = await connect(await cookiesFor(1), {
+      returnTo: '/recipe/abc',
     });
-    const session = await new SessionTokens(SESSION_SECRET).verify(
-      cookiesOf(res)[SESSION_COOKIE] ?? '',
-    );
-    expect(session?.['folder']).toBe('new-folder');
+    expect(where(res)).toBe(`${ORIGIN}/recipe/abc`);
   });
 
   it('reuses the folder it already knows', async () => {
@@ -164,46 +165,42 @@ describe('completeDriveConnect', () => {
       .prepare("UPDATE users SET recipes_folder_id = 'old-folder'")
       .run();
     const requested = driveAnswers();
-    await connect({ [SESSION_COOKIE]: await sessionTokenFor({ id: 1 }) });
+    await connect(await cookiesFor(1));
     expect(requested.filter((r) => r.includes('/drive/v3/files'))).toEqual([]);
     expect(
       world.raw.prepare('SELECT recipes_folder_id AS f FROM users').get(),
     ).toEqual({ f: 'old-folder' });
   });
 
+  it('accepts the Google account of a person who signed up through Better Auth', async () => {
+    await signIn(world);
+    world.raw.prepare('UPDATE users SET google_sub = NULL').run();
+    driveAnswers();
+    const res = await connect(await cookiesFor(1));
+    expect(where(res)).toBe(`${ORIGIN}/app`);
+    expect(sealedToken()).not.toBeNull();
+  });
+
   it('refuses a different Google account than the one signed in, and stores nothing', async () => {
     await signIn(world);
     driveAnswers();
-    const res = await connect(
-      { [SESSION_COOKIE]: await sessionTokenFor({ id: 1 }) },
-      { sub: 'someone-else' },
-    );
+    const res = await connect(await cookiesFor(1), { sub: 'someone-else' });
     expect(where(res)).toBe(`${ORIGIN}/app?drive=error`);
-    expect(
-      world.raw.prepare('SELECT refresh_token_enc AS t FROM users').get(),
-    ).toEqual({ t: null });
+    expect(sealedToken()).toBeNull();
   });
 
   it('answers denied when the Drive permission was unticked', async () => {
     await signIn(world);
     driveAnswers();
-    const res = await connect(
-      { [SESSION_COOKIE]: await sessionTokenFor({ id: 1 }) },
-      { scope: 'openid' },
-    );
+    const res = await connect(await cookiesFor(1), { scope: 'openid' });
     expect(where(res)).toBe(`${ORIGIN}/app?drive=denied`);
-    expect(
-      world.raw.prepare('SELECT refresh_token_enc AS t FROM users').get(),
-    ).toEqual({ t: null });
+    expect(sealedToken()).toBeNull();
   });
 
   it('answers an error when Google sent no refresh token', async () => {
     await signIn(world);
     driveAnswers();
-    const res = await connect(
-      { [SESSION_COOKIE]: await sessionTokenFor({ id: 1 }) },
-      { refresh: false },
-    );
+    const res = await connect(await cookiesFor(1), { refresh: false });
     expect(where(res)).toBe(`${ORIGIN}/app?drive=error`);
   });
 
@@ -217,23 +214,19 @@ describe('completeDriveConnect', () => {
   });
 
   it('will not attach Drive to the account of a session that was ended', async () => {
-    await signIn(world, { epoch: 1 });
+    await signIn(world);
+    const cookies = await cookiesFor(1);
+    world.raw.prepare('DELETE FROM session').run();
     driveAnswers();
-    const res = await connect({
-      [SESSION_COOKIE]: await sessionTokenFor({ id: 1 }, { ep: 0 }),
-    });
+    const res = await connect(cookies);
     expect(where(res)).toBe(`${ORIGIN}${SIGN_IN_FAILED_PATH}`);
-    expect(
-      world.raw.prepare('SELECT refresh_token_enc AS t FROM users').get(),
-    ).toEqual({ t: null });
+    expect(sealedToken()).toBeNull();
   });
 
   it('clears the one-time cookies once the trip is over', async () => {
     await signIn(world);
     driveAnswers();
-    const res = await connect({
-      [SESSION_COOKIE]: await sessionTokenFor({ id: 1 }),
-    });
+    const res = await connect(await cookiesFor(1));
     expect(res.headers.get('set-cookie')).toContain('_oauth_state=;');
   });
 });

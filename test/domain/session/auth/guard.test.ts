@@ -7,40 +7,25 @@ import {
   jest,
 } from '@jest/globals';
 
-import { SESSION_COOKIE } from '@/domain/auth/app';
-import {
-  appRequest,
-  fakeCookies,
-  installEnv,
-  jar,
-  tokenFor,
-} from '../../auth/auth-test-kit';
-import { aUser } from '../../../fixtures/user';
+import { appRequest, fakeHeaders } from '../../auth/auth-test-kit';
+import { openWorld, signIn } from '../../../app/api/world';
+import type { World } from '../../../app/api/world';
 
 // eslint-disable-next-line tslop/no-module-mocking -- next/headers is a framework module the code under test imports directly, and it only works inside a Next request
-jest.unstable_mockModule('next/headers', () => ({ cookies: fakeCookies }));
-
-const getUserById = jest.fn(async (id: number) =>
-  id === 1 ? aUser({ id, email: 'a@b.com', session_epoch: 0 }) : undefined,
-);
-
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/auth/store is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/auth/store', () => ({
-  getUserById,
-  getSessionEpoch: async () => 0,
-}));
+jest.unstable_mockModule('next/headers', () => ({ headers: fakeHeaders }));
 
 const { crossSiteRefusal, requireSignedIn } =
   await import('@/domain/session/auth');
 
-let restore: () => void;
+let world: World;
 
 beforeEach(() => {
-  jar.clear();
-  restore = installEnv();
+  world = openWorld();
 });
 
-afterEach(() => restore());
+afterEach(async () => {
+  await world.close();
+});
 
 describe('crossSiteRefusal', () => {
   it('lets a request from our own pages through', () => {
@@ -74,7 +59,7 @@ describe('crossSiteRefusal', () => {
 
 describe('requireSignedIn', () => {
   it('gives the signed-in person', async () => {
-    jar.set(SESSION_COOKIE, await tokenFor({ id: 1 }, { ep: 0 }));
+    await signIn(world, { id: 1 });
     const caller = await requireSignedIn(appRequest('DELETE', '/x'));
     expect(caller.ok && caller.user.id).toBe(1);
   });
@@ -91,14 +76,15 @@ describe('requireSignedIn', () => {
     }
   });
 
-  it('answers 401 for a session whose account is gone', async () => {
-    jar.set(SESSION_COOKIE, await tokenFor({ id: 2 }));
+  it('answers 401 once the session has been ended', async () => {
+    await signIn(world, { id: 2 });
+    world.raw.prepare('DELETE FROM session').run();
     const caller = await requireSignedIn(appRequest('DELETE', '/x'));
     expect(caller.ok).toBe(false);
   });
 
   it('answers 403 first for a request from another site', async () => {
-    jar.set(SESSION_COOKIE, await tokenFor({ id: 1 }, { ep: 0 }));
+    await signIn(world, { id: 1 });
     const caller = await requireSignedIn(
       appRequest('DELETE', '/x', {
         headers: { 'sec-fetch-site': 'cross-site' },

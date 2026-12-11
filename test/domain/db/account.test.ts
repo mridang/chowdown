@@ -106,6 +106,29 @@ describe('deleteAccountData', () => {
     expect(countFor(made, table, 2)).toBe(1);
   });
 
+  it("removes the person's sign-in identity and its sessions, and keeps the other's", async () => {
+    const made = seeded();
+    for (const id of [1, 2]) {
+      made.raw
+        .prepare(
+          "INSERT INTO user (id, name, email, email_verified, created_at, updated_at, app_user_id) VALUES (?, 'n', ?, 1, 0, 0, ?)",
+        )
+        .run(`auth-${id}`, `${id}@example.com`, id);
+      made.raw
+        .prepare(
+          'INSERT INTO session (id, expires_at, token, created_at, updated_at, user_id) VALUES (?, 0, ?, 0, 0, ?)',
+        )
+        .run(`s-${id}`, `token-${id}`, `auth-${id}`);
+    }
+    await deleteAccountData(made.db, 1);
+    expect(made.raw.prepare('SELECT id FROM user ORDER BY id').all()).toEqual([
+      { id: 'auth-2' },
+    ]);
+    expect(
+      made.raw.prepare('SELECT id FROM session ORDER BY id').all(),
+    ).toEqual([{ id: 's-2' }]);
+  });
+
   it('does nothing, and does not fail, for an account that does not exist', async () => {
     const made = seeded();
     await deleteAccountData(made.db, 99);

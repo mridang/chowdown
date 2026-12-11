@@ -1,7 +1,6 @@
 import { jest } from '@jest/globals';
 import { NextRequest, NextResponse } from 'next/server';
 
-import { SessionTokens } from '@/domain/session';
 import {
   installCloudflareContext,
   sqliteD1,
@@ -22,15 +21,16 @@ export const SESSION_SECRET = 'test-session-secret-value-0123456789';
 export const jar = new Map<string, string>();
 
 /**
- * Stands in for Next's `cookies()`: answers from {@link jar}. Mock
- * `next/headers` with it before importing code that reads the session.
+ * Stands in for Next's `headers()`: the request headers a test "browser" sends,
+ * carrying whatever is in {@link jar} as its cookie. Mock `next/headers` with it
+ * before importing code that reads the session.
  */
-export const fakeCookies = async () => ({
-  get: (name: string) => {
-    const value = jar.get(name);
-    return value === undefined ? undefined : { name, value };
-  },
-});
+export const fakeHeaders = async (): Promise<Headers> => {
+  const cookie = Array.from(jar, ([name, value]) => `${name}=${value}`).join(
+    '; ',
+  );
+  return new Headers(cookie ? { cookie } : {});
+};
 
 /**
  * Make `env` the Worker environment the code under test finds (there is no
@@ -50,19 +50,6 @@ function signInEnv() {
     GOOGLE_OAUTH_CLIENT_ID: 'client-id',
     GOOGLE_OAUTH_CLIENT_SECRET: 'client-secret',
   };
-}
-
-/** A signed session token for a person, optionally under a given epoch or expiry. */
-export async function tokenFor(
-  user: Readonly<{ id: number; email?: string }>,
-  options: Readonly<{ ep?: number; exp?: number; secret?: string }> = {},
-): Promise<string> {
-  const { secret, ...claims } = options;
-  return new SessionTokens(secret ?? SESSION_SECRET).create({
-    uid: user.id,
-    email: user.email ?? 'a@b.com',
-    ...claims,
-  });
 }
 
 /** A request to the app at `path`, as the browser would send it, carrying whatever is in {@link jar}. */

@@ -10,12 +10,11 @@
 
 import { redirect } from 'next/navigation';
 
-import { ENDED_SESSION_PATH, driveHint } from '@/domain/auth/app';
+import { ENDED_SESSION_PATH } from '@/domain/auth/app';
 import { getSession } from '@/domain/session/auth';
 import {
   DriveNotConnectedError,
   isDriveConnected,
-  sessionHintStale,
   wasDriveConnected,
 } from '@/domain/auth/drive-access';
 import { sessionIsCurrent } from '@/domain/session';
@@ -207,13 +206,6 @@ export async function loadCollection(
   ) {
     // Top up missing embeddings (bounded per visit) so "find similar" fills in.
     deps.background(backfillIfFree(deps, db, session.uid));
-  }
-  if (sessionHintStale(driveHint(session), status.connected)) {
-    // The header's idea of the Drive connection (kept in the session) is out of
-    // date: Google revoked it, it was made on another device, or the cookie
-    // predates the hint. A cookie can only be changed by a route, so go through
-    // one and come straight back.
-    deps.redirect(`/auth/refresh?returnTo=${encodeURIComponent(returnTo)}`);
   }
   return {
     recipes,

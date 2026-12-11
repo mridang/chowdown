@@ -1,165 +1,138 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from '@jest/globals';
 
-import { LANDING_PATH, SESSION_COOKIE, sessionClaims } from '@/domain/auth/app';
-import { installFakeTracing } from '../../fixtures/observability/fake-tracing';
-import { aUser } from '../../fixtures/user';
-import { fakeEnv } from '../../fixtures/env';
-import { SESSION_SECRET, appRequest } from './auth-test-kit';
-import type { User } from '@/domain/db/users';
+import { GOOGLE_CALLBACK_PATH, SIGN_IN_FAILED_PATH } from '@/domain/auth/app';
+import { googleRedirectUri } from '@/domain/auth/better-auth';
+import { SITE_URL } from '@/domain/site';
+import { openWorld } from '../../app/api/world';
+import { fakeHeaders, jar, appRequest } from './auth-test-kit';
+import {
+  insertUser,
+  signedSessionFor,
+  SESSION_COOKIE_NAME,
+} from './session-fixture';
+import type { World } from '../../app/api/world';
 
-const SESSION_SECRET_2 = /SESSION_SECRET/u;
-const EMAIL = /email/u;
+// eslint-disable-next-line tslop/no-module-mocking -- next/headers is a framework module the code under test imports directly, and it only works inside a Next request
+jest.unstable_mockModule('next/headers', () => ({ headers: fakeHeaders }));
 
-const tracing = installFakeTracing();
-
-const person = aUser({
-  id: 4,
-  email: 'ada@example.com',
-  name: 'Ada',
-  picture: null,
-  session_epoch: 2,
-  refresh_token_enc: null,
-  recipes_folder_id: null,
-});
-
-const upsertGoogleUser = jest
-  .fn<(profile: unknown) => Promise<User>>()
-  .mockResolvedValue(person);
-const afterSignIn = jest
-  .fn<(user: unknown) => Promise<void>>()
-  .mockResolvedValue();
-
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/auth/store is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/auth/store', () => ({
-  upsertGoogleUser,
-  // Importing core/auth via its barrel now also loads the current-user lookup,
-  // which reads these; sign-in never calls them, so stubs keep the shape whole.
-  getUserById: jest.fn(async () => person),
-  getSessionEpoch: jest.fn(async () => 0),
-}));
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/auth/hooks is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/auth/hooks', () => ({
-  afterSignIn,
-  OTHER_FLOWS: {},
-}));
-
-const { completeSignIn, missingSignInSettings } =
+const { callbackRequest, finishSignIn, missingSignInSettings, startSignIn } =
   await import('@/domain/auth/sign-in');
-const { SessionTokens } = await import('@/domain/session');
 
-const env = (overrides: Record<string, string | null> = {}) =>
-  fakeEnv({
-    SESSION_SECRET,
-    GOOGLE_OAUTH_CLIENT_ID: 'id',
-    GOOGLE_OAUTH_CLIENT_SECRET: 'secret',
-    ...overrides,
-  });
-
-const context = (overrides: Record<string, unknown> = {}) => ({
-  request: appRequest('GET', '/auth/callback'),
-  env: env(),
-  origin: 'https://app.test',
-  // eslint-disable-next-line sonarjs/no-undefined-assignment -- the key must be present with the value undefined, because the test is about an absent value and null means something else
-  returnTo: undefined,
-  ...overrides,
-});
+let world: World;
 
 beforeEach(() => {
-  tracing.reset();
-  upsertGoogleUser.mockClear();
-  afterSignIn.mockClear();
+  world = openWorld();
+});
+
+afterEach(async () => {
+  await world.close();
+});
+
+describe('googleRedirectUri', () => {
+  it('is the one callback path the app serves, on the site', () => {
+    expect(googleRedirectUri(SITE_URL)).toBe(
+      `${SITE_URL}${GOOGLE_CALLBACK_PATH}`,
+    );
+    expect(GOOGLE_CALLBACK_PATH).toBe('/auth/callback');
+  });
 });
 
 describe('missingSignInSettings', () => {
-  it('is empty when everything is set', () => {
-    expect(missingSignInSettings(env())).toEqual([]);
+  it('names each sign-in setting that is not set, and never a value', () => {
+    expect(
+      missingSignInSettings({
+        GOOGLE_OAUTH_CLIENT_ID: 'id',
+        GOOGLE_OAUTH_CLIENT_SECRET: '',
+      } as unknown as CloudflareEnv),
+    ).toEqual(['GOOGLE_OAUTH_CLIENT_SECRET', 'SESSION_SECRET']);
   });
 
-  it('names what is missing, in a fixed order, and treats empty as missing', () => {
+  it('is empty when all of them are set', () => {
     expect(
-      missingSignInSettings(
-        env({
-          GOOGLE_OAUTH_CLIENT_ID: null,
-          GOOGLE_OAUTH_CLIENT_SECRET: '',
-          SESSION_SECRET: null,
-        }),
-      ),
-    ).toEqual([
-      'GOOGLE_OAUTH_CLIENT_ID',
-      'GOOGLE_OAUTH_CLIENT_SECRET',
-      'SESSION_SECRET',
-    ]);
+      missingSignInSettings({
+        GOOGLE_OAUTH_CLIENT_ID: 'id',
+        GOOGLE_OAUTH_CLIENT_SECRET: 'secret',
+        SESSION_SECRET: 'session',
+      } as unknown as CloudflareEnv),
+    ).toEqual([]);
   });
 });
 
-describe('completeSignIn — error context', () => {
-  it('names the person by their internal number only', async () => {
-    await completeSignIn(context(), {
-      sub: 'g1',
-      email: 'ada@example.com',
-      name: 'Ada',
-    });
-    expect(tracing.attributes).toEqual({ 'user.id': 4 });
-  });
-
-  it('names nobody when the sign-in fails', async () => {
-    await expect(completeSignIn(context(), { sub: 'g1' })).rejects.toThrow();
-    expect(tracing.attributes).toEqual({});
+describe('callbackRequest', () => {
+  it('maps Google’s callback onto Better Auth’s Google callback, keeping the query', async () => {
+    const mapped = callbackRequest(
+      new Request(`${SITE_URL}${GOOGLE_CALLBACK_PATH}?code=c&state=s`),
+    );
+    expect(new URL(mapped.url).pathname).toBe('/api/auth/callback/google');
+    expect(new URL(mapped.url).search).toBe('?code=c&state=s');
   });
 });
 
-describe('completeSignIn', () => {
-  it('records the person, runs the hook and issues the session on the way to the landing page', async () => {
-    const res = await completeSignIn(context(), {
-      sub: 'g1',
-      email: 'ada@example.com',
-      name: 'Ada',
-    });
-    expect(res.headers.get('location')).toBe(`https://app.test${LANDING_PATH}`);
-    expect(upsertGoogleUser).toHaveBeenCalledWith({
-      sub: 'g1',
-      email: 'ada@example.com',
-      name: 'Ada',
-    });
-    expect(afterSignIn).toHaveBeenCalledWith(person);
-    expect(
-      await new SessionTokens(SESSION_SECRET).verify(
-        res.cookies.get(SESSION_COOKIE)?.value ?? '',
-      ),
-    ).toMatchObject({ uid: 4, ep: 2, ...sessionClaims(person) });
-  });
-
-  it('lands on the returnTo it is given', async () => {
-    const res = await completeSignIn(context({ returnTo: '/x/y' }), {
-      sub: 'g1',
-      email: 'ada@example.com',
-    });
-    expect(res.headers.get('location')).toBe('https://app.test/x/y');
-  });
-
-  it('is not Secure over plain http (local development)', async () => {
-    const res = await completeSignIn(
-      context({ origin: 'http://localhost:3737' }),
-      { sub: 'g1', email: 'ada@example.com' },
+describe('startSignIn', () => {
+  it('redirects to Google with the registered callback address', async () => {
+    const res = await startSignIn(appRequest('GET', '/auth/login'));
+    const location = new URL(res.headers.get('location') ?? '');
+    expect(location.origin).toBe('https://accounts.google.com');
+    expect(location.searchParams.get('redirect_uri')).toBe(
+      `${SITE_URL}${GOOGLE_CALLBACK_PATH}`,
     );
-    expect(res.cookies.get(SESSION_COOKIE)?.secure).toBe(false);
   });
 
-  it('refuses a Google account with no email address, recording nothing', async () => {
-    await expect(completeSignIn(context(), { sub: 'g1' })).rejects.toThrow(
-      EMAIL,
+  it('refuses with a problem naming the missing settings, and no value', async () => {
+    const installed = Reflect.get(
+      globalThis,
+      Symbol.for('__cloudflare-context__'),
+    ) as { env: Record<string, unknown> };
+    const saved = installed.env['GOOGLE_OAUTH_CLIENT_ID'];
+    installed.env['GOOGLE_OAUTH_CLIENT_ID'] = '';
+    try {
+      const res = await startSignIn(appRequest('GET', '/auth/login'));
+      expect(res.status).toBe(503);
+      expect(await res.json()).toMatchObject({
+        type: '/problems/not-configured',
+        detail:
+          'Sign-in is not set up on this server. Missing: GOOGLE_OAUTH_CLIENT_ID.',
+      });
+    } finally {
+      installed.env['GOOGLE_OAUTH_CLIENT_ID'] = saved;
+    }
+  });
+});
+
+describe('finishSignIn', () => {
+  it('refreshes the person’s profile from the session the sign-in made', async () => {
+    insertUser(world.raw, { id: 5, email: 'old@b.com' });
+    const cookie = await signedSessionFor(world.raw, 5, 'new@b.com');
+    const answer = new Response(null, {
+      headers: { 'set-cookie': `${SESSION_COOKIE_NAME}=${cookie}; Path=/` },
+    });
+    const same = await finishSignIn(answer, 'https://app.test');
+    expect(same).toBe(answer);
+    const row = world.raw.prepare('SELECT email FROM users WHERE id = 5').get();
+    expect(row?.['email']).toBe('new@b.com');
+  });
+
+  it('sends Better Auth’s own error page to the app’s sign-in failure instead', async () => {
+    const answer = new Response(null, {
+      status: 302,
+      headers: { location: `${SITE_URL}/api/auth/error?error=state_mismatch` },
+    });
+    const res = await finishSignIn(answer, 'https://app.test');
+    expect(res.headers.get('location')).toBe(
+      `https://app.test${SIGN_IN_FAILED_PATH}`,
     );
-    expect(upsertGoogleUser).not.toHaveBeenCalled();
   });
 
-  it('fails closed without a session secret, recording nobody', async () => {
-    await expect(
-      completeSignIn(context({ env: env({ SESSION_SECRET: null }) }), {
-        sub: 'g1',
-        email: 'ada@example.com',
-      }),
-    ).rejects.toThrow(SESSION_SECRET_2);
-    expect(upsertGoogleUser).not.toHaveBeenCalled();
-    expect(afterSignIn).not.toHaveBeenCalled();
+  it('answers the sign-in unchanged when it made no session', async () => {
+    const answer = new Response(null, { status: 302 });
+    expect(await finishSignIn(answer, 'https://app.test')).toBe(answer);
+    expect(jar.size).toBe(0);
   });
 });

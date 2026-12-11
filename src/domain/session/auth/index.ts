@@ -1,17 +1,18 @@
 /**
  * @packageDocumentation
  *
- * The framework-tier auth bindings: resolving the current user, reading and
- * writing the session cookie and the OAuth flow cookies, the sign-out guard,
- * and the GoogleAuthKit that composes a Google sign-in.
+ * The framework-tier session bindings: resolving the current user from the
+ * person's Better Auth session, the sign-out guard, and the flow cookies a
+ * Drive round trip leaves behind.
  */
 export {
   getCurrentUser,
   getLiveSessionUid,
   getSession,
   getSessionUid,
+  signedInFrom,
+  type SignedIn,
 } from '@/domain/session/auth/current-user';
-export { setSessionCookie } from '@/domain/session/auth/session-cookie';
 export {
   finishFlow,
   startFlowCookies,
@@ -22,7 +23,3 @@ export {
   requireSignedIn,
   type Caller,
 } from '@/domain/session/auth/guard';
-export {
-  GoogleAuthKit,
-  type GoogleAuthKitConfig,
-} from '@/domain/session/auth/google-auth-kit';
