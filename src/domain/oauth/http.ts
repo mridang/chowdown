@@ -46,6 +46,26 @@ export function preflight(): Response {
 }
 
 /**
+ * The same answer with the CORS headers added. Better Auth answers the token,
+ * revoke and registration endpoints without them, so a browser-based assistant
+ * could not read the reply. The status, body and other headers pass through.
+ *
+ * @param answer - the answer to open to browsers
+ * @returns a new response carrying the CORS headers
+ */
+export function withCors(answer: Response): Response {
+  const cors = new Set(
+    Object.keys(CORS_HEADERS).map((name) => name.toLowerCase()),
+  );
+  const kept = [...answer.headers].filter(([name]) => !cors.has(name));
+  return new Response(answer.body, {
+    status: answer.status,
+    statusText: answer.statusText,
+    headers: [...kept, ...Object.entries(CORS_HEADERS)],
+  });
+}
+
+/**
  * A JSON response that must never be cached or stored. RFC 6749 §5.1 asks for
  * both `Cache-Control: no-store` and `Pragma: no-cache` on token responses (the
  * second is for HTTP/1.0 caches), so every response here carries both.

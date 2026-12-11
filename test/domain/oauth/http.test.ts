@@ -5,6 +5,7 @@ import {
   bearerToken,
   noStoreJson,
   preflight,
+  withCors,
 } from '@/domain/oauth';
 
 const withAuth = (value?: string) =>
@@ -85,6 +86,22 @@ describe('preflight', () => {
     expect(response.headers.get('access-control-allow-headers')).toBe(
       CORS_HEADERS['Access-Control-Allow-Headers'],
     );
+  });
+});
+
+describe('withCors', () => {
+  it('adds the CORS headers and keeps the status, body and other headers', async () => {
+    const answer = withCors(
+      new Response('{"a":1}', {
+        status: 400,
+        headers: { 'content-type': 'application/json', 'x-kept': 'yes' },
+      }),
+    );
+    expect(answer.status).toBe(400);
+    expect(answer.headers.get('access-control-allow-origin')).toBe('*');
+    expect(answer.headers.get('x-kept')).toBe('yes');
+    expect(answer.headers.get('content-type')).toBe('application/json');
+    expect(await answer.text()).toBe('{"a":1}');
   });
 });
 

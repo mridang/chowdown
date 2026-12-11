@@ -27,9 +27,15 @@ export function resourceUri(origin: string): string {
   return `${origin}${MCP_PATH}`;
 }
 
-/** The authorization server's issuer identifier. */
+/** Where Better Auth serves the authorization server (its base path). */
+export const AUTHORIZATION_SERVER_PATH = '/api/auth';
+
+/**
+ * The authorization server's issuer identifier: the address Better Auth puts in
+ * its metadata and in the `iss` of every redirect, so the two must match.
+ */
 export function issuerOf(origin: string): string {
-  return origin;
+  return `${origin}${AUTHORIZATION_SERVER_PATH}`;
 }
 
 /** A path without its trailing slashes. */

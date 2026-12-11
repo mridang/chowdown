@@ -11,6 +11,7 @@ export {
   CORS_HEADERS,
   noStoreJson,
   preflight,
+  withCors,
 } from '@/domain/oauth/http';
 export {
   clientIdentity,

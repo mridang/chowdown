@@ -334,6 +334,36 @@ SELECT
   1
 FROM oauth_clients c;
 
+-- The MCP resource, as Better Auth seeds it on first use, and every carried
+-- client linked to it. Better Auth refuses a client that is not linked to the
+-- resource it asks for (`enforcePerClientResources` is on by default) with
+-- `invalid_target`, and the link is written only when a client registers, so
+-- without these rows no carried client could authorize. The seed later finds
+-- the identifier present and leaves the row alone.
+INSERT INTO oauth_resource (
+  id, identifier, name, disabled, dpop_bound_access_tokens_required,
+  created_at, updated_at, policy_version
+)
+VALUES (
+  'chowdown-mcp-resource',
+  'https://chowdown.apps.mrida.ng/mcp',
+  'https://chowdown.apps.mrida.ng/mcp',
+  0,
+  0,
+  CAST(round((julianday('now') - 2440587.5) * 86400000) AS INTEGER),
+  CAST(round((julianday('now') - 2440587.5) * 86400000) AS INTEGER),
+  1
+);
+
+INSERT INTO oauth_client_resource (id, client_id, resource_id, metadata, created_at)
+SELECT
+  'mcp-' || c.client_id,
+  c.client_id,
+  'https://chowdown.apps.mrida.ng/mcp',
+  NULL,
+  c.created_at
+FROM oauth_client c;
+
 -- Each person's live approvals, one per client: the newest grant of each pair
 -- of person and client. Revoked grants stay revoked, and a grant whose client
 -- or person is not carried is left out, so no foreign key is broken.

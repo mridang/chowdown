@@ -3,6 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   isOurResource,
   isProtectedResourcePath,
+  issuerOf,
   protectedResourceMetadata,
   resourceUri,
   wwwAuthenticate,
@@ -55,10 +56,11 @@ describe('isProtectedResourcePath', () => {
 });
 
 describe('protectedResourceMetadata', () => {
-  it('points at this origin as its own authorization server', () => {
+  it('names as its authorization server the issuer Better Auth puts in its metadata', () => {
     const metadata = protectedResourceMetadata(ORIGIN);
     expect(metadata.resource).toBe(`${ORIGIN}/mcp`);
-    expect(metadata.authorization_servers).toEqual([ORIGIN]);
+    expect(metadata.authorization_servers).toEqual([`${ORIGIN}/api/auth`]);
+    expect(metadata.authorization_servers).toEqual([issuerOf(ORIGIN)]);
     expect(metadata.bearer_methods_supported).toEqual(['header']);
   });
 });

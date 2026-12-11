@@ -11,13 +11,16 @@ const MIGRATION = '0022_better_auth.sql';
  * A database as it is when 0022 runs: one person from before Better Auth, with
  * the migration applied to it afterwards, as D1 applies it.
  */
-function migratedWithOnePerson() {
+const MCP_RESOURCE = 'https://chowdown.apps.mrida.ng/mcp';
+
+function migratedWithOnePerson(before = '') {
   const earlier = APP_MIGRATIONS.slice(0, APP_MIGRATIONS.indexOf(MIGRATION));
   const made = sqliteDatabase(...earlier);
   made.raw.exec(`
     INSERT INTO users (id, google_sub, email, name, created_at, updated_at)
     VALUES (7, 'sub-7', 'Ann@Example.com', 'Ann', '2026-01-02T03:04:05.000Z', '2026-01-02T03:04:05.000Z');
   `);
+  made.raw.exec(before);
   made.raw.exec(migrationSql(MIGRATION));
   return made;
 }
@@ -42,6 +45,21 @@ function countOf(
 }
 
 describe('the Better Auth instance', () => {
+  it('links every carried client to the MCP resource, so it can authorize', () => {
+    const made = migratedWithOnePerson(`
+      INSERT INTO oauth_clients (client_id, kind, client_name, redirect_uris, created_at)
+      VALUES ('carried-client', 'dcr', 'Carried', '["https://client.example/cb"]', '2026-01-01T00:00:00.000Z');
+    `);
+    expect(
+      made.raw.prepare('SELECT identifier FROM oauth_resource').all(),
+    ).toEqual([{ identifier: MCP_RESOURCE }]);
+    expect(
+      made.raw
+        .prepare('SELECT client_id, resource_id FROM oauth_client_resource')
+        .all(),
+    ).toEqual([{ client_id: 'carried-client', resource_id: MCP_RESOURCE }]);
+  });
+
   it('finds a backfilled person by their Google subject and links them to their users row', async () => {
     const made = migratedWithOnePerson();
     const context = await contextOver(made.db);
