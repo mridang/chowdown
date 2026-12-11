@@ -12,6 +12,7 @@ import {
   SIGN_IN_FAILED_PATH,
   STATE_COOKIE,
 } from '@/domain/auth/app';
+// eslint-disable-next-line unicorn/no-keyword-prefix -- the name is exported from its module and used by other modules
 import { newState } from '@/domain/web-security';
 import { SITE_URL } from '@/domain/site';
 import { answerFetch } from '../../../domain/auth/auth-test-kit';

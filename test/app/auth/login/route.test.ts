@@ -31,17 +31,12 @@ describe('GET /auth/login', () => {
   });
 
   it('refuses with a problem when the server is not set up for sign-in', async () => {
-    const installed = Reflect.get(
-      globalThis,
-      Symbol.for('__cloudflare-context__'),
-    ) as { env: Record<string, unknown> };
-    const saved = installed.env['SESSION_SECRET'];
-    installed.env['SESSION_SECRET'] = '';
+    const blank = openWorld({ SESSION_SECRET: '' });
     try {
       const res = await GET(appRequest('GET', '/auth/login'));
       expect(res.status).toBe(503);
     } finally {
-      installed.env['SESSION_SECRET'] = saved;
+      await blank.close();
     }
   });
 });

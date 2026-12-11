@@ -70,7 +70,8 @@ describe('getCurrentUser', () => {
 
   it('is the person the session names', async () => {
     await signIn(world, { id: 1, email: 'ada@b.com' });
-    expect((await getCurrentUser())?.email).toBe('ada@b.com');
+    const current = await getCurrentUser();
+    expect(current?.email).toBe('ada@b.com');
   });
 
   it('is null once the session has been deleted (ended on any device)', async () => {

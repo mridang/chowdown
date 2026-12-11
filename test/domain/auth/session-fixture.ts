@@ -61,7 +61,7 @@ async function signature(value: string, secret: string): Promise<string> {
   const bytes = new Uint8Array(
     await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(value)),
   );
-  return btoa(String.fromCharCode(...bytes));
+  return btoa(String.fromCodePoint(...bytes));
 }
 
 /**
@@ -94,9 +94,6 @@ export async function signedSessionFor(
     .run(`google:sub-${appUserId}`, `sub-${appUserId}`, authId, now, now);
   const context = await appAuth().$context;
   const created = await context.internalAdapter.createSession(authId);
-  if (!created) {
-    throw new Error('the test session was not created');
-  }
   const token = created.token;
   return encodeURIComponent(
     `${token}.${await signature(token, SESSION_SECRET)}`,

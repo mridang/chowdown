@@ -88,10 +88,12 @@ async function connect(
 }
 
 /** The stored refresh token, sealed, or null when there is none. */
-function sealedToken(): unknown {
-  return world.raw.prepare('SELECT refresh_token_enc AS t FROM users').get()?.[
-    't'
-  ];
+function sealedToken(): string | null {
+  const row = world.raw
+    .prepare('SELECT refresh_token_enc AS t FROM users')
+    .get();
+  const value = row?.['t'];
+  return typeof value === 'string' ? value : null;
 }
 
 describe('completeDriveConnect — error context', () => {

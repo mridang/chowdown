@@ -22,7 +22,8 @@ afterEach(async () => {
 describe('the users store', () => {
   it('loads a person by id, and nobody for an unknown id', async () => {
     insertUser(world.raw, { id: 3, email: 'ada@b.com' });
-    expect((await getUserById(3))?.email).toBe('ada@b.com');
+    const ada = await getUserById(3);
+    expect(ada?.email).toBe('ada@b.com');
     expect(await getUserById(99)).toBeUndefined();
   });
 

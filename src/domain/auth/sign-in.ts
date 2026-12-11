@@ -31,7 +31,14 @@ import { logError } from '@/utils/log';
  * @param env - the Worker's settings
  * @returns the names that are missing
  */
-export function missingSignInSettings(env: CloudflareEnv): string[] {
+export function missingSignInSettings(
+  env: Partial<
+    Pick<
+      CloudflareEnv,
+      'GOOGLE_OAUTH_CLIENT_ID' | 'GOOGLE_OAUTH_CLIENT_SECRET' | 'SESSION_SECRET'
+    >
+  >,
+): string[] {
   const required: ReadonlyArray<readonly [string, string | undefined]> = [
     ['GOOGLE_OAUTH_CLIENT_ID', env.GOOGLE_OAUTH_CLIENT_ID],
     ['GOOGLE_OAUTH_CLIENT_SECRET', env.GOOGLE_OAUTH_CLIENT_SECRET],

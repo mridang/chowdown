@@ -35,10 +35,12 @@ export interface World {
 }
 
 /** Open a world: a fresh in-memory database with every migration, no browser cookies. */
-export function openWorld(): World {
+export function openWorld(
+  overrides: Readonly<Record<string, unknown>> = {},
+): World {
   jar.clear();
   const made = sqliteD1(...APP_MIGRATIONS);
-  const env = testEnv();
+  const env = { ...testEnv(), ...overrides };
   const restore = installCloudflareContext(made.d1, env);
   return {
     raw: made.raw,

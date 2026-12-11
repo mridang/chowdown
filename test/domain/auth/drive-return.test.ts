@@ -13,6 +13,7 @@ import {
   STATE_COOKIE,
 } from '@/domain/auth/app';
 import { DRIVE_SCOPE } from '@/domain/auth/drive-oauth';
+// eslint-disable-next-line unicorn/no-keyword-prefix -- the name is exported from its module and used by other modules
 import { newState } from '@/domain/web-security';
 import { installFakeTracing } from '../../fixtures/observability/fake-tracing';
 import { ORIGIN, nextRequest, openWorld, signIn } from '../../app/api/world';
@@ -37,7 +38,7 @@ afterEach(async () => world.close());
 const json = (value: unknown, status = 200) => Response.json(value, { status });
 
 /** A callback from Google, with its query and the cookies the round trip left. */
-function callback(
+function driveCallback(
   query: Record<string, string>,
   cookies: Record<string, string>,
 ) {
@@ -49,28 +50,32 @@ describe('isDriveReturn', () => {
   it('is true for a Drive state that matches the one-time cookie', () => {
     const state = newState('drive');
     expect(
-      isDriveReturn(callback({ state, code: 'c' }, { [STATE_COOKIE]: state })),
+      isDriveReturn(
+        driveCallback({ state, code: 'c' }, { [STATE_COOKIE]: state }),
+      ),
     ).toBe(true);
   });
 
   it('is false for a state that does not match the cookie', () => {
     const state = newState('drive');
     expect(
-      isDriveReturn(callback({ state }, { [STATE_COOKIE]: newState('drive') })),
+      isDriveReturn(
+        driveCallback({ state }, { [STATE_COOKIE]: newState('drive') }),
+      ),
     ).toBe(false);
   });
 
   it('is false when there is no cookie, as for a sign-in', () => {
-    expect(isDriveReturn(callback({ state: newState('drive') }, {}))).toBe(
+    expect(isDriveReturn(driveCallback({ state: newState('drive') }, {}))).toBe(
       false,
     );
   });
 
   it('is false for a state made for some other ask', () => {
     const state = newState('other');
-    expect(isDriveReturn(callback({ state }, { [STATE_COOKIE]: state }))).toBe(
-      false,
-    );
+    expect(
+      isDriveReturn(driveCallback({ state }, { [STATE_COOKIE]: state })),
+    ).toBe(false);
   });
 });
 
@@ -78,7 +83,10 @@ describe('finishDriveReturn', () => {
   it('sends a Drive round trip the person refused back with the denied flag', async () => {
     const state = newState('drive');
     const res = await finishDriveReturn(
-      callback({ state, error: 'access_denied' }, { [STATE_COOKIE]: state }),
+      driveCallback(
+        { state, error: 'access_denied' },
+        { [STATE_COOKIE]: state },
+      ),
     );
     expect(res.headers.get('location')).toBe(`${ORIGIN}/app?drive=denied`);
   });
@@ -86,7 +94,7 @@ describe('finishDriveReturn', () => {
   it('answers error when Google sent back no code and no reason', async () => {
     const state = newState('drive');
     const res = await finishDriveReturn(
-      callback({ state }, { [STATE_COOKIE]: state }),
+      driveCallback({ state }, { [STATE_COOKIE]: state }),
     );
     expect(res.headers.get('location')).toBe(`${ORIGIN}/app?drive=error`);
     expect(tracing.attributes['auth.failure']).toBe('no_code');
@@ -99,7 +107,7 @@ describe('finishDriveReturn', () => {
         json({ error: 'invalid_grant' }, 400),
     });
     const res = await finishDriveReturn(
-      callback({ state, code: 'bad' }, { [STATE_COOKIE]: state }),
+      driveCallback({ state, code: 'bad' }, { [STATE_COOKIE]: state }),
     );
     expect(res.headers.get('location')).toBe(`${ORIGIN}/app?drive=error`);
     expect(tracing.attributes['auth.failure']).toBe('token_exchange_failed');
@@ -112,7 +120,8 @@ describe('finishDriveReturn', () => {
     let exchanged = '';
     answerFetch({
       'https://oauth2.googleapis.com/token': (init) => {
-        exchanged = String(init?.body ?? '');
+        exchanged =
+          init?.body instanceof URLSearchParams ? init.body.toString() : '';
         return json({
           access_token: 'at',
           expires_in: 3599,
@@ -126,7 +135,7 @@ describe('finishDriveReturn', () => {
         init?.method === 'POST' ? json({ id: 'folder' }) : json({ files: [] }),
     });
     const res = await finishDriveReturn(
-      callback(
+      driveCallback(
         { state, code: 'good' },
         {
           [STATE_COOKIE]: state,

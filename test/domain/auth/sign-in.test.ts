@@ -50,7 +50,7 @@ describe('missingSignInSettings', () => {
       missingSignInSettings({
         GOOGLE_OAUTH_CLIENT_ID: 'id',
         GOOGLE_OAUTH_CLIENT_SECRET: '',
-      } as unknown as CloudflareEnv),
+      }),
     ).toEqual(['GOOGLE_OAUTH_CLIENT_SECRET', 'SESSION_SECRET']);
   });
 
@@ -60,7 +60,7 @@ describe('missingSignInSettings', () => {
         GOOGLE_OAUTH_CLIENT_ID: 'id',
         GOOGLE_OAUTH_CLIENT_SECRET: 'secret',
         SESSION_SECRET: 'session',
-      } as unknown as CloudflareEnv),
+      }),
     ).toEqual([]);
   });
 });
@@ -86,12 +86,7 @@ describe('startSignIn', () => {
   });
 
   it('refuses with a problem naming the missing settings, and no value', async () => {
-    const installed = Reflect.get(
-      globalThis,
-      Symbol.for('__cloudflare-context__'),
-    ) as { env: Record<string, unknown> };
-    const saved = installed.env['GOOGLE_OAUTH_CLIENT_ID'];
-    installed.env['GOOGLE_OAUTH_CLIENT_ID'] = '';
+    const blank = openWorld({ GOOGLE_OAUTH_CLIENT_ID: '' });
     try {
       const res = await startSignIn(appRequest('GET', '/auth/login'));
       expect(res.status).toBe(503);
@@ -101,7 +96,7 @@ describe('startSignIn', () => {
           'Sign-in is not set up on this server. Missing: GOOGLE_OAUTH_CLIENT_ID.',
       });
     } finally {
-      installed.env['GOOGLE_OAUTH_CLIENT_ID'] = saved;
+      await blank.close();
     }
   });
 });
