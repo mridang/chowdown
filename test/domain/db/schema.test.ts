@@ -93,6 +93,8 @@ describe('migration 0022 (Better Auth)', () => {
       INSERT INTO rate_limits (key, window_start, count) VALUES ('k', 1, 1);
       INSERT INTO oauth_clients (client_id, kind, client_name, redirect_uris, created_at) VALUES ('c-1', 'dcr', 'App', '[]', '2026-01-05');
       INSERT INTO oauth_grants (id, user_id, client_id, scope, resource, created_at) VALUES ('g-1', 1, 'c-1', 'read', 'r', '2026-01-05');
+      INSERT INTO oauth_grants (id, user_id, client_id, scope, resource, created_at, revoked_at) VALUES ('g-2', 2, 'c-1', 'read write', 'r', '2026-01-05', '2026-01-06');
+      INSERT INTO oauth_grants (id, user_id, client_id, scope, resource, created_at) VALUES ('g-3', 1, 'c-missing', 'read', 'r', '2026-01-05');
       INSERT INTO oauth_codes (code_hash, client_id, user_id, redirect_uri, code_challenge, scope, resource, expires_at) VALUES ('h-1', 'c-1', 1, 'r', 'x', 'read', 'r', 1);
       INSERT INTO oauth_tokens (token_hash, kind, grant_id, expires_at) VALUES ('t-1', 'access', 'g-1', 1);
     `);
@@ -189,15 +191,110 @@ describe('migration 0022 (Better Auth)', () => {
     expect(raw.prepare('SELECT count(*) AS n FROM users').get()?.['n']).toBe(3);
   });
 
-  it('rolls back and changes nothing when two people share an email', () => {
+  it('keeps the lowest id of two emails that differ only in case, and gives the other a placeholder', () => {
     const raw = seededBefore();
     raw
       .prepare(
         "INSERT INTO users (id, google_sub, email, created_at, updated_at) VALUES (9, 'sub-9', 'ann@b.com', '2026-01-01', '2026-01-01')",
       )
       .run();
-    const before = snapshot(raw);
-    expect(() => migrate(raw)).toThrow();
-    expect(snapshot(raw)).toEqual(before);
+    migrate(raw);
+    expect(
+      raw
+        .prepare('SELECT app_user_id AS app, email FROM user ORDER BY app')
+        .all(),
+    ).toEqual([
+      { app: 1, email: 'ann@b.com' },
+      { app: 2, email: 'c@d.com' },
+      { app: 9, email: '9@duplicate.invalid' },
+    ]);
+  });
+
+  it('still signs in the placeholder person through their own Google account', () => {
+    const raw = seededBefore();
+    raw
+      .prepare(
+        "INSERT INTO users (id, google_sub, email, created_at, updated_at) VALUES (9, 'sub-9', 'ann@b.com', '2026-01-01', '2026-01-01')",
+      )
+      .run();
+    migrate(raw);
+    expect(
+      raw
+        .prepare(
+          "SELECT u.app_user_id AS app FROM account a JOIN user u ON u.id = a.user_id WHERE a.provider_id = 'google' AND a.account_id = 'sub-9'",
+        )
+        .get()?.['app'],
+    ).toBe(9);
+  });
+
+  it('reads an unreadable time as now, so no person is refused for it', () => {
+    const raw = seededBefore();
+    raw
+      .prepare(
+        "INSERT INTO users (id, google_sub, email, created_at, updated_at) VALUES (9, 'sub-9', 'x@y.com', 'not a date', 'not a date')",
+      )
+      .run();
+    migrate(raw);
+    const row = raw
+      .prepare(
+        "SELECT created_at AS created FROM user WHERE app_user_id = 9",
+      )
+      .get();
+    expect(Number(row?.['created'])).toBeGreaterThan(Date.parse('2026-01-01'));
+  });
+
+  it('carries each assistant under its own client id', () => {
+    const raw = seededBefore();
+    migrate(raw);
+    expect(
+      raw.prepare('SELECT client_id AS id FROM oauth_client').all(),
+    ).toEqual([{ id: 'c-1' }]);
+  });
+
+  it('carries a live approval as a consent with the same grant id, scopes and resource', () => {
+    const raw = seededBefore();
+    migrate(raw);
+    expect(
+      raw
+        .prepare(
+          'SELECT id, client_id, user_id, scopes, resources FROM oauth_consent ORDER BY id',
+        )
+        .all(),
+    ).toEqual([
+      {
+        id: 'g-1',
+        client_id: 'c-1',
+        user_id: '1',
+        scopes: '["read"]',
+        resources: '["r"]',
+      },
+    ]);
+  });
+
+  it('leaves out a revoked approval and an approval whose client was not carried', () => {
+    const raw = seededBefore();
+    migrate(raw);
+    const ids = raw
+      .prepare('SELECT id FROM oauth_consent')
+      .all()
+      .map((row) => row['id']);
+    expect(ids).not.toContain('g-2');
+    expect(ids).not.toContain('g-3');
+  });
+
+  it('keeps only the newest live approval of one person and one client', () => {
+    const raw = seededBefore();
+    raw
+      .prepare(
+        "INSERT INTO oauth_grants (id, user_id, client_id, scope, resource, created_at) VALUES ('g-4', 1, 'c-1', 'read write', 'r', '2026-02-01')",
+      )
+      .run();
+    migrate(raw);
+    expect(
+      raw
+        .prepare("SELECT id FROM oauth_consent WHERE user_id = '1'")
+        .all()
+        .map((row) => row['id']),
+    ).toEqual(['g-4']);
   });
 });

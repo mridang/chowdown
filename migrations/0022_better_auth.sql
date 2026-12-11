@@ -12,8 +12,23 @@
 -- Every existing person also gets a Better Auth `user` (linked to their
 -- `users` row by `app_user_id`, with the email lower-cased) and a Google
 -- `account` keyed by their Google subject, so signing in again finds them
--- rather than making a new person. The old OAuth tables are left in place; a
--- later migration drops them once no code reads them.
+-- rather than making a new person.
+--
+-- Two people can share an email, ignoring case: master kept them apart before
+-- the email was unique. The lowest `users.id` of each email keeps it; every
+-- other person gets the placeholder `<id>@duplicate.invalid`, which is never a
+-- real address, and their own account still signs them in.
+--
+-- Connected assistants keep working: each `oauth_clients` row becomes an
+-- `oauth_client` with the same `client_id`, and each live `oauth_grants` row
+-- becomes an `oauth_consent` with the same id (the connections API's
+-- `grant_id`). Old access and refresh tokens are stored as hashes, so they
+-- cannot be carried; an assistant asks for a new token once, and the saved
+-- consent means it does not ask the person again.
+--
+-- Times are the ISO text of the old rows, read as Julian days and converted to
+-- epoch milliseconds (Better Auth's timestamp_ms). A time that cannot be read
+-- becomes now, so no row is refused for its date.
 PRAGMA defer_foreign_keys = on;
 
 CREATE TABLE users_scratch AS SELECT * FROM users;
@@ -71,21 +86,24 @@ CREATE TABLE user (
   app_user_id INTEGER
 );
 
--- One sign-in user per existing person, and one Google account per person,
--- keyed by Google's subject. Two rows that share an email (ignoring case) fail
--- the unique constraint on `user.email`, which rolls the migration back.
+-- One sign-in user per existing person. The lowest id of each email keeps the
+-- address; any later person with the same address gets the placeholder.
 INSERT INTO user (id, name, email, email_verified, image, created_at, updated_at, app_user_id)
 SELECT
-  CAST(id AS TEXT),
-  COALESCE(name, email),
-  lower(email),
+  CAST(u.id AS TEXT),
+  coalesce(u.name, lower(u.email)),
+  CASE
+    WHEN u.id = (SELECT min(d.id) FROM users d WHERE lower(d.email) = lower(u.email))
+      THEN lower(u.email)
+    ELSE CAST(u.id AS TEXT) || '@duplicate.invalid'
+  END,
   1,
-  picture,
-  CAST(unixepoch(created_at) AS INTEGER) * 1000,
-  CAST(unixepoch(updated_at) AS INTEGER) * 1000,
-  id
-FROM users
-WHERE google_sub IS NOT NULL;
+  u.picture,
+  coalesce(CAST(round((julianday(u.created_at) - 2440587.5) * 86400000) AS INTEGER), CAST(round((julianday('now') - 2440587.5) * 86400000) AS INTEGER)),
+  coalesce(CAST(round((julianday(u.updated_at) - 2440587.5) * 86400000) AS INTEGER), CAST(round((julianday('now') - 2440587.5) * 86400000) AS INTEGER)),
+  u.id
+FROM users u
+WHERE u.google_sub IS NOT NULL;
 
 CREATE TABLE session (
   id TEXT PRIMARY KEY,
@@ -115,17 +133,18 @@ CREATE TABLE account (
   updated_at INTEGER NOT NULL
 );
 CREATE INDEX idx_account_user_id ON account (user_id);
+CREATE INDEX idx_account_provider ON account (provider_id, account_id);
 
 INSERT INTO account (id, account_id, provider_id, user_id, created_at, updated_at)
 SELECT
-  'google:' || google_sub,
-  google_sub,
+  'google:' || u.google_sub,
+  u.google_sub,
   'google',
-  CAST(id AS TEXT),
-  CAST(unixepoch(created_at) AS INTEGER) * 1000,
-  CAST(unixepoch(updated_at) AS INTEGER) * 1000
-FROM users
-WHERE google_sub IS NOT NULL;
+  CAST(u.id AS TEXT),
+  coalesce(CAST(round((julianday(u.created_at) - 2440587.5) * 86400000) AS INTEGER), CAST(round((julianday('now') - 2440587.5) * 86400000) AS INTEGER)),
+  coalesce(CAST(round((julianday(u.updated_at) - 2440587.5) * 86400000) AS INTEGER), CAST(round((julianday('now') - 2440587.5) * 86400000) AS INTEGER))
+FROM users u
+WHERE u.google_sub IS NOT NULL;
 
 CREATE TABLE verification (
   id TEXT PRIMARY KEY,
@@ -281,3 +300,68 @@ CREATE TABLE oauth_client_assertion (
   id TEXT PRIMARY KEY,
   expires_at INTEGER NOT NULL
 );
+
+-- Assistants that connected before this release keep their client id, so they
+-- do not register again. Old clients were public (PKCE only) or proved who they
+-- are with a private key published at `jwks_uri`; neither kept a secret, so
+-- `client_secret` stays empty. Old `redirect_uris` is already a JSON array.
+INSERT INTO oauth_client (
+  id, client_id, client_secret, disabled, skip_consent, subject_type, scopes,
+  user_id, created_at, updated_at, name, icon, redirect_uris,
+  token_endpoint_auth_method, jwks_uri, grant_types, response_types,
+  require_p_k_c_e
+)
+SELECT
+  c.client_id,
+  c.client_id,
+  NULL,
+  0,
+  0,
+  'public',
+  NULL,
+  NULL,
+  coalesce(CAST(round((julianday(c.created_at) - 2440587.5) * 86400000) AS INTEGER), CAST(round((julianday('now') - 2440587.5) * 86400000) AS INTEGER)),
+  coalesce(CAST(round((julianday(coalesce(c.fetched_at, c.created_at)) - 2440587.5) * 86400000) AS INTEGER), CAST(round((julianday('now') - 2440587.5) * 86400000) AS INTEGER)),
+  c.client_name,
+  c.logo_uri,
+  c.redirect_uris,
+  CASE WHEN c.auth_method = 'private_key_jwt' THEN 'private_key_jwt' ELSE 'none' END,
+  c.jwks_uri,
+  '["authorization_code","refresh_token"]',
+  '["code"]',
+  1
+FROM oauth_clients c;
+
+-- Each person's live approvals, one per client: the newest grant of each pair
+-- of person and client. Revoked grants stay revoked, and a grant whose client
+-- or person is not carried is left out, so no foreign key is broken.
+INSERT INTO oauth_consent (
+  id, client_id, user_id, reference_id, resources, requested_user_info_claims,
+  scopes, created_at, updated_at
+)
+SELECT
+  g.id,
+  g.client_id,
+  CAST(g.user_id AS TEXT),
+  NULL,
+  json_array(g.resource),
+  NULL,
+  CASE
+    WHEN trim(g.scope) = '' THEN '[]'
+    ELSE '["' || replace(trim(g.scope), ' ', '","') || '"]'
+  END,
+  coalesce(CAST(round((julianday(g.created_at) - 2440587.5) * 86400000) AS INTEGER), CAST(round((julianday('now') - 2440587.5) * 86400000) AS INTEGER)),
+  coalesce(CAST(round((julianday(coalesce(g.last_used_at, g.created_at)) - 2440587.5) * 86400000) AS INTEGER), CAST(round((julianday('now') - 2440587.5) * 86400000) AS INTEGER))
+FROM oauth_grants g
+WHERE g.revoked_at IS NULL
+  AND CAST(g.user_id AS TEXT) IN (SELECT id FROM user)
+  AND g.client_id IN (SELECT client_id FROM oauth_client)
+  AND g.rowid = (
+    SELECT d.rowid
+    FROM oauth_grants d
+    WHERE d.user_id = g.user_id
+      AND d.client_id = g.client_id
+      AND d.revoked_at IS NULL
+    ORDER BY d.created_at DESC, d.rowid DESC
+    LIMIT 1
+  );
