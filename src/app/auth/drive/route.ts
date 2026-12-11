@@ -20,7 +20,7 @@ import { isDriveConnected } from '@/domain/auth/drive-access';
 import { buildDriveAuthUrl } from '@/domain/auth/drive-oauth';
 // eslint-disable-next-line unicorn/no-keyword-prefix -- the name is exported from its module and used by other modules
 import { newState, safeReturnPath } from '@/domain/web-security';
-import { getEnv } from '@/domain/runtime';
+import { runtime } from '@/lib/cloudflare';
 import { setErrorContext } from '@/domain/observability/context';
 import { appOrigin } from '@/domain/origin';
 import type { NextRequest } from 'next/server';
@@ -37,7 +37,7 @@ export async function GET(request: NextRequest): Promise<Response> {
     'auth.flow': 'drive',
     'auth.step': 'start',
   });
-  const env = getEnv();
+  const env = runtime.env();
   const origin = appOrigin(request);
   const secure = origin.startsWith('https');
   const returnTo = safeReturnPath(request.nextUrl.searchParams.get('returnTo'));

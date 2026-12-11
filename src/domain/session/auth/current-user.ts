@@ -13,7 +13,7 @@ import { SESSION_COOKIE } from '@/domain/auth/app';
 import { SessionTokens, sessionIsCurrent } from '@/domain/session';
 import { getSessionEpoch, getUserById } from '@/domain/auth/store';
 import { setErrorContext } from '@/domain/observability/context';
-import { getEnv } from '@/domain/runtime';
+import { runtime } from '@/lib/cloudflare';
 import type { User } from '@/domain/db/users';
 import type { SessionPayload } from '@/domain/session';
 
@@ -43,7 +43,7 @@ export async function getCurrentUser(): Promise<User | null> {
 export async function getSession(): Promise<SessionPayload | null> {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
-  const secret = getEnv().SESSION_SECRET;
+  const secret = runtime.env().SESSION_SECRET;
   if (!token || !secret) {
     return null;
   }

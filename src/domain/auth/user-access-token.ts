@@ -15,7 +15,7 @@ import { DriveNotConnectedError } from '@/domain/auth/drive-access';
 import { refreshAccessToken } from '@/domain/auth/drive-oauth';
 import { decryptSecret } from '@/domain/crypto';
 import { clearRefreshToken } from '@/domain/db/users';
-import { getEnv } from '@/domain/runtime';
+import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
 import type { User } from '@/domain/db/users';
 
@@ -36,7 +36,7 @@ export async function getUserAccessToken(
     throw new DriveNotConnectedError();
   }
   const sealed = user.refresh_token_enc;
-  const env = getEnv();
+  const env = runtime.env();
   return accessTokens.resolve(accessTokenKey(user.id, sealed), async () =>
     accessTokenFor(sealed, {
       decrypt: async (stored) =>

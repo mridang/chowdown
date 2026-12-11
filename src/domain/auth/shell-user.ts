@@ -11,7 +11,7 @@ import { cookies } from 'next/headers';
 import { cache } from 'react';
 
 import { getUserById } from '@/domain/db/users';
-import { getEnv } from '@/domain/runtime';
+import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
 import { SESSION_COOKIE, driveHint, folderHint } from '@/domain/auth/app';
 import { isDriveConnected } from '@/domain/auth/drive-access';
@@ -90,7 +90,7 @@ export const getShellUser = cache(async (): Promise<ShellUser | null> => {
   if (!token) {
     return null;
   }
-  const payload = await new SessionTokens(getEnv().SESSION_SECRET).verify(
+  const payload = await new SessionTokens(runtime.env().SESSION_SECRET).verify(
     token,
   );
   if (!payload) {

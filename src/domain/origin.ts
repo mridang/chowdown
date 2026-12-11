@@ -1,4 +1,4 @@
-import { getEnv } from '@/domain/runtime';
+import { runtime } from '@/lib/cloudflare';
 
 /**
  * The app's public origin: the `APP_URL` secret when set, otherwise the origin
@@ -34,7 +34,7 @@ export function originOfSetting(
 /** The `APP_URL` setting as an origin, or `undefined` when it is not set or there is no Cloudflare context (tests, scripts). */
 function configuredOrigin(): string | undefined {
   try {
-    return originOfSetting(getEnv().APP_URL);
+    return originOfSetting(runtime.env().APP_URL);
   } catch {
     return undefined;
   }

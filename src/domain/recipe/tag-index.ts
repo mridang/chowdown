@@ -13,7 +13,7 @@
 
 import { listSyncRecipes, upsertRecipe } from '@/domain/db/recipes';
 import { getFileContent } from '@/domain/drive/recipe-files';
-import { getEnv, runInBackground } from '@/domain/runtime';
+import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
 import { parseRecipe } from '@/domain/cooklang';
 import { embedRecipe } from '@/domain/recipe/embed-write';
@@ -118,10 +118,10 @@ export async function indexRecipeWrite(
   // Embed in the background so "find similar" stays current without making the
   // write (or the next page view) wait for the model.
   if (options.embed !== false) {
-    runInBackground(
+    runtime.runInBackground(
       embedRecipe(
         db,
-        getEnv(),
+        runtime.env(),
         userId,
         driveFileId,
         name,

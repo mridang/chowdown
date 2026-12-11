@@ -24,7 +24,7 @@ import { recipesFolderFor } from '@/domain/drive/recipes-folder';
 import { recipeDisplayName } from '@/domain/cooklang';
 import { embedText } from '@/domain/recipe/embeddings';
 import { ensureEmbeddings, topSimilar } from '@/domain/recipe/similar';
-import { getEnv } from '@/domain/runtime';
+import { runtime } from '@/lib/cloudflare';
 import { DAILY_BUDGETS } from '@/domain/daily-budget';
 import type { User } from '@/domain/db/users';
 
@@ -93,7 +93,7 @@ const suggestionsCollection = new ApiController<UserContext>({
       const rows = await ensureEmbeddings(user, files, token);
       const matched = topSimilar(
         rows,
-        await embedText(getEnv(), q),
+        await embedText(runtime.env(), q),
         files,
         limit,
       );

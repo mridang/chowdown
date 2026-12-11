@@ -17,7 +17,7 @@ import {
 } from '@/domain/session/auth';
 import { safeReturnPath } from '@/domain/web-security';
 import { SESSION_COOKIE } from '@/domain/auth/app';
-import { getEnv } from '@/domain/runtime';
+import { runtime } from '@/lib/cloudflare';
 import { appOrigin } from '@/domain/origin';
 import type { NextRequest } from 'next/server';
 
@@ -39,7 +39,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   const response = NextResponse.redirect(`${origin}${returnTo ?? '/app'}`);
   const session = await getSession();
   await setSessionCookie(response, user, {
-    secret: getEnv().SESSION_SECRET,
+    secret: runtime.env().SESSION_SECRET,
     secure: origin.startsWith('https'),
     // Correcting the hint must not lengthen the session: a copied cookie
     // could otherwise be kept alive for ever by calling this route.

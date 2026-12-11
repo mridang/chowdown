@@ -9,7 +9,7 @@
  */
 
 import { readJsonBody as readJsonBodyUpTo } from '@/domain/http/api';
-import { runInBackground } from '@/domain/runtime';
+import { runtime } from '@/lib/cloudflare';
 import { countOf } from '@/domain/format';
 import { getDatabase } from '@/domain/db/client';
 import { errorMessage, logError } from '@/utils/log';
@@ -145,7 +145,7 @@ async function enforce(
       })),
     );
     if (deps.random() < PURGE_PROBABILITY) {
-      runInBackground(purgeRateLimits(store, PURGE_IDLE_SECONDS, now));
+      runtime.runInBackground(purgeRateLimits(store, PURGE_IDLE_SECONDS, now));
     }
     const over = decisions.flatMap(({ limit, decision }) =>
       decision.allowed

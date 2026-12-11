@@ -14,7 +14,7 @@ import { isFavourite, setFavourite } from '@/domain/db/favourites';
 import { getRecipeByFileId } from '@/domain/db/recipes';
 import { getUserById } from '@/domain/db/users';
 import { getFileContent, updateRecipeFile } from '@/domain/drive/recipe-files';
-import { runInBackground } from '@/domain/runtime';
+import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
 import { withFavouriteTag } from '@/domain/recipe/favourite-tag';
 import { createKeyedQueue } from '@/domain/async';
@@ -97,7 +97,7 @@ const liveDeps: FavouriteDeps = {
   // re-embedding it.
   index: async (db, userId, fileId, name, source) =>
     indexRecipeWrite(db, userId, fileId, name, source, null, { embed: false }),
-  background: runInBackground,
+  background: (work) => runtime.runInBackground(work),
 };
 
 /**

@@ -23,7 +23,7 @@ import { GoogleOAuthClient } from '@/domain/google/auth';
 import { checkState, newState, safeReturnPath } from '@/domain/web-security';
 import { problem } from '@/domain/http/api';
 import { setErrorContext } from '@/domain/observability/context';
-import { getEnv } from '@/domain/runtime';
+import { runtime } from '@/lib/cloudflare';
 import { appOrigin } from '@/domain/origin';
 import { logError, logWarn } from '@/utils/log';
 import { getCurrentUser } from '@/domain/session/auth/current-user';
@@ -102,7 +102,7 @@ export class GoogleAuthKit {
   }
 
   #client(): GoogleOAuthClient {
-    const env = getEnv();
+    const env = runtime.env();
     return new GoogleOAuthClient({
       clientId: env.GOOGLE_OAUTH_CLIENT_ID,
       clientSecret: env.GOOGLE_OAUTH_CLIENT_SECRET,
@@ -117,7 +117,7 @@ export class GoogleAuthKit {
         'auth.flow': 'login',
         'auth.step': 'start',
       });
-      const env = getEnv();
+      const env = runtime.env();
       const missing = this.#config.missingSignInSettings(env);
       if (missing.length > 0) {
         await setErrorContext({ 'auth.failure': 'not_configured' });
@@ -150,7 +150,7 @@ export class GoogleAuthKit {
   /** `GET /auth/callback`: where Google sends the browser back after consent. */
   callbackHandler(): (request: NextRequest) => Promise<NextResponse> {
     return async (request) => {
-      const env = getEnv();
+      const env = runtime.env();
       const origin = appOrigin(request);
       const url = new URL(request.url);
       const code = url.searchParams.get('code');

@@ -5,7 +5,7 @@
  */
 
 import { appHealth } from '@/domain/health';
-import { isDatabaseBound } from '@/domain/runtime';
+import { runtime } from '@/lib/cloudflare';
 
 /** Never prerender or cache this route: the answer must reflect right now. */
 export const dynamic = 'force-dynamic';
@@ -23,7 +23,7 @@ export async function GET(): Promise<Response> {
   return Response.json(
     {
       ok: app.ok,
-      db: isDatabaseBound(),
+      db: runtime.isDatabaseBound(),
       ts: new Date().toISOString(),
       ...app.details,
     },

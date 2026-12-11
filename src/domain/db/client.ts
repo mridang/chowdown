@@ -9,7 +9,7 @@
  */
 
 import { createDatabase as createGenericDatabase } from '@/domain/db/database';
-import { getDB } from '@/domain/runtime';
+import { runtime } from '@/lib/cloudflare';
 import {
   embeddings,
   favourites,
@@ -50,5 +50,5 @@ export function createDatabase(d1: D1Database): Database {
 
 /** A typed Drizzle client bound to the request's D1 binding. */
 export function getDatabase(): Database {
-  return createDatabase(getDB());
+  return createDatabase(runtime.db());
 }

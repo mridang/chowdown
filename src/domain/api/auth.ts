@@ -18,7 +18,7 @@ import { SESSION_COOKIE } from '@/domain/auth/app';
 import { getSessionEpoch, getUserById } from '@/domain/auth/store';
 import { isSameOriginPost } from '@/domain/web-security';
 import { appOrigin } from '@/domain/origin';
-import { getEnv } from '@/domain/runtime';
+import { runtime } from '@/lib/cloudflare';
 import { problems } from '@/domain/http/api';
 import type { SessionPayload } from '@/domain/session';
 import type { User } from '@/domain/db/users';
@@ -64,7 +64,7 @@ function cookieValue(request: Request, name: string): string | undefined {
 /** The signed session claims on a request, or null when there is no trustworthy cookie. */
 async function sessionOf(request: Request): Promise<SessionPayload | null> {
   const token = cookieValue(request, SESSION_COOKIE);
-  const secret = getEnv().SESSION_SECRET;
+  const secret = runtime.env().SESSION_SECRET;
   if (!token || !secret) {
     return null;
   }

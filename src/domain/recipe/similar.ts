@@ -18,7 +18,7 @@ import {
   upsertEmbedding,
 } from '@/domain/db/embeddings';
 import { getFileContent } from '@/domain/drive/recipe-files';
-import { getEnv } from '@/domain/runtime';
+import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
 import { parseRecipe, recipeDisplayName } from '@/domain/cooklang';
 import {
@@ -109,7 +109,7 @@ export interface EmbeddingDeps {
 /** The real thing: D1, Drive and Workers AI. */
 const liveEmbeddingDeps: EmbeddingDeps = {
   database: getDatabase,
-  env: getEnv,
+  env: () => runtime.env(),
   listCached: listEmbeddings,
   save: upsertEmbedding,
   prune: deleteEmbeddingsNotIn,

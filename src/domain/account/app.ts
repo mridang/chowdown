@@ -10,7 +10,7 @@
 
 import { revokeDriveLogin } from '@/domain/auth/drive-login';
 import { forgetAccessTokens } from '@/domain/auth/user-access-token';
-import { runInBackground } from '@/domain/runtime';
+import { runtime } from '@/lib/cloudflare';
 import type { User } from '@/domain/db/users';
 
 /**
@@ -20,5 +20,5 @@ import type { User } from '@/domain/db/users';
  */
 export function afterAccountDeleted(user: Readonly<User>): void {
   forgetAccessTokens(user.id);
-  runInBackground(revokeDriveLogin(user));
+  runtime.runInBackground(revokeDriveLogin(user));
 }

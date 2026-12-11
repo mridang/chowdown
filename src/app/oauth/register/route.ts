@@ -19,7 +19,7 @@ import {
   tooManyRequests,
 } from '@/domain/oauth';
 import { D1RateLimitStore } from '@/domain/rate-limit';
-import { runInBackground } from '@/domain/runtime';
+import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
 
 /**
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
       now,
     },
   );
-  sweepSometimes(oauthSweeps(db), runInBackground);
+  sweepSometimes(oauthSweeps(db), (work) => runtime.runInBackground(work));
   if (result.ok) {
     return noStoreJson(result.body, 201);
   }

@@ -21,7 +21,7 @@ import {
 import { sessionIsCurrent } from '@/domain/session';
 import { getAppPageRows } from '@/domain/db/recipe-page';
 import { claimBackfillLease, claimDriveLease } from '@/domain/db/users';
-import { getEnv, runInBackground } from '@/domain/runtime';
+import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
 import { syncFromDrive } from '@/domain/recipe/drive-sync';
 import { backfillEmbeddings } from '@/domain/recipe/embed-write';
@@ -97,9 +97,9 @@ const liveDeps: CollectionDeps = {
   },
   claimBackfill: claimBackfillLease,
   backfill: async (db, userId, limit) => {
-    await backfillEmbeddings(db, getEnv(), userId, limit);
+    await backfillEmbeddings(db, runtime.env(), userId, limit);
   },
-  background: runInBackground,
+  background: (work) => runtime.runInBackground(work),
   redirect,
 };
 
