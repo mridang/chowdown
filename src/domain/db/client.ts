@@ -8,8 +8,8 @@
  * {@link createDatabase}.
  */
 
-import { createDatabase as createGenericDatabase } from '@/domain/db/database';
-import { runtime } from '@/lib/cloudflare';
+import { databases, runtime } from '@/lib/cloudflare';
+import type { Database as SharedDatabase } from '@/lib/cloudflare';
 import {
   embeddings,
   favourites,
@@ -23,7 +23,6 @@ import {
   recipes,
   users,
 } from '@/domain/db/schema';
-import type { Database as GenericDatabase } from '@/domain/db/database';
 
 /** Every table of chowdown's schema, keyed as Drizzle expects. */
 const schema = {
@@ -41,11 +40,11 @@ const schema = {
 };
 
 /** A Drizzle client typed against chowdown's schema. */
-export type Database = GenericDatabase<typeof schema>;
+export type Database = SharedDatabase<typeof schema>;
 
 /** Wrap a raw D1 binding in a client typed against chowdown's schema. */
 export function createDatabase(d1: D1Database): Database {
-  return createGenericDatabase(d1, schema);
+  return databases.create(d1, schema);
 }
 
 /** A typed Drizzle client bound to the request's D1 binding. */
