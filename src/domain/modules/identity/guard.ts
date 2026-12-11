@@ -10,9 +10,9 @@
 
 import { NextResponse } from 'next/server';
 
-import { isSameOriginPost } from '@/domain/modules/identity';
 import { appOrigins } from '@/lib/cloudflare';
-import type { User } from '@/domain/modules/identity/users';
+import { isSameOriginPost } from './csrf';
+import type { User } from './users';
 
 /** A problem response with the fixed shape every refusal here has. */
 export function refusal(
