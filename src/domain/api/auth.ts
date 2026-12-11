@@ -17,8 +17,7 @@ import { SessionTokens, sessionIsCurrent } from '@/domain/session';
 import { SESSION_COOKIE } from '@/domain/auth/app';
 import { getSessionEpoch, getUserById } from '@/domain/auth/store';
 import { isSameOriginPost } from '@/domain/web-security';
-import { appOrigin } from '@/domain/origin';
-import { runtime } from '@/lib/cloudflare';
+import { runtime, appOrigins } from '@/lib/cloudflare';
 import { problems } from '@/domain/http/api';
 import type { SessionPayload } from '@/domain/session';
 import type { User } from '@/domain/db/users';
@@ -30,7 +29,7 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 function crossSite(request: Request): boolean {
   return (
     !SAFE_METHODS.has(request.method) &&
-    !isSameOriginPost(request.headers, appOrigin(request))
+    !isSameOriginPost(request.headers, appOrigins.of(request))
   );
 }
 

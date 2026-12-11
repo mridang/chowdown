@@ -9,7 +9,7 @@
 
 import { LANDING_PATH } from '@/domain/auth/app';
 import { finishFlow, setSessionCookie } from '@/domain/session/auth';
-import { setErrorContext } from '@/domain/observability/context';
+import { errorContext } from '@/utils/tracing';
 import { afterSignIn } from '@/domain/auth/hooks';
 import { requireSessionSecret } from '@/domain/session';
 import { upsertGoogleUser } from '@/domain/auth/store';
@@ -70,7 +70,7 @@ export async function completeSignIn(
     picture: info.picture,
   });
   // From here an error is shown with the person it happened to.
-  await setErrorContext({ 'user.id': user.id });
+  await errorContext.set({ 'user.id': user.id });
   await afterSignIn(user);
   const response = finishFlow(origin, returnTo ?? LANDING_PATH);
   await setSessionCookie(response, user, {

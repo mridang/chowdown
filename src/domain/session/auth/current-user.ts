@@ -12,7 +12,7 @@ import { cookies } from 'next/headers';
 import { SESSION_COOKIE } from '@/domain/auth/app';
 import { SessionTokens, sessionIsCurrent } from '@/domain/session';
 import { getSessionEpoch, getUserById } from '@/domain/auth/store';
-import { setErrorContext } from '@/domain/observability/context';
+import { errorContext } from '@/utils/tracing';
 import { runtime } from '@/lib/cloudflare';
 import type { User } from '@/domain/db/users';
 import type { SessionPayload } from '@/domain/session';
@@ -50,7 +50,10 @@ export async function getSession(): Promise<SessionPayload | null> {
   const payload = await new SessionTokens(secret).verify(token);
   if (payload) {
     // Only the internal number: an error in this request shows who it was for.
-    await setErrorContext({ 'user.id': payload.uid, 'auth.method': 'session' });
+    await errorContext.set({
+      'user.id': payload.uid,
+      'auth.method': 'session',
+    });
   }
   return payload;
 }

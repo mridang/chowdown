@@ -10,9 +10,9 @@
 
 import { NextResponse } from 'next/server';
 
-import { appOrigin } from '@/domain/origin';
 import { isSameOriginPost } from '@/domain/web-security';
 import { getCurrentUser } from '@/domain/session/auth/current-user';
+import { appOrigins } from '@/lib/cloudflare';
 import type { User } from '@/domain/db/users';
 
 /** A problem response with the fixed shape every refusal here has. */
@@ -40,7 +40,7 @@ function refusal(
  * attack, so it is checked before anything about who is signed in is revealed.
  */
 export function crossSiteRefusal(request: Request): NextResponse | undefined {
-  return isSameOriginPost(request.headers, appOrigin(request))
+  return isSameOriginPost(request.headers, appOrigins.of(request))
     ? undefined
     : refusal(
         403,

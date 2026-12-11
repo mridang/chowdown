@@ -22,9 +22,8 @@ import { GoogleOAuthClient } from '@/domain/google/auth';
 // eslint-disable-next-line unicorn/no-keyword-prefix -- exported name from the web-security module, used across the app
 import { checkState, newState, safeReturnPath } from '@/domain/web-security';
 import { problem } from '@/domain/http/api';
-import { setErrorContext } from '@/domain/observability/context';
-import { runtime } from '@/lib/cloudflare';
-import { appOrigin } from '@/domain/origin';
+import { errorContext } from '@/utils/tracing';
+import { runtime, appOrigins } from '@/lib/cloudflare';
 import { logError, logWarn } from '@/utils/log';
 import { getCurrentUser } from '@/domain/session/auth/current-user';
 import {
@@ -112,7 +111,7 @@ export class GoogleAuthKit {
   /** `GET /auth/login`: send the browser to Google to sign in. */
   loginHandler(): (request: NextRequest) => Promise<Response> {
     return async (request) => {
-      await setErrorContext({
+      await errorContext.set({
         'auth.provider': 'google',
         'auth.flow': 'login',
         'auth.step': 'start',
@@ -120,7 +119,7 @@ export class GoogleAuthKit {
       const env = runtime.env();
       const missing = this.#config.missingSignInSettings(env);
       if (missing.length > 0) {
-        await setErrorContext({ 'auth.failure': 'not_configured' });
+        await errorContext.set({ 'auth.failure': 'not_configured' });
         logError({ event: 'auth.login.not_configured', missing });
         return problem(
           503,
@@ -129,7 +128,7 @@ export class GoogleAuthKit {
           `Sign-in is not set up on this server. Missing: ${missing.join(', ')}.`,
         );
       }
-      const origin = appOrigin(request);
+      const origin = appOrigins.of(request);
       const state = newState(this.#config.signInPurpose);
       const response = NextResponse.redirect(
         this.#client().authUrl({
@@ -151,7 +150,7 @@ export class GoogleAuthKit {
   callbackHandler(): (request: NextRequest) => Promise<NextResponse> {
     return async (request) => {
       const env = runtime.env();
-      const origin = appOrigin(request);
+      const origin = appOrigins.of(request);
       const url = new URL(request.url);
       const code = url.searchParams.get('code');
       const state = url.searchParams.get('state');
@@ -159,7 +158,7 @@ export class GoogleAuthKit {
         this.#config.stateCookie,
       )?.value;
       const oauthError = url.searchParams.get('error');
-      await setErrorContext({
+      await errorContext.set({
         'auth.provider': 'google',
         'auth.flow': 'callback',
         'auth.step': 'state',
@@ -167,7 +166,7 @@ export class GoogleAuthKit {
 
       const checked = checkState(state, expectedState, this.#config.purposes);
       if (!checked.ok) {
-        await setErrorContext({ 'auth.failure': 'state_mismatch' });
+        await errorContext.set({ 'auth.failure': 'state_mismatch' });
         logError({
           event: 'auth.callback.state_check_failed',
           hasState: Boolean(state),
@@ -184,13 +183,13 @@ export class GoogleAuthKit {
       }
       const { purpose } = checked;
       // Sign-in is the callback itself; the other asks are named by their purpose.
-      await setErrorContext({
+      await errorContext.set({
         'auth.flow':
           purpose === this.#config.signInPurpose ? 'callback' : purpose,
         'auth.step': 'consent',
       });
       if (!code) {
-        await setErrorContext({
+        await errorContext.set({
           'auth.failure': oauthError ? 'denied' : 'no_code',
         });
         logWarn({ event: 'auth.callback.no_code', purpose, oauthError });
@@ -198,7 +197,7 @@ export class GoogleAuthKit {
       }
       const missing = this.#config.missingSignInSettings(env);
       if (missing.length > 0) {
-        await setErrorContext({ 'auth.failure': 'not_configured' });
+        await errorContext.set({ 'auth.failure': 'not_configured' });
         logError({ event: 'auth.callback.not_configured', missing });
         return finishFlow(origin, this.#failurePath(purpose, 'error'));
       }
@@ -214,14 +213,14 @@ export class GoogleAuthKit {
       // eslint-disable-next-line functional/no-let -- the step advances as the callback proceeds, and the catch reports the step that failed
       let step: CallbackStep = 'exchange';
       try {
-        await setErrorContext({ 'auth.step': step });
+        await errorContext.set({ 'auth.step': step });
         const client = this.#client();
         const tokens = await client.exchangeCode({
           code,
           redirectUri: `${origin}/auth/callback`,
         });
         if (!tokens.ok) {
-          await setErrorContext({ 'auth.failure': FAILURE_AT[step] });
+          await errorContext.set({ 'auth.failure': FAILURE_AT[step] });
           logError({
             event: 'auth.callback.failed',
             error: `token exchange: http ${tokens.status}`,
@@ -229,10 +228,10 @@ export class GoogleAuthKit {
           return finishFlow(origin, this.#failurePath(purpose, 'error'));
         }
         step = 'userinfo';
-        await setErrorContext({ 'auth.step': step });
+        await errorContext.set({ 'auth.step': step });
         const info = await client.getUserInfo(tokens.value.access_token);
         if (!info.ok) {
-          await setErrorContext({ 'auth.failure': FAILURE_AT[step] });
+          await errorContext.set({ 'auth.failure': FAILURE_AT[step] });
           logError({
             event: 'auth.callback.failed',
             error: `userinfo: http ${info.status}`,
@@ -240,10 +239,10 @@ export class GoogleAuthKit {
           return finishFlow(origin, this.#failurePath(purpose, 'error'));
         }
         step = 'finish';
-        await setErrorContext({ 'auth.step': step });
+        await errorContext.set({ 'auth.step': step });
         if (purpose === this.#config.signInPurpose) {
           const done = await this.#config.completeSignIn(context, info.value);
-          await setErrorContext({ 'auth.step': 'done' });
+          await errorContext.set({ 'auth.step': 'done' });
           return done;
         }
         const other = this.#config.otherFlows[purpose];
@@ -251,10 +250,10 @@ export class GoogleAuthKit {
           throw new Error(`No flow is registered for "${purpose}"`);
         }
         const done = await other.complete(context, info.value, tokens.value);
-        await setErrorContext({ 'auth.step': 'done' });
+        await errorContext.set({ 'auth.step': 'done' });
         return done;
       } catch (error) {
-        await setErrorContext({ 'auth.failure': FAILURE_AT[step] });
+        await errorContext.set({ 'auth.failure': FAILURE_AT[step] });
         logError({
           event: 'auth.callback.failed',
           error:

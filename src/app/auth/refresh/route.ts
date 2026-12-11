@@ -17,8 +17,7 @@ import {
 } from '@/domain/session/auth';
 import { safeReturnPath } from '@/domain/web-security';
 import { SESSION_COOKIE } from '@/domain/auth/app';
-import { runtime } from '@/lib/cloudflare';
-import { appOrigin } from '@/domain/origin';
+import { runtime, appOrigins } from '@/lib/cloudflare';
 import type { NextRequest } from 'next/server';
 
 /**
@@ -28,7 +27,7 @@ import type { NextRequest } from 'next/server';
  * session cookie cleared.
  */
 export async function GET(request: NextRequest): Promise<Response> {
-  const origin = appOrigin(request);
+  const origin = appOrigins.of(request);
   const user = await getCurrentUser();
   if (!user) {
     const home = NextResponse.redirect(`${origin}/`);

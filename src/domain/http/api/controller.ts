@@ -16,9 +16,9 @@
  * they grow without touching the route file, which only mounts `handlers()`.
  */
 
-import { appOrigin } from '@/domain/origin';
 import { problem } from '@/domain/http/api/problem';
 import { encodeCursor } from '@/domain/http/api/pagination';
+import { appOrigins } from '@/lib/cloudflare';
 import type { CursorPosition } from '@/domain/http/api/pagination';
 import type { RouteContext } from '@/domain/http/api/route-context';
 
@@ -114,7 +114,7 @@ function pageBody(
   page: NonNullable<ApiResponse<unknown>['page']>,
 ): PageBody {
   const url = new URL(request.url);
-  const origin = appOrigin(request);
+  const origin = appOrigins.of(request);
   const self = `${origin}${url.pathname}${url.search}`;
   if (!page.next) {
     return { self, items: page.items };
@@ -144,7 +144,7 @@ function toResponse(
   }
   const headers = new Headers(result.headers);
   if (result.location !== undefined) {
-    headers.set('Location', `${appOrigin(request)}${result.location}`);
+    headers.set('Location', `${appOrigins.of(request)}${result.location}`);
   }
   const body =
     result.page === undefined ? result.body : pageBody(request, result.page);

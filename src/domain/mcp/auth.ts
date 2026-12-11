@@ -15,7 +15,7 @@ import {
   resourceUri,
 } from '@/domain/oauth';
 import { getDatabase } from '@/domain/db/client';
-import { setErrorContext } from '@/domain/observability/context';
+import { errorContext } from '@/utils/tracing';
 import type { AccessIdentity } from '@/domain/oauth';
 import type { User } from '@/domain/db/users';
 
@@ -95,7 +95,7 @@ export async function authenticateMcpRequest(
     return { kind: 'invalid-token' };
   }
   // Who and which grant, never the token itself.
-  await setErrorContext({
+  await errorContext.set({
     'user.id': user.id,
     'auth.method': 'mcp',
     'auth.grant_id': identity.grantId,

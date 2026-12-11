@@ -14,10 +14,10 @@ import {
   validateAuthorizeRequest,
 } from '@/domain/oauth';
 import { getDatabase } from '@/domain/db/client';
-import { appOriginFromHeaders } from '@/domain/origin';
 
 import { approvalGate } from '@/app/oauth/authorize/app-gate';
 import { ConsentCard } from '@/app/oauth/authorize/consent-card';
+import { appOrigins } from '@/lib/cloudflare';
 import type { AuthorizeParams } from '@/domain/oauth';
 import type { ReactElement } from 'react';
 import type { Metadata } from 'next';
@@ -87,7 +87,7 @@ export default async function AuthorizePage({
   const raw = await searchParams;
   const params = flatten(raw);
   const requestHeaders = await headers();
-  const origin = appOriginFromHeaders(requestHeaders);
+  const origin = appOrigins.ofHeaders(requestHeaders);
   const address = clientAddress(requestHeaders);
   const db = getDatabase();
 

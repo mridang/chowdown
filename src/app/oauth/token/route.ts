@@ -20,9 +20,8 @@ import {
   tooManyRequests,
 } from '@/domain/oauth';
 import { D1RateLimitStore } from '@/lib/cloudflare/database/rate-limits';
-import { runtime } from '@/lib/cloudflare';
+import { runtime, appOrigins } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
-import { appOrigin } from '@/domain/origin';
 
 const BASIC = /^basic\s/iu;
 
@@ -56,7 +55,7 @@ export async function POST(request: Request) {
   const result = await handleTokenRequest(
     body.form,
     new D1OAuthStore(db),
-    appOrigin(request),
+    appOrigins.of(request),
     now,
     {
       basicAuthAttempted: BASIC.test(

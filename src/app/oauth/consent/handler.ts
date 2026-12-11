@@ -23,7 +23,7 @@ import {
 } from '@/domain/oauth';
 import { isSameOriginPost } from '@/domain/web-security';
 import { getDatabase } from '@/domain/db/client';
-import { appOrigin } from '@/domain/origin';
+import { appOrigins } from '@/lib/cloudflare';
 import type { CurrentUserResolver } from '@/domain/api/auth';
 
 /** A plain-text error page response, with a `Retry-After` when the caller should wait. */
@@ -55,7 +55,7 @@ export async function handleConsent(
   request: Request,
   resolver: CurrentUserResolver = requestCookieResolver,
 ): Promise<Response> {
-  const origin = appOrigin(request);
+  const origin = appOrigins.of(request);
   if (!isSameOriginPost(request.headers, origin)) {
     return refuse('Cross-site request refused.', 403);
   }

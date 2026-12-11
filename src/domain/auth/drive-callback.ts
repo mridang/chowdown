@@ -16,7 +16,7 @@ import {
 } from '@/domain/db/users';
 import { ensureRecipesFolder } from '@/domain/drive/recipes-folder';
 import { getDatabase } from '@/domain/db/client';
-import { setErrorContext } from '@/domain/observability/context';
+import { errorContext } from '@/utils/tracing';
 import { logError } from '@/utils/log';
 import {
   LANDING_PATH,
@@ -54,17 +54,17 @@ export async function completeDriveConnect(
       ? found
       : undefined;
   if (!user) {
-    await setErrorContext({ 'auth.failure': 'no_session' });
+    await errorContext.set({ 'auth.failure': 'no_session' });
     return finishFlow(origin, SIGN_IN_FAILED_PATH);
   }
-  await setErrorContext({ 'user.id': user.id });
+  await errorContext.set({ 'user.id': user.id });
   const grant = checkDriveGrant({
     approvedBy: info.sub,
     signedInAs: user.google_sub,
     tokens,
   });
   if (!grant.ok) {
-    await setErrorContext({
+    await errorContext.set({
       'auth.failure':
         grant.result === 'denied' ? 'drive_not_granted' : 'drive_rejected',
     });

@@ -16,7 +16,6 @@
 import { requireLiveUid, requireUser } from '@/domain/api/auth';
 import { driveFailure } from '@/domain/api/drive-failure';
 import { ApiController, problems, readJsonObject } from '@/domain/http/api';
-import { appOrigin } from '@/domain/origin';
 import {
   MAX_RECIPE_BODY_BYTES,
   parseNewRecipe,
@@ -30,6 +29,7 @@ import { recipesFolderFor } from '@/domain/drive/recipes-folder';
 import { sourceUrlOf } from '@/domain/cooklang';
 import { indexRecipeWrite } from '@/domain/recipe/tag-index';
 import { getDatabase } from '@/domain/db/client';
+import { appOrigins } from '@/lib/cloudflare';
 import type { DriveFile } from '@/domain/drive/api';
 import type { User } from '@/domain/db/users';
 
@@ -100,7 +100,7 @@ const recipesCollection = new ApiController()
         : undefined;
       if (existing) {
         return sendRecipe(request, user.id, existing.drive_file_id, 200, {
-          Location: `${appOrigin(request)}/api/recipes/${existing.drive_file_id}`,
+          Location: `${appOrigins.of(request)}/api/recipes/${existing.drive_file_id}`,
         });
       }
 
@@ -125,7 +125,7 @@ const recipesCollection = new ApiController()
         input.cooklang,
       );
       return sendRecipe(request, user.id, created.id, 201, {
-        Location: `${appOrigin(request)}/api/recipes/${created.id}`,
+        Location: `${appOrigins.of(request)}/api/recipes/${created.id}`,
       });
     },
     encode: (result) => result,

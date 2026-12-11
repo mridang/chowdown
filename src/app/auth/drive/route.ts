@@ -20,9 +20,8 @@ import { isDriveConnected } from '@/domain/auth/drive-access';
 import { buildDriveAuthUrl } from '@/domain/auth/drive-oauth';
 // eslint-disable-next-line unicorn/no-keyword-prefix -- the name is exported from its module and used by other modules
 import { newState, safeReturnPath } from '@/domain/web-security';
-import { runtime } from '@/lib/cloudflare';
-import { setErrorContext } from '@/domain/observability/context';
-import { appOrigin } from '@/domain/origin';
+import { runtime, appOrigins } from '@/lib/cloudflare';
+import { errorContext } from '@/utils/tracing';
 import type { NextRequest } from 'next/server';
 
 /**
@@ -32,19 +31,19 @@ import type { NextRequest } from 'next/server';
  * Google's consent screen otherwise.
  */
 export async function GET(request: NextRequest): Promise<Response> {
-  await setErrorContext({
+  await errorContext.set({
     'auth.provider': 'google',
     'auth.flow': 'drive',
     'auth.step': 'start',
   });
   const env = runtime.env();
-  const origin = appOrigin(request);
+  const origin = appOrigins.of(request);
   const secure = origin.startsWith('https');
   const returnTo = safeReturnPath(request.nextUrl.searchParams.get('returnTo'));
 
   const user = await getCurrentUser();
   if (!user) {
-    await setErrorContext({ 'auth.step': 'sign_in_required' });
+    await errorContext.set({ 'auth.step': 'sign_in_required' });
     const query = returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : '';
     const here = `/auth/drive${query}`;
     return NextResponse.redirect(
@@ -54,7 +53,7 @@ export async function GET(request: NextRequest): Promise<Response> {
 
   const force = request.nextUrl.searchParams.get('force') === '1';
   if (isDriveConnected(user) && !force) {
-    await setErrorContext({ 'auth.step': 'already_connected' });
+    await errorContext.set({ 'auth.step': 'already_connected' });
     const response = NextResponse.redirect(`${origin}${returnTo ?? '/app'}`);
     const session = await getSession();
     await setSessionCookie(response, user, {
@@ -66,7 +65,7 @@ export async function GET(request: NextRequest): Promise<Response> {
     return response;
   }
 
-  await setErrorContext({ 'auth.step': 'consent' });
+  await errorContext.set({ 'auth.step': 'consent' });
   const state = newState('drive');
   const response = NextResponse.redirect(
     buildDriveAuthUrl({

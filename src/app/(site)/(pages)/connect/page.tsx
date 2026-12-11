@@ -8,7 +8,6 @@ import {
   wasDriveConnected,
 } from '@/domain/auth/drive-access';
 import { mcpUrl } from '@/domain/connected-apps';
-import { appOriginFromHeaders } from '@/domain/origin';
 import { Card } from '@/components/ui/card';
 import { CopyField } from '@/components/ui/copy-field';
 import { Container, Heading } from '@/components/ui/layout';
@@ -16,6 +15,7 @@ import { NumberBadge } from '@/components/ui/number-badge';
 import { PageHeader } from '@/components/ui/page-header';
 
 import { ConnectedApps } from '@/app/(site)/(pages)/connect/_components/connected-apps';
+import { appOrigins } from '@/lib/cloudflare';
 import type { ReactElement } from 'react';
 import type { Metadata } from 'next';
 
@@ -82,7 +82,7 @@ export default async function ConnectPage(): Promise<ReactElement> {
   if (!user) {
     redirect(`/auth/login?returnTo=${encodeURIComponent('/connect')}`);
   }
-  const origin = appOriginFromHeaders(await headers());
+  const origin = appOrigins.ofHeaders(await headers());
 
   return (
     <>

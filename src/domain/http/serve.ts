@@ -18,7 +18,7 @@
  * limits is in its own `extras.ts`, which has the same exports everywhere.
  */
 
-import { setErrorContext } from '@/domain/observability/context';
+import { errorContext } from '@/utils/tracing';
 import {
   buildCsp,
   cspSurfaceFor,
@@ -121,7 +121,7 @@ export async function serve(
   const flowId =
     sent !== null && FLOW_ID.test(sent) ? sent : crypto.randomUUID();
   // An error in this invocation is shown with the flow it belongs to.
-  await setErrorContext({ 'flow.id': flowId });
+  await errorContext.set({ 'flow.id': flowId });
   const tagged = new Request(request, {
     headers: replacingHeaders(request.headers, { 'X-Flow-ID': flowId }),
   });

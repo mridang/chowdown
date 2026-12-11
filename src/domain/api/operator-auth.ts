@@ -7,7 +7,7 @@
  * `./operator-rule`; this wraps it with the problem response and logging.
  */
 
-import { setErrorContext } from '@/domain/observability/context';
+import { errorContext } from '@/utils/tracing';
 import { logError } from '@/utils/log';
 import { isOperator } from '@/domain/api/operator-rule';
 import { problem } from '@/domain/http/api/problem';
@@ -19,7 +19,7 @@ export function operatorRefusal(
 ): Response | undefined {
   if (isOperator(request.headers.get('authorization'), env.CRON_SECRET)) {
     // Not awaited: this is called from a synchronous guard.
-    void setErrorContext({ 'auth.method': 'operator' });
+    void errorContext.set({ 'auth.method': 'operator' });
     return undefined;
   }
   logError({
