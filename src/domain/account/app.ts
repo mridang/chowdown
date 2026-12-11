@@ -8,8 +8,7 @@
  * Drive are left as they are.
  */
 
-import { revokeDriveLogin } from '@/domain/auth/drive-login';
-import { forgetAccessTokens } from '@/domain/auth/user-access-token';
+import { forgetAccessTokens, revokeDriveLogin } from '@/domain/facade/drive';
 import { runtime } from '@/lib/cloudflare';
 import type { User } from '@/domain/modules/identity/users';
 

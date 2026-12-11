@@ -8,7 +8,7 @@
  */
 
 import { driveNotConnected, upstream } from '@/app/_api/problems';
-import { DriveNotConnectedError } from '@/domain/auth/drive-access';
+import { DriveNotConnectedError } from '@/domain/modules/drive/access';
 
 /** The problem response for `error`, with `detail` for the Drive-hiccup case. */
 export function driveFailure(error: unknown, detail: string): Response {

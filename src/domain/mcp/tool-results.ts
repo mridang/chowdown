@@ -26,7 +26,7 @@ import type { ToolResult } from '@/domain/mcp/kit';
 import type { RecipeCardData, RecipeListData } from '@/domain/mcp/ui-types';
 
 import type { UnitSystem } from '@/domain/pure/cooklang';
-import type { DriveFile } from '@/domain/drive/api';
+import type { DriveFile } from '@/domain/modules/drive/api';
 import type { ToolContent } from '@/domain/mcp/tool-context';
 
 /** Metadata keys worth showing in the card's meta row (the rest stay in the file). */

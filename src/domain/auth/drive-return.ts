@@ -8,7 +8,7 @@
  * rather than leaking details.
  */
 
-import { GoogleOAuthClient } from '@/domain/google/auth';
+import { GoogleOAuthClient } from '@/domain/modules/drive/google';
 import { checkState, safeReturnPath } from '@/domain/modules/identity';
 import { errorContext } from '@/utils/tracing';
 import { runtime, appOrigins } from '@/lib/cloudflare';

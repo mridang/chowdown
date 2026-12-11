@@ -12,7 +12,7 @@
  */
 
 import { listSyncRecipes, upsertRecipe } from '@/domain/db/recipes';
-import { getFileContent } from '@/domain/drive/recipe-files';
+import { getFileContent } from '@/domain/facade/drive';
 import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
 import { parseRecipe } from '@/domain/pure/cooklang';
@@ -22,7 +22,7 @@ import { classifyDietType } from '@/domain/recipe/diet-type';
 import { canonicalValue, facet } from '@/domain/recipe/taxonomy';
 import type { ParsedRecipe } from '@/domain/pure/cooklang';
 import type { Recipe } from '@/domain/db/recipes';
-import type { DriveFile } from '@/domain/drive/api';
+import type { DriveFile } from '@/domain/modules/drive/api';
 import type { User } from '@/domain/modules/identity/users';
 import type { Database } from '@/domain/db/client';
 

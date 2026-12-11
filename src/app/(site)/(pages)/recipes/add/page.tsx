@@ -6,7 +6,7 @@ import { Container } from '@/lib/ui';
 import {
   isDriveConnected,
   wasDriveConnected,
-} from '@/domain/auth/drive-access';
+} from '@/domain/modules/drive/access';
 
 import { AddRecipesPage } from '@/app/(site)/(pages)/recipes/add/_components/add-recipes-page';
 import {

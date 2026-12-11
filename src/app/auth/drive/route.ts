@@ -13,8 +13,8 @@ import { services } from '@/domain/services';
 
 import { startFlowCookies } from '@/domain/modules/identity/flow-cookies';
 import { GOOGLE_CALLBACK_PATH } from '@/domain/modules/identity/app';
-import { isDriveConnected } from '@/domain/auth/drive-access';
-import { buildDriveAuthUrl } from '@/domain/auth/drive-oauth';
+import { isDriveConnected } from '@/domain/modules/drive/access';
+import { buildDriveAuthUrl } from '@/domain/modules/drive/oauth';
 // eslint-disable-next-line unicorn/no-keyword-prefix -- the name is exported from its module and used by other modules
 import { newState, safeReturnPath } from '@/domain/modules/identity';
 import { runtime, appOrigins } from '@/lib/cloudflare';

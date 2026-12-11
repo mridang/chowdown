@@ -17,7 +17,7 @@ import {
   saveSimilarLists,
   upsertEmbedding,
 } from '@/domain/db/embeddings';
-import { getFileContent } from '@/domain/drive/recipe-files';
+import { getFileContent } from '@/domain/facade/drive';
 import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
 import { parseRecipe, recipeDisplayName } from '@/domain/pure/cooklang';
@@ -29,7 +29,7 @@ import {
   measure,
 } from '@/domain/recipe/embeddings';
 import { mapSequentially } from '@/domain/pure/async';
-import type { DriveFile } from '@/domain/drive/api';
+import type { DriveFile } from '@/domain/modules/drive/api';
 import type { EmbeddingRow } from '@/domain/db/embeddings';
 import type { User } from '@/domain/modules/identity/users';
 import type { Database } from '@/domain/db/client';

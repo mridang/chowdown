@@ -19,15 +19,17 @@ import { ApiController, problems, readJsonObject } from '@/domain/http/api';
 import { MAX_RECIPE_BODY_BYTES, parseNewRecipe } from '@/app/_api/recipe-input';
 import { listRecipes } from '@/app/_api/recipe-list';
 import { sendRecipe } from '@/app/_api/recipe-response';
-import { getUserAccessToken } from '@/domain/auth/user-access-token';
+import {
+  createRecipeFile,
+  getUserAccessToken,
+  recipesFolderFor,
+} from '@/domain/facade/drive';
 import { findRecipeBySourceUrl } from '@/domain/db/recipes';
-import { createRecipeFile } from '@/domain/drive/recipe-files';
-import { recipesFolderFor } from '@/domain/drive/recipes-folder';
 import { sourceUrlOf } from '@/domain/pure/cooklang';
 import { indexRecipeWrite } from '@/domain/recipe/tag-index';
 import { getDatabase } from '@/domain/db/client';
 import { appOrigins } from '@/lib/cloudflare';
-import type { DriveFile } from '@/domain/drive/api';
+import type { DriveFile } from '@/domain/modules/drive/api';
 import type { User } from '@/domain/modules/identity/users';
 
 export const dynamic = 'force-dynamic';

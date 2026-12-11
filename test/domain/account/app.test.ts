@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 
 import { afterAccountDeleted } from '@/domain/account/app';
-import { getUserAccessToken } from '@/domain/auth/user-access-token';
+import { getUserAccessToken } from '@/domain/facade/drive';
 import { getDatabase } from '@/domain/db/client';
 import { getUserById } from '@/domain/modules/identity/users';
 import { addRecipe, fakeGoogle, openWorld, signIn } from '../../app/api/world';

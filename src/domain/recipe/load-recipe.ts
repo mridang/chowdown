@@ -15,12 +15,15 @@ import { entityTag } from '@/domain/http/api';
 import {
   DriveNotConnectedError,
   isDriveConnected,
-} from '@/domain/auth/drive-access';
+} from '@/domain/modules/drive/access';
 import { sessionIsCurrent } from '@/domain/modules/identity/session';
-import { getUserAccessToken } from '@/domain/auth/user-access-token';
+import {
+  getFileContent,
+  getUserAccessToken,
+  listRecipeFiles,
+} from '@/domain/facade/drive';
 import { getRecipePageRows } from '@/domain/db/recipe-page';
 import { claimDriveLease } from '@/domain/modules/identity/users';
-import { getFileContent, listRecipeFiles } from '@/domain/drive/recipe-files';
 import { getDatabase } from '@/domain/db/client';
 import { toCardRecipe } from '@/domain/recipe/card-data';
 import { toneFor } from '@/domain/recipe/card-style';

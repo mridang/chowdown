@@ -11,7 +11,7 @@
  * itself, in `tools/<tool>.ts`.
  */
 
-import { DriveNotConnectedError } from '@/domain/auth/drive-access';
+import { DriveNotConnectedError } from '@/domain/modules/drive/access';
 import { SITE_URL } from '@/domain/pure/site';
 
 export {

@@ -3,8 +3,11 @@
  *
  * Public surface of the lib/google vendor group: the Google OAuth client package.
  */
-export { GoogleOAuthClient, SIGN_IN_SCOPES } from '@/domain/google/auth';
-export type { GoogleOAuthCredentials } from '@/domain/google/auth';
+export {
+  GoogleOAuthClient,
+  SIGN_IN_SCOPES,
+} from '@/domain/modules/drive/google';
+export type { GoogleOAuthCredentials } from '@/domain/modules/drive/google';
 export type {
   ExchangeCodeRequest,
   TokenResponse,
@@ -13,7 +16,7 @@ export type {
   GoogleUserResponse,
   RevokeTokenRequest,
   RevokeTokenResponse,
-} from '@/domain/google/auth';
+} from '@/domain/modules/drive/google';
 export {
   ExchangeCodeRequestSchema,
   TokenResponseSchema,
@@ -22,4 +25,4 @@ export {
   GoogleUserResponseSchema,
   RevokeTokenRequestSchema,
   RevokeTokenResponseSchema,
-} from '@/domain/google/auth';
+} from '@/domain/modules/drive/google';

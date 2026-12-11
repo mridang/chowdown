@@ -4,9 +4,12 @@
  * Wires {@link mutateRecipe} to the real Drive and D1 for a signed-in user.
  */
 
-import { getUserAccessToken } from '@/domain/auth/user-access-token';
+import {
+  getFileContent,
+  getUserAccessToken,
+  updateRecipeFile,
+} from '@/domain/facade/drive';
 import { getRecipeByFileId } from '@/domain/db/recipes';
-import { getFileContent, updateRecipeFile } from '@/domain/drive/recipe-files';
 import { getDatabase } from '@/domain/db/client';
 import { mutateRecipe } from '@/domain/recipe/mutate-recipe';
 import { indexRecipeWrite } from '@/domain/recipe/tag-index';

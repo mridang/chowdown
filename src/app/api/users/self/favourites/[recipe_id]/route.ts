@@ -14,7 +14,7 @@ import { problems } from '@/domain/http/api';
 import { recipeSummary } from '@/app/_api/recipe-resource';
 import { setFavourite } from '@/domain/db/favourites';
 import { getRecipePageRows } from '@/domain/db/recipe-page';
-import { isDriveFileId } from '@/domain/drive/api';
+import { isDriveFileId } from '@/domain/modules/drive/api';
 import { setFavouriteAndTag } from '@/domain/recipe/favourite';
 import { getDatabase } from '@/domain/db/client';
 

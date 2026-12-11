@@ -8,12 +8,15 @@
  * make a heart wait), which keeps the favourite attached to the recipe in Drive.
  */
 
-import { getUserAccessToken } from '@/domain/auth/user-access-token';
-import { isDriveConnected } from '@/domain/auth/drive-access';
+import {
+  getFileContent,
+  getUserAccessToken,
+  updateRecipeFile,
+} from '@/domain/facade/drive';
+import { isDriveConnected } from '@/domain/modules/drive/access';
 import { isFavourite, setFavourite } from '@/domain/db/favourites';
 import { getRecipeByFileId } from '@/domain/db/recipes';
 import { getUserById } from '@/domain/modules/identity/users';
-import { getFileContent, updateRecipeFile } from '@/domain/drive/recipe-files';
 import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
 import { withFavouriteTag } from '@/domain/recipe/favourite-tag';

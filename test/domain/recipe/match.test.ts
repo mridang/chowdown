@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { matchFile, resolveFile } from '@/domain/recipe/match';
-import type { DriveFile } from '@/domain/drive/api';
+import type { DriveFile } from '@/domain/modules/drive/api';
 
 const files = [
   { id: 'a1', name: 'Chicken Ghee Roast.cook' },

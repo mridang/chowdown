@@ -18,9 +18,11 @@ import { requireUser } from '@/app/_api/auth';
 import { driveFailure } from '@/app/_api/drive-failure';
 import { ApiController, page, parseLimit, problems } from '@/domain/http/api';
 import { budgetRefusal } from '@/app/_api/daily-budget';
-import { getUserAccessToken } from '@/domain/auth/user-access-token';
-import { listRecipeFiles } from '@/domain/drive/recipe-files';
-import { recipesFolderFor } from '@/domain/drive/recipes-folder';
+import {
+  getUserAccessToken,
+  listRecipeFiles,
+  recipesFolderFor,
+} from '@/domain/facade/drive';
 import { recipeDisplayName } from '@/domain/pure/cooklang';
 import { embedText } from '@/domain/recipe/embeddings';
 import { ensureEmbeddings, topSimilar } from '@/domain/recipe/similar';

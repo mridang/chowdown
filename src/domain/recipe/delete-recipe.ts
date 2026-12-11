@@ -10,9 +10,8 @@
  * forgotten: if Drive refuses, nothing local changes and the recipe stays put.
  */
 
-import { getUserAccessToken } from '@/domain/auth/user-access-token';
+import { getUserAccessToken, trashRecipeFile } from '@/domain/facade/drive';
 import { deleteRecipeData, getRecipeByFileId } from '@/domain/db/recipes';
-import { trashRecipeFile } from '@/domain/drive/recipe-files';
 import { getDatabase } from '@/domain/db/client';
 import { refreshSimilarLists } from '@/domain/recipe/similar';
 import type { User } from '@/domain/modules/identity/users';

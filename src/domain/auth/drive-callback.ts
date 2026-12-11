@@ -15,7 +15,7 @@ import {
   setRecipesFolderId,
   setRefreshToken,
 } from '@/domain/modules/identity/users';
-import { ensureRecipesFolder } from '@/domain/drive/recipes-folder';
+import { ensureRecipesFolder } from '@/domain/facade/drive';
 import { getDatabase } from '@/domain/db/client';
 import { errorContext } from '@/utils/tracing';
 import { logError } from '@/utils/log';
@@ -23,10 +23,13 @@ import {
   LANDING_PATH,
   SIGN_IN_FAILED_PATH,
 } from '@/domain/modules/identity/app';
-import { driveResultPath } from '@/domain/auth/drive-access';
-import { checkDriveGrant } from '@/domain/auth/drive-grant';
+import { driveResultPath } from '@/domain/modules/drive/access';
+import { checkDriveGrant } from '@/domain/modules/drive/grant';
 import { finishFlow } from '@/domain/modules/identity/flow-cookies';
-import type { GoogleUserResponse, TokenResponse } from '@/domain/google';
+import type {
+  GoogleUserResponse,
+  TokenResponse,
+} from '@/domain/modules/drive/google';
 import type { NextResponse } from 'next/server';
 
 /** Where a Drive round trip stands: who is asking, and where it came from. */

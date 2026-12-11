@@ -14,17 +14,17 @@
  * a loud failure rather than being reported as an outage.
  */
 
-import { getUserAccessToken } from '@/domain/auth/user-access-token';
 import {
   createRecipeFile,
+  ensureRecipesFolder,
   getFileContent,
+  getUserAccessToken,
   listRecipeFiles,
   updateRecipeFile,
-} from '@/domain/drive/recipe-files';
-import { ensureRecipesFolder } from '@/domain/drive/recipes-folder';
+} from '@/domain/facade/drive';
 import { indexRecipeWrite } from '@/domain/recipe/tag-index';
 import { isUnitSystem } from '@/domain/pure/cooklang';
-import { DriveNotConnectedError } from '@/domain/auth/drive-access';
+import { DriveNotConnectedError } from '@/domain/modules/drive/access';
 import { listEmbeddings } from '@/domain/db/embeddings';
 import { listFavouriteIds } from '@/domain/db/favourites';
 import { findRecipeBySourceUrl, listRecipesByUser } from '@/domain/db/recipes';
@@ -50,7 +50,7 @@ import type { UnitSystem } from '@/domain/pure/cooklang';
 import type { ExistingRecipe } from '@/domain/recipe/import-recipe';
 import type { User } from '@/domain/modules/identity/users';
 import type { EmbeddingRow } from '@/domain/db/embeddings';
-import type { DriveFile } from '@/domain/drive/api';
+import type { DriveFile } from '@/domain/modules/drive/api';
 
 /**
  * Run one outside call and turn any failure of it into a {@link BackendFailureError}

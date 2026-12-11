@@ -18,7 +18,7 @@ import type {
   ImageAccess,
   ImageCache,
 } from '@/domain/images/cloudflare/service';
-import type { SafeFetcher } from '@/domain/http/safe-fetch';
+import type { SafeFetcher } from '@/domain/pure/safe-fetch';
 
 const START_DQUOTE_N0_HYPHEN_N9 = /^"[0-9a-f]{32}"$/u;
 

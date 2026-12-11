@@ -12,9 +12,9 @@
  */
 
 import { withoutBulkMarkup } from '@/domain/recipe/html-text';
-import { fetchCapped } from '@/domain/http/safe-fetch';
+import { fetchCapped } from '@/domain/pure/safe-fetch';
 import { SITE_NAME, SITE_URL } from '@/domain/pure/site';
-import type { FetchFailure } from '@/domain/http/safe-fetch';
+import type { FetchFailure } from '@/domain/pure/safe-fetch';
 
 /**
  * Max characters of HTML kept, so a huge page can't blow a request up. It is

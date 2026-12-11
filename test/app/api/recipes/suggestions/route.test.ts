@@ -7,12 +7,12 @@ import {
   jest,
 } from '@jest/globals';
 
-import { DriveNotConnectedError } from '@/domain/auth/drive-access';
+import { DriveNotConnectedError } from '@/domain/modules/drive/access';
 import {
   installCloudflareContext,
   sqliteD1,
 } from '../../../../fixtures/db/sqlite-d1';
-import type { DriveFile } from '@/domain/drive/api';
+import type { DriveFile } from '@/domain/modules/drive/api';
 
 const AI_ERROR = /AiError|99/u;
 
@@ -59,16 +59,10 @@ const topSimilar = jest.fn<
   ) => readonly DriveFile[]
 >((_rows, _vector, files) => files.slice(0, 1));
 
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/auth/user-access-token is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/auth/user-access-token', () => ({
+// eslint-disable-next-line tslop/no-module-mocking -- the Drive facade is imported directly by the code under test, which has no parameter to take it instead
+jest.unstable_mockModule('@/domain/facade/drive', () => ({
   getUserAccessToken,
-}));
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/drive/recipe-files is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/drive/recipe-files', () => ({
   listRecipeFiles,
-}));
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/drive/recipes-folder is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/drive/recipes-folder', () => ({
   recipesFolderFor,
 }));
 // eslint-disable-next-line tslop/no-module-mocking -- @/domain/recipe/embeddings is imported directly by the code under test, which has no parameter to take it instead

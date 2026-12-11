@@ -10,7 +10,7 @@ import { headers } from 'next/headers';
 import { cache } from 'react';
 import { services } from '@/domain/services';
 
-import { isDriveConnected } from '@/domain/auth/drive-access';
+import { isDriveConnected } from '@/domain/modules/drive/access';
 
 const WHITESPACE_RUN = /\s+/u;
 

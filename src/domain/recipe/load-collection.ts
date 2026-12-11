@@ -16,7 +16,7 @@ import {
   DriveNotConnectedError,
   isDriveConnected,
   wasDriveConnected,
-} from '@/domain/auth/drive-access';
+} from '@/domain/modules/drive/access';
 import { sessionIsCurrent } from '@/domain/modules/identity/session';
 import { getAppPageRows } from '@/domain/db/recipe-page';
 import {

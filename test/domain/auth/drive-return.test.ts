@@ -12,7 +12,7 @@ import {
   RETURN_COOKIE,
   STATE_COOKIE,
 } from '@/domain/modules/identity/app';
-import { DRIVE_SCOPE } from '@/domain/auth/drive-oauth';
+import { DRIVE_SCOPE } from '@/domain/modules/drive/oauth';
 // eslint-disable-next-line unicorn/no-keyword-prefix -- the name is exported from its module and used by other modules
 import { newState } from '@/domain/modules/identity';
 import { installFakeTracing } from '../../fixtures/observability/fake-tracing';
