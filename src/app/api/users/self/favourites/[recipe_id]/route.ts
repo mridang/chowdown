@@ -12,10 +12,9 @@ import { NextResponse } from 'next/server';
 import { requireLiveUid } from '@/app/_api/auth';
 import { problems } from '@/domain/http/api';
 import { recipeSummary } from '@/app/_api/recipe-resource';
-import { setFavourite } from '@/domain/db/favourites';
 import { getRecipePageRows } from '@/domain/db/recipe-page';
 import { isDriveFileId } from '@/domain/modules/drive/api';
-import { setFavouriteAndTag } from '@/domain/recipe/favourite';
+import { favourites } from '@/domain/facade/favourites';
 import { getDatabase } from '@/domain/db/client';
 
 /** The context Next.js hands these handlers: the recipe's id. */
@@ -73,7 +72,7 @@ export async function PUT(
   if (!(await ownsRecipe(auth.value, id))) {
     return problems.notFound('recipe');
   }
-  await setFavouriteAndTag(auth.value, id, true);
+  await favourites().setAndTag(auth.value, id, true);
   return new NextResponse(null, { status: 204 });
 }
 
@@ -95,7 +94,7 @@ export async function DELETE(
   // A heart can outlive its recipe (deleted in Drive). Removing it is always
   // fine and touches no file, so it still succeeds.
   await (owned
-    ? setFavouriteAndTag(auth.value, id, false)
-    : setFavourite(getDatabase(), auth.value, id, false));
+    ? favourites().setAndTag(auth.value, id, false)
+    : favourites().set(auth.value, id, false));
   return new NextResponse(null, { status: 204 });
 }

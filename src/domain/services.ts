@@ -21,6 +21,7 @@ import { D1RateLimitStore } from '@/lib/cloudflare/database/rate-limits';
 import { getDatabase } from '@/domain/db/client';
 import { BudgetService } from '@/domain/modules/budget';
 import { DriveService, createAccessTokenCache } from '@/domain/modules/drive';
+import { D1AccountEraser } from '@/domain/db/account';
 import {
   ConnectionRepository,
   IdentityService,
@@ -33,6 +34,7 @@ import {
   logSecurityEvent,
   sanitiseDisplayName,
 } from '@/domain/modules/oauth';
+import type { AccountEraser } from '@/domain/workflows';
 import type { DriveAccounts, DriveSecrets } from '@/domain/modules/drive';
 import type {
   ConnectionNaming,
@@ -43,6 +45,8 @@ import type {
 export interface Services {
   readonly budget: BudgetService;
   readonly drive: DriveService;
+  /** Erases a person from the database; see the `deleteAccount` workflow. */
+  readonly accountEraser: AccountEraser;
   readonly identity: IdentityService;
 }
 
@@ -115,6 +119,10 @@ class RequestServices implements Services {
         this.identity.users.clearRefreshToken(userId, onlyIf),
     };
     return new DriveService(accounts, driveSecrets, accessTokens);
+  }
+
+  get accountEraser(): AccountEraser {
+    return new D1AccountEraser(getDatabase());
   }
 }
 

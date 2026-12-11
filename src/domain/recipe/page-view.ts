@@ -9,7 +9,7 @@
  */
 
 import { facet } from '@/domain/recipe/taxonomy';
-import { FAVOURITE_KEY } from '@/domain/recipe/favourite-tag';
+import { FAVOURITE_KEY } from '@/domain/modules/favourites/tag';
 import { MEDIA_META_KEYS } from '@/domain/recipe/media';
 import {
   convertQuantity,

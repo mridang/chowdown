@@ -4,7 +4,7 @@ import mridangPlugin from '@mridang/eslint-defaults';
 import drizzle from 'eslint-plugin-drizzle';
 
 /** The domain modules, one folder each under `src/domain/modules`. */
-const MODULES = ['budget', 'drive', 'identity', 'oauth'];
+const MODULES = ['budget', 'drive', 'favourites', 'identity', 'oauth'];
 
 export default [
   includeIgnoreFile(fileURLToPath(new URL('.gitignore', import.meta.url))),

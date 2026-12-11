@@ -4,7 +4,7 @@ import {
   getFavouriteOverride,
   setFavouriteOverride,
   subscribeFavourites,
-} from '@/domain/favourites-store';
+} from '@/domain/modules/favourites/store';
 
 /** The part of `fetch` this file uses, so a test can stand in for the network. */
 type Send = (

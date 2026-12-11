@@ -6,7 +6,7 @@ import {
   resetFavouriteOverrides,
   setFavouriteOverride,
   subscribeFavourites,
-} from '@/domain/favourites-store';
+} from '@/domain/modules/favourites/store';
 
 afterEach(() => resetFavouriteOverrides());
 

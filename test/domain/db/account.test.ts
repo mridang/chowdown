@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { deleteAccountData } from '@/domain/db/account';
+import { D1AccountEraser } from '@/domain/db/account';
 import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
 import { sqliteDatabase } from '../../fixtures/db/sqlite-db';
 
@@ -96,13 +96,13 @@ const TABLES = [
 describe('deleteAccountData', () => {
   it.each(TABLES)("removes the person's rows from %s", async (table) => {
     const made = seeded();
-    await deleteAccountData(made.db, 1);
+    await new D1AccountEraser(made.db).erase(1);
     expect(countFor(made, table, 1)).toBe(0);
   });
 
   it.each(TABLES)("leaves the other person's rows in %s", async (table) => {
     const made = seeded();
-    await deleteAccountData(made.db, 1);
+    await new D1AccountEraser(made.db).erase(1);
     expect(countFor(made, table, 2)).toBe(1);
   });
 
@@ -120,7 +120,7 @@ describe('deleteAccountData', () => {
         )
         .run(`s-${id}`, `token-${id}`, `auth-${id}`);
     }
-    await deleteAccountData(made.db, 1);
+    await new D1AccountEraser(made.db).erase(1);
     expect(made.raw.prepare('SELECT id FROM user ORDER BY id').all()).toEqual([
       { id: 'auth-2' },
     ]);
@@ -131,7 +131,7 @@ describe('deleteAccountData', () => {
 
   it('does nothing, and does not fail, for an account that does not exist', async () => {
     const made = seeded();
-    await deleteAccountData(made.db, 99);
+    await new D1AccountEraser(made.db).erase(99);
     expect(countFor(made, 'users', 1)).toBe(1);
   });
 });

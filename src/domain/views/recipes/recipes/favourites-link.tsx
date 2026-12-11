@@ -8,7 +8,7 @@ import { cn } from '@/lib/ui';
 import {
   liveFavouriteCount,
   subscribeFavourites,
-} from '@/domain/favourites-store';
+} from '@/domain/modules/favourites/store';
 import type { ReactElement } from 'react';
 
 /**

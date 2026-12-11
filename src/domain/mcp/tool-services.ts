@@ -26,11 +26,9 @@ import { indexRecipeWrite } from '@/domain/recipe/tag-index';
 import { isUnitSystem } from '@/domain/pure/cooklang';
 import { DriveNotConnectedError } from '@/domain/modules/drive/access';
 import { listEmbeddings } from '@/domain/db/embeddings';
-import { listFavouriteIds } from '@/domain/db/favourites';
 import { findRecipeBySourceUrl, listRecipesByUser } from '@/domain/db/recipes';
 import { setUserUnits } from '@/domain/modules/identity/users';
 import { embedText } from '@/domain/recipe/embeddings';
-import { setFavouriteAndTag } from '@/domain/recipe/favourite';
 import { syncFromDrive } from '@/domain/recipe/drive-sync';
 import { ensureEmbeddings } from '@/domain/recipe/similar';
 import {
@@ -39,6 +37,7 @@ import {
 } from '@/domain/recipe/tagging';
 import { addMissingCover, convertImport } from '@/domain/recipe/to-cooklang';
 import { DAILY_BUDGETS } from '@/domain/modules/budget';
+import { favourites } from '@/domain/facade/favourites';
 import { services } from '@/domain/services';
 import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
@@ -361,7 +360,7 @@ export const liveToolServices: ToolServices = {
   addCover: addMissingCover,
   setFavourite: async (userId, fileId, on) =>
     guarded('the recipe database', async () => {
-      await setFavouriteAndTag(userId, fileId, on);
+      await favourites().setAndTag(userId, fileId, on);
     }),
   setUnits: async (userId, system) =>
     guarded('the recipe database', async () =>
@@ -376,9 +375,7 @@ export const liveToolServices: ToolServices = {
         listRecipesByUser(getDatabase(), user.id),
       ),
     favouriteIds: async () =>
-      guarded('the recipe database', async () =>
-        listFavouriteIds(getDatabase(), user.id),
-      ),
+      guarded('the recipe database', async () => favourites().listIds(user.id)),
     // Not guarded: the scenario code decides which sync failures matter.
     sync: async () => {
       await syncFromDrive(user);

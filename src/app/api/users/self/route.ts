@@ -17,8 +17,8 @@ import { afterAccountDeleted } from '@/domain/account/app';
 import { requireUser } from '@/app/_api/auth';
 import { userSelf } from '@/app/_api/users';
 import { SESSION_COOKIE } from '@/domain/modules/identity/app';
-import { deleteAccountData } from '@/domain/db/account';
-import { getDatabase } from '@/domain/db/client';
+import { services } from '@/domain/services';
+import { deleteAccount } from '@/domain/workflows';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +36,7 @@ export async function DELETE(request: Request): Promise<Response> {
     return auth.response;
   }
   const user = auth.value;
-  await deleteAccountData(getDatabase(), user.id);
+  await deleteAccount(services().accountEraser, user.id);
   afterAccountDeleted(user);
   const response = new NextResponse(null, { status: 204 });
   response.cookies.delete(SESSION_COOKIE);

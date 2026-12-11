@@ -3,7 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   hasFavouriteTag,
   withFavouriteTag,
-} from '@/domain/recipe/favourite-tag';
+} from '@/domain/modules/favourites/tag';
 
 const SRC =
   '>> title: Pasta\n>> servings: 2\n\nBoil @pasta{200%g}.\n-- [cook 2026-01-01] great\n';

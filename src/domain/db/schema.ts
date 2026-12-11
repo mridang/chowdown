@@ -33,6 +33,7 @@ export {
   users,
   verification,
 } from '@/domain/modules/identity/schema';
+export { favourites } from '@/domain/modules/favourites/schema';
 export {
   oauthAssertions,
   oauthClients,
@@ -140,21 +141,6 @@ export const embeddings = sqliteTable(
     vector: text('vector').notNull(),
     /** Precomputed nearest recipes: JSON `[{ id, title }]` (see similar.ts). */
     similar: text('similar'),
-  },
-  (table) => [primaryKey({ columns: [table.user_id, table.drive_file_id] })],
-);
-
-/**
- * Favourites ("hearts"): one row per (user, recipe) the user has hearted,
- * keyed by the Drive file id. Stored here rather than in Drive so toggling a
- * heart is instant and so recipe popularity can be aggregated from D1.
- */
-export const favourites = sqliteTable(
-  'favourites',
-  {
-    user_id: integer('user_id').notNull(),
-    drive_file_id: text('drive_file_id').notNull(),
-    created_at: text('created_at').notNull(),
   },
   (table) => [primaryKey({ columns: [table.user_id, table.drive_file_id] })],
 );
