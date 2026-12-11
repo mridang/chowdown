@@ -3,6 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   bumpSessionEpoch,
   claimBackfillLease,
+  claimUser,
   claimDriveLease,
   clearRefreshToken,
   getSessionEpoch,
@@ -214,5 +215,21 @@ describe('claimBackfillLease', () => {
     const { db } = seeded();
     await claimDriveLease(db, 1, at);
     expect(await claimBackfillLease(db, 1, at)).toBe(true);
+  });
+});
+
+describe('claimUser', () => {
+  it('returns the row already kept under the same email, ignoring case, without adding one', async () => {
+    const { db, raw } = seeded();
+    const claimed = await claimUser(db, { email: 'A@B.COM' });
+    expect(claimed.id).toBe(1);
+    expect(raw.prepare('SELECT COUNT(*) AS n FROM users').get()?.['n']).toBe(2);
+  });
+
+  it('adds a row with no Google subject for a person it has not seen', async () => {
+    const { db } = seeded();
+    const claimed = await claimUser(db, { email: 'new@x.com', name: 'New' });
+    expect(claimed.google_sub).toBeNull();
+    expect(claimed.name).toBe('New');
   });
 });
