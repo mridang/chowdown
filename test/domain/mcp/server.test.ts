@@ -30,8 +30,8 @@ import {
   SERVER_INFO,
 } from '@/domain/mcp/server-info';
 import { APP_RESOURCES } from '@/domain/mcp/ui-resources';
-import { TOOLS } from '@/domain/mcp/tool-definitions';
-import { SCOPE_READ, SCOPE_WRITE, scopeForTool } from '@/domain/oauth';
+import { TOOL_SCOPE_LOOKUP, TOOLS } from '@/domain/mcp/tool-definitions';
+import { SCOPE_READ, SCOPE_WRITE, scopeForTool } from '@/domain/modules/oauth';
 import {
   PANCAKES,
   call,
@@ -87,7 +87,7 @@ function recipesNumbered(count: number): RecipeLister {
 describe('MCP tool scopes', () => {
   it('only lets read-only tools through with the read scope', () => {
     const readTools = TOOLS.filter(
-      (t) => scopeForTool(t.name) === SCOPE_READ,
+      (t) => scopeForTool(t.name, TOOL_SCOPE_LOOKUP) === SCOPE_READ,
     ).map((t) => t.name);
     expect(readTools.toSorted((a, b) => collator.compare(a, b))).toEqual([
       'browse_recipes',
@@ -103,7 +103,7 @@ describe('MCP tool scopes', () => {
 
   it('treats every other tool as a write, so new tools are protected by default', () => {
     const writeTools = TOOLS.filter(
-      (t) => scopeForTool(t.name) === SCOPE_WRITE,
+      (t) => scopeForTool(t.name, TOOL_SCOPE_LOOKUP) === SCOPE_WRITE,
     ).map((t) => t.name);
     expect(writeTools).toEqual(
       expect.arrayContaining([
@@ -114,7 +114,9 @@ describe('MCP tool scopes', () => {
         'favourite_recipe',
       ]),
     );
-    expect(scopeForTool('a_tool_added_next_year')).toBe(SCOPE_WRITE);
+    expect(scopeForTool('a_tool_added_next_year', TOOL_SCOPE_LOOKUP)).toBe(
+      SCOPE_WRITE,
+    );
   });
 });
 

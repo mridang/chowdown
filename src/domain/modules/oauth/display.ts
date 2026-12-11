@@ -11,8 +11,8 @@
  * it. They are pure so the rules can be tested without a page.
  */
 
-import { SCOPE_TEXT } from '@/domain/mcp/app';
 import { parseUrl } from '@/utils/url';
+import { SCOPE_TEXT } from './model';
 
 /** The longest client name we show. */
 export const MAX_DISPLAY_NAME_LENGTH = 100;

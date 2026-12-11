@@ -6,7 +6,7 @@ import {
   clientIdentity,
   describeScopes,
   sanitiseDisplayName,
-} from '@/domain/oauth';
+} from '@/domain/modules/oauth';
 import { SCOPE_READ, SCOPE_TEXT, SCOPE_WRITE } from '@/domain/mcp/app';
 
 describe('sanitiseDisplayName', () => {

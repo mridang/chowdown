@@ -6,8 +6,8 @@
  * apps that have been given access.
  */
 
-import { SCOPE_WRITE } from '@/domain/mcp/app';
-import type { ConnectedApp as StoredConnectedApp } from '@/domain/db/oauth';
+import { SCOPE_WRITE } from './model';
+import type { StoredConnectedApp } from './model';
 
 /** An app the user has connected, as `GET /api/users/self/connections` returns it. */
 export interface ConnectedApp {

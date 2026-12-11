@@ -11,7 +11,7 @@ import { SCOPE_READ, SCOPE_WRITE } from '@/domain/mcp/app';
 import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
 import { seedConnections } from '../../fixtures/db/connections';
 import { sqliteDatabase } from '../../fixtures/db/sqlite-db';
-import { quietSecurityLogs } from '../oauth/quiet-logs';
+import { quietSecurityLogs } from '../modules/oauth/quiet-logs';
 
 quietSecurityLogs();
 

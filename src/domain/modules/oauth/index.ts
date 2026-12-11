@@ -12,7 +12,7 @@ export {
   noStoreJson,
   preflight,
   withCors,
-} from '@/domain/oauth/http';
+} from './http';
 export {
   clientIdentity,
   type ClientIdentity,
@@ -20,7 +20,7 @@ export {
   MAX_DISPLAY_NAME_LENGTH,
   NEUTRAL_CLIENT_NAME,
   sanitiseDisplayName,
-} from '@/domain/oauth/display';
+} from './display';
 export {
   isOurResource,
   isProtectedResourcePath,
@@ -31,8 +31,16 @@ export {
   RESOURCE_METADATA_PATH,
   resourceUri,
   wwwAuthenticate,
-} from '@/domain/oauth/metadata';
-export { SCOPE_READ, SCOPE_WRITE, SUPPORTED_SCOPES } from '@/domain/mcp/app';
+} from './metadata';
+export {
+  READ_ONLY_TEXT,
+  RESOURCE_NAME,
+  SCOPE_READ,
+  SCOPE_TEXT,
+  SCOPE_WRITE,
+  SUPPORTED_SCOPES,
+} from './model';
+export type { ToolScopes } from './ports';
 export {
   hasScope,
   isSupportedScope,
@@ -42,15 +50,11 @@ export {
   type ScopedMessage,
   scopeForMessage,
   scopeForTool,
-} from '@/domain/oauth/scopes';
+} from './scopes';
 export {
   logSecurityEvent,
   type SecurityEvent,
   type SecurityFields,
-} from '@/domain/oauth/security-log';
-export {
-  PURGE_PROBABILITY,
-  shouldPurge,
-  unitRandom,
-} from '@/domain/oauth/retention';
-export { type Sweeps, sweepSometimes } from '@/domain/oauth/sweep';
+} from './security-log';
+export { PURGE_PROBABILITY, shouldPurge, unitRandom } from './retention';
+export { type Sweeps, sweepSometimes } from './sweep';

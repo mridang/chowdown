@@ -15,7 +15,7 @@ import {
   clientIdentity,
   logSecurityEvent,
   sanitiseDisplayName,
-} from '@/domain/oauth';
+} from '@/domain/modules/oauth';
 import {
   oauthAccessToken,
   oauthClient,
@@ -27,7 +27,7 @@ import {
 import { D1RateLimitStore } from '@/lib/cloudflare/database/rate-limits';
 import { RateLimiter } from '@/utils/limit';
 import { systemClock } from '@/utils/clock';
-import type { Sweeps } from '@/domain/oauth';
+import type { Sweeps } from '@/domain/modules/oauth';
 import type { Database } from '@/domain/db/client';
 
 const DAY = 24 * 60 * 60;

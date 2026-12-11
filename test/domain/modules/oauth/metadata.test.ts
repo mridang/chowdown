@@ -7,9 +7,9 @@ import {
   protectedResourceMetadata,
   resourceUri,
   wwwAuthenticate,
-} from '@/domain/oauth';
+} from '@/domain/modules/oauth';
 import { SCOPE_READ, SCOPE_WRITE } from '@/domain/mcp/app';
-import urls from '../../fixtures/insecure-urls.json' with { type: 'json' };
+import urls from '../../../fixtures/insecure-urls.json' with { type: 'json' };
 
 const ORIGIN = 'https://site.example';
 

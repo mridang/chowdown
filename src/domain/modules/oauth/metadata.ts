@@ -13,8 +13,8 @@
  * both documents describe the same origin.
  */
 
-import { RESOURCE_NAME, SUPPORTED_SCOPES } from '@/domain/mcp/app';
 import { parseUrl } from '@/utils/url';
+import { RESOURCE_NAME, SUPPORTED_SCOPES } from './model';
 
 /** Path of the OAuth-protected MCP endpoint. */
 export const MCP_PATH = '/mcp';

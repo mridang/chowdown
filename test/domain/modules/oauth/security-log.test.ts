@@ -7,8 +7,8 @@ import {
   jest,
 } from '@jest/globals';
 
-import { logSecurityEvent } from '@/domain/oauth';
-import type { SecurityEvent } from '@/domain/oauth';
+import { logSecurityEvent } from '@/domain/modules/oauth';
+import type { SecurityEvent } from '@/domain/modules/oauth';
 
 describe('logSecurityEvent', () => {
   let info: jest.SpiedFunction<typeof console.info>;

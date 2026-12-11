@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 
 import { isObject } from '@/domain/http/api/json';
 import { respondToMcp } from '@/domain/mcp/http';
-import { SCOPE_READ, SCOPE_WRITE } from '@/domain/oauth';
+import { SCOPE_READ, SCOPE_WRITE } from '@/domain/modules/oauth';
 import { aUser } from '../fixtures/user';
 import type { Server } from 'node:http';
 

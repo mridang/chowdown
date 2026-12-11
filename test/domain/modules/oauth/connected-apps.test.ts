@@ -4,7 +4,7 @@ import {
   accessLabel,
   connectedAppResource,
   mcpUrl,
-} from '@/domain/connected-apps';
+} from '@/domain/modules/oauth/connected-apps';
 
 describe('mcpUrl', () => {
   it('puts the MCP path on the origin it is served from', () => {

@@ -11,7 +11,7 @@ import { z } from 'zod';
 
 import { SCOPE_WRITE } from '@/domain/mcp/app';
 import { makeConnectionItem } from '@/app/_api/connections';
-import { quietSecurityLogs } from '../../../../../../domain/oauth/quiet-logs';
+import { quietSecurityLogs } from '../../../../../../domain/modules/oauth/quiet-logs';
 import {
   installCloudflareContext,
   sqliteD1,

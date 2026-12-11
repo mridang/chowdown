@@ -6,7 +6,7 @@
  * `/api/auth`. `OPTIONS` is the CORS preflight browser-based assistants send.
  */
 import { forwardToAuth } from '@/domain/auth/legacy-paths';
-import { preflight, withCors } from '@/domain/oauth';
+import { preflight, withCors } from '@/domain/modules/oauth';
 
 export const dynamic = 'force-dynamic';
 

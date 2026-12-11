@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { sweepSometimes } from '@/domain/oauth';
+import { sweepSometimes } from '@/domain/modules/oauth';
 
 const sweeps = () => ({
   purgeOAuth: jest.fn(async () => undefined),

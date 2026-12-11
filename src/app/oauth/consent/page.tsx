@@ -23,7 +23,7 @@ import {
   clientIdentity,
   describeScopes,
   sanitiseDisplayName,
-} from '@/domain/oauth';
+} from '@/domain/modules/oauth';
 import { BRAND_NAME } from '@/app/_brand';
 import { READ_ONLY_TEXT } from '@/domain/mcp/app';
 import type { Metadata } from 'next';

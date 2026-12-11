@@ -7,16 +7,19 @@ import {
   normaliseScope,
   scopeForMessage,
   scopeForTool,
-} from '@/domain/oauth';
-import { TOOL_REGISTRY } from '@/domain/mcp/tools';
+} from '@/domain/modules/oauth';
+import type { ToolScopes } from '@/domain/modules/oauth';
 
-/** The tools that only look, and the ones that change something. */
-const READ_ONLY_TOOLS = TOOL_REGISTRY.all
-  .filter((tool) => tool.annotations.readOnlyHint)
-  .map((tool) => tool.name);
-const WRITE_TOOLS = TOOL_REGISTRY.all
-  .filter((tool) => !tool.annotations.readOnlyHint)
-  .map((tool) => tool.name);
+/** A small real set of tools: two that only look and two that change something. */
+const TOOLS = new Map([
+  ['find_recipes', SCOPE_READ],
+  ['get_recipe', SCOPE_READ],
+  ['add_recipe', SCOPE_WRITE],
+  ['tag_recipe', SCOPE_WRITE],
+]);
+const tools: ToolScopes = { scopeOf: (name) => TOOLS.get(name) };
+const READ_ONLY_TOOLS = ['find_recipes', 'get_recipe'];
+const WRITE_TOOLS = ['add_recipe', 'tag_recipe'];
 const [READ_TOOL = ''] = READ_ONLY_TOOLS;
 const [WRITE_TOOL = ''] = WRITE_TOOLS;
 
@@ -63,36 +66,42 @@ describe('hasScope', () => {
 describe('scopeForTool', () => {
   it.each(READ_ONLY_TOOLS)('needs only read for viewing tools (%j)', (tool) => {
     expect(READ_ONLY_TOOLS).not.toHaveLength(0);
-    expect(scopeForTool(tool)).toBe(SCOPE_READ);
+    expect(scopeForTool(tool, tools)).toBe(SCOPE_READ);
   });
 
   it('needs write for anything that changes data, including unknown tools', () => {
     expect(WRITE_TOOLS).not.toHaveLength(0);
     for (const tool of WRITE_TOOLS) {
-      expect(scopeForTool(tool)).toBe(SCOPE_WRITE);
+      expect(scopeForTool(tool, tools)).toBe(SCOPE_WRITE);
     }
-    expect(scopeForTool('not_a_known_tool')).toBe(SCOPE_WRITE);
+    expect(scopeForTool('not_a_known_tool', tools)).toBe(SCOPE_WRITE);
   });
 });
 
 describe('scopeForMessage', () => {
   it('uses the tool being called', () => {
     expect(
-      scopeForMessage({ method: 'tools/call', params: { name: READ_TOOL } }),
+      scopeForMessage(
+        { method: 'tools/call', params: { name: READ_TOOL } },
+        tools,
+      ),
     ).toBe(SCOPE_READ);
     expect(
-      scopeForMessage({ method: 'tools/call', params: { name: WRITE_TOOL } }),
+      scopeForMessage(
+        { method: 'tools/call', params: { name: WRITE_TOOL } },
+        tools,
+      ),
     ).toBe(SCOPE_WRITE);
   });
 
   it('treats a tool call with no name as a write', () => {
-    expect(scopeForMessage({ method: 'tools/call', params: {} })).toBe(
+    expect(scopeForMessage({ method: 'tools/call', params: {} }, tools)).toBe(
       SCOPE_WRITE,
     );
   });
 
   it('needs only read for the handshake and listings', () => {
-    expect(scopeForMessage({ method: 'initialize' })).toBe(SCOPE_READ);
-    expect(scopeForMessage({ method: 'tools/list' })).toBe(SCOPE_READ);
+    expect(scopeForMessage({ method: 'initialize' }, tools)).toBe(SCOPE_READ);
+    expect(scopeForMessage({ method: 'tools/list' }, tools)).toBe(SCOPE_READ);
   });
 });

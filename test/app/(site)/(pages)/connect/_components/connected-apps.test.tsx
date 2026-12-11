@@ -5,7 +5,7 @@ import {
   ConnectedApps,
 } from '@/app/(site)/(pages)/connect/_components/connected-apps';
 import { html } from '../../../../../helpers/render';
-import type { ConnectedApp } from '@/domain/connected-apps';
+import type { ConnectedApp } from '@/domain/modules/oauth/connected-apps';
 
 const DISABLED = /\sdisabled(=|\s|>)/u;
 const OUTPUT_LOADING = /<output[^>]*>Loading…<\/output>/u;

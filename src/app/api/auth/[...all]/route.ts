@@ -11,7 +11,7 @@
 import { appAuth } from '@/domain/auth/better-auth';
 import { getDatabase } from '@/domain/db/client';
 import { oauthSweeps } from '@/domain/db/oauth';
-import { sweepSometimes } from '@/domain/oauth';
+import { sweepSometimes } from '@/domain/modules/oauth';
 import { runtime } from '@/lib/cloudflare';
 
 export const dynamic = 'force-dynamic';

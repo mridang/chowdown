@@ -4,12 +4,11 @@
  * The scopes an assistant can hold on a user's data, and which MCP calls need
  * which. Two scopes keep consent simple and let a connector be read-only: one
  * that only reads and one that also changes things. Write implies read. Their
- * names, and which tools only read, are this app's own (`domain/mcp/app.ts`).
+ * names, and which tools only read, are this app's own (`./model.ts`).
  */
 
-import { SCOPE_READ, SCOPE_WRITE, SUPPORTED_SCOPES } from '@/domain/mcp/app';
-import { TOOL_SCOPES } from '@/domain/mcp/tool-context';
-import { TOOL_REGISTRY } from '@/domain/mcp/tools';
+import { SCOPE_READ, SCOPE_WRITE, SUPPORTED_SCOPES } from './model';
+import type { ToolScopes } from './ports';
 
 const WHITESPACE_RUN = /\s+/u;
 
@@ -64,13 +63,10 @@ export function hasScope(granted: readonly string[], needed: string): boolean {
  * effects. A name no tool has needs the write scope, so an unknown call is
  * refused rather than let through on a read-only grant.
  * @param name - The name an assistant called, which is untrusted.
+ * @param tools - What the MCP endpoint knows about its tools.
  */
-export function scopeForTool(name: string): Scope {
-  const tool = TOOL_REGISTRY.named(name);
-  if (tool === undefined) {
-    return SCOPE_WRITE;
-  }
-  return TOOL_SCOPES.scopeFor(tool) === SCOPE_READ ? SCOPE_READ : SCOPE_WRITE;
+export function scopeForTool(name: string, tools: ToolScopes): Scope {
+  return tools.scopeOf(name) === SCOPE_READ ? SCOPE_READ : SCOPE_WRITE;
 }
 
 /** A JSON-RPC message as far as scope checking cares. */
@@ -88,10 +84,13 @@ export interface ScopedMessage {
  * checks the name first, so a call to a tool that does not exist is answered
  * "unknown tool" to any valid token instead of reaching this rule.
  */
-export function scopeForMessage(message: ScopedMessage): Scope {
+export function scopeForMessage(
+  message: ScopedMessage,
+  tools: ToolScopes,
+): Scope {
   if (message.method === 'tools/call') {
     const name = message.params?.['name'];
-    return typeof name === 'string' ? scopeForTool(name) : SCOPE_WRITE;
+    return typeof name === 'string' ? scopeForTool(name, tools) : SCOPE_WRITE;
   }
   return SCOPE_READ;
 }

@@ -7,7 +7,7 @@
  * serves the same document Better Auth serves under `/api/auth`.
  */
 import { forwardToAuth } from '@/domain/auth/legacy-paths';
-import { preflight, withCors } from '@/domain/oauth';
+import { preflight, withCors } from '@/domain/modules/oauth';
 
 export const dynamic = 'force-dynamic';
 

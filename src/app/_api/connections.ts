@@ -16,10 +16,10 @@ import {
 } from '@/domain/http/api';
 import { compareNewestFirst } from '@/app/_api/newest-first';
 import { liveUid, requestCookieResolver } from '@/app/_api/auth';
-import { connectedAppResource } from '@/domain/connected-apps';
+import { connectedAppResource } from '@/domain/modules/oauth/connected-apps';
 import { listConnectedApps, revokeConnectedApp } from '@/domain/db/oauth';
 import { getDatabase } from '@/domain/db/client';
-import type { ConnectedApp } from '@/domain/connected-apps';
+import type { ConnectedApp } from '@/domain/modules/oauth/connected-apps';
 import type { CurrentUserResolver } from '@/app/_api/auth';
 import type { CursorPosition, Slice } from '@/domain/http/api';
 

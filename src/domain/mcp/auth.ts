@@ -16,7 +16,7 @@ import { getDatabase } from '@/domain/db/client';
 import { getUserById } from '@/domain/db/users';
 import { user } from '@/domain/db/schema';
 import { SCOPE_READ } from '@/domain/mcp/app';
-import { bearerToken } from '@/domain/oauth';
+import { bearerToken } from '@/domain/modules/oauth';
 import { errorContext } from '@/utils/tracing';
 import type { User } from '@/domain/db/users';
 
