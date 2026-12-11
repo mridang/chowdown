@@ -9,13 +9,14 @@ import {
 
 import { z } from 'zod';
 
-import { SCOPE_READ, SCOPE_WRITE } from '@/domain/mcp/app';
+import { SCOPE_WRITE } from '@/domain/mcp/app';
 import { makeConnectionItem } from '@/domain/api/connections';
 import { quietSecurityLogs } from '../../../../../../domain/oauth/quiet-logs';
 import {
   installCloudflareContext,
   sqliteD1,
 } from '../../../../../../fixtures/db/sqlite-d1';
+import { seedConnections } from '../../../../../../fixtures/db/connections';
 import { APP_MIGRATIONS } from '../../../../../../fixtures/db/migrations';
 import type { DatabaseSync } from 'node:sqlite';
 import type { CurrentUserResolver } from '@/domain/api/auth';
@@ -52,24 +53,7 @@ beforeEach(() => {
   const made = sqliteD1(...APP_MIGRATIONS);
   raw = made.raw;
   restore = installCloudflareContext(made.d1);
-  const client = raw.prepare(
-    'INSERT INTO oauth_clients (client_id, kind, client_name, redirect_uris, created_at) VALUES (?, ?, ?, ?, ?)',
-  );
-  client.run('c1', 'dcr', 'Claude', '[]', '2026-01-01T00:00:00.000Z');
-  client.run('c2', 'dcr', 'ChatGPT', '[]', '2026-01-01T00:00:00.000Z');
-  const grant = raw.prepare(
-    `INSERT INTO oauth_grants (id, user_id, client_id, scope, resource, created_at, last_used_at) VALUES (?, ?, ?, '${SCOPE_READ}', 'r', ?, ?)`,
-  );
-  grant.run('g1-old', 7, 'c1', '2026-02-01T00:00:00.000Z', null);
-  grant.run(
-    'g1',
-    7,
-    'c1',
-    '2026-03-01T00:00:00.000Z',
-    '2026-03-02T00:00:00.000Z',
-  );
-  grant.run('g2', 7, 'c2', '2026-02-15T00:00:00.000Z', null);
-  grant.run('g3', 8, 'c1', '2026-03-01T00:00:00.000Z', null);
+  seedConnections(raw);
 });
 
 afterEach(() => restore());
@@ -91,9 +75,7 @@ describe('DELETE /api/users/self/connections/:grant_id', () => {
     expect(res.status).toBe(204);
     expect(
       raw
-        .prepare(
-          'SELECT id FROM oauth_grants WHERE revoked_at IS NULL ORDER BY id',
-        )
+        .prepare('SELECT id FROM oauth_consent ORDER BY id')
         .all()
         .map((row) => row['id']),
     ).toEqual(['g2', 'g3']);
@@ -104,9 +86,9 @@ describe('DELETE /api/users/self/connections/:grant_id', () => {
     expect(res.status).toBe(404);
     expect(
       raw
-        .prepare("SELECT revoked_at FROM oauth_grants WHERE id = 'g3'")
-        .get()?.['revoked_at'],
-    ).toBeNull();
+        .prepare("SELECT COUNT(*) AS n FROM oauth_consent WHERE id = 'g3'")
+        .get(),
+    ).toEqual({ n: 1 });
   });
 
   it('answers 404 for a grant that does not exist', async () => {
@@ -117,7 +99,7 @@ describe('DELETE /api/users/self/connections/:grant_id', () => {
   it('revokes an app with a newer read-only install and an older edit-capable one in one go', async () => {
     raw
       .prepare(
-        `INSERT INTO oauth_grants (id, user_id, client_id, scope, resource, created_at) VALUES ('g1-edit', 7, 'c1', '${SCOPE_WRITE}', 'r', '2026-01-15T00:00:00.000Z')`,
+        `INSERT INTO oauth_consent (id, client_id, user_id, resources, scopes, created_at, updated_at) VALUES ('g1-edit', 'c1', 'u7', '["r"]', '["${SCOPE_WRITE}"]', ${Date.parse('2026-01-15T00:00:00.000Z')}, ${Date.parse('2026-01-15T00:00:00.000Z')})`,
       )
       .run();
     const res = await del('g1');
@@ -125,7 +107,7 @@ describe('DELETE /api/users/self/connections/:grant_id', () => {
     expect(
       raw
         .prepare(
-          "SELECT COUNT(*) AS n FROM oauth_grants WHERE client_id = 'c1' AND user_id = 7 AND revoked_at IS NULL",
+          "SELECT COUNT(*) AS n FROM oauth_consent WHERE client_id = 'c1' AND user_id = 'u7'",
         )
         .get(),
     ).toEqual({ n: 0 });
@@ -155,11 +137,7 @@ describe('DELETE /api/users/self/connections/:grant_id', () => {
     const res = await del('g1');
     expect(res.status).toBe(401);
     expect(
-      raw
-        .prepare(
-          'SELECT COUNT(*) AS n FROM oauth_grants WHERE revoked_at IS NULL',
-        )
-        .get(),
+      raw.prepare('SELECT COUNT(*) AS n FROM oauth_consent').get(),
     ).toEqual({ n: 4 });
   });
 

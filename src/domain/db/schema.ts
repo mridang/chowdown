@@ -314,16 +314,20 @@ export const recipeImports = sqliteTable(
   ],
 );
 
-export const user = sqliteTable('user', {
-  id: text('id').primaryKey(),
-  name: text('name').notNull(),
-  email: text('email').notNull().unique(),
-  emailVerified: integer('email_verified', { mode: 'boolean' }).notNull(),
-  image: text('image'),
-  createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
-  updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
-  appUserId: integer('app_user_id'),
-});
+export const user = sqliteTable(
+  'user',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    email: text('email').notNull().unique(),
+    emailVerified: integer('email_verified', { mode: 'boolean' }).notNull(),
+    image: text('image'),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
+    appUserId: integer('app_user_id'),
+  },
+  (table) => [index('idx_user_app_user_id').on(table.appUserId)],
+);
 
 export const session = sqliteTable(
   'session',
@@ -518,6 +522,7 @@ export const oauthRefreshToken = sqliteTable(
     index('idx_oauth_refresh_token_authorization_code_id').on(
       table.authorizationCodeId,
     ),
+    index('idx_oauth_refresh_token_expires_at').on(table.expiresAt),
   ],
 );
 
@@ -554,6 +559,7 @@ export const oauthAccessToken = sqliteTable(
       table.authorizationCodeId,
     ),
     index('idx_oauth_access_token_refresh_id').on(table.refreshId),
+    index('idx_oauth_access_token_expires_at').on(table.expiresAt),
   ],
 );
 
@@ -575,6 +581,7 @@ export const oauthConsent = sqliteTable(
   (table) => [
     index('idx_oauth_consent_client_id').on(table.clientId),
     index('idx_oauth_consent_user_id').on(table.userId),
+    index('idx_oauth_consent_updated_at').on(table.updatedAt),
   ],
 );
 

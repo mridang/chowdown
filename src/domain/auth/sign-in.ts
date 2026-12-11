@@ -10,7 +10,11 @@
 import { NextResponse } from 'next/server';
 
 import { LANDING_PATH, SIGN_IN_FAILED_PATH } from '@/domain/auth/app';
-import { appAuth, AUTH_BASE_PATH } from '@/domain/auth/better-auth';
+import {
+  appAuth,
+  AUTH_BASE_PATH,
+  cookieHeaders,
+} from '@/domain/auth/better-auth';
 import { updateProfile } from '@/domain/db/users';
 import { getDatabase } from '@/domain/db/client';
 import { safeReturnPath } from '@/domain/web-security';
@@ -92,11 +96,9 @@ export async function startSignIn(request: Request): Promise<Response> {
   if (typeof url !== 'string') {
     return NextResponse.redirect(`${origin}${SIGN_IN_FAILED_PATH}`);
   }
-  const redirect = NextResponse.redirect(url);
-  for (const cookie of answer.headers.getSetCookie()) {
-    redirect.headers.append('set-cookie', cookie);
-  }
-  return redirect;
+  return NextResponse.redirect(url, {
+    headers: cookieHeaders(answer.headers),
+  });
 }
 
 /**
@@ -138,7 +140,7 @@ export async function finishSignIn(
     if (session && typeof linked === 'number') {
       await updateProfile(getDatabase(), linked, {
         email: session.user.email,
-        name: session.user.name ?? undefined,
+        name: session.user.name,
         picture: session.user.image ?? undefined,
       });
     }

@@ -105,6 +105,8 @@ SELECT
 FROM users u
 WHERE u.google_sub IS NOT NULL;
 
+CREATE INDEX idx_user_app_user_id ON user (app_user_id);
+
 CREATE TABLE session (
   id TEXT PRIMARY KEY,
   expires_at INTEGER NOT NULL,
@@ -365,3 +367,8 @@ WHERE g.revoked_at IS NULL
     ORDER BY d.created_at DESC, d.rowid DESC
     LIMIT 1
   );
+
+-- The sweep that ends stale approvals and expired tokens reads by these dates.
+CREATE INDEX idx_oauth_consent_updated_at ON oauth_consent (updated_at);
+CREATE INDEX idx_oauth_access_token_expires_at ON oauth_access_token (expires_at);
+CREATE INDEX idx_oauth_refresh_token_expires_at ON oauth_refresh_token (expires_at);

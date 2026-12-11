@@ -14,8 +14,6 @@
  */
 
 import { RESOURCE_NAME, SUPPORTED_SCOPES } from '@/domain/mcp/app';
-import { ASSERTION_ALGORITHMS } from '@/domain/oauth/client';
-import { SCOPE_OFFLINE_ACCESS } from '@/domain/oauth/scopes';
 import { parseUrl } from '@/utils/url';
 
 /** Path of the OAuth-protected MCP endpoint. */
@@ -93,54 +91,6 @@ export function protectedResourceMetadata(
     scopes_supported: SUPPORTED_SCOPES,
     bearer_methods_supported: ['header'],
     resource_name: RESOURCE_NAME,
-  };
-}
-
-/** The RFC 8414 document for the authorization server. */
-export interface AuthorizationServerMetadata {
-  readonly issuer: string;
-  readonly authorization_endpoint: string;
-  readonly token_endpoint: string;
-  readonly registration_endpoint: string;
-  readonly revocation_endpoint: string;
-  readonly revocation_endpoint_auth_methods_supported: readonly string[];
-  readonly scopes_supported: readonly string[];
-  readonly response_types_supported: readonly string[];
-  readonly grant_types_supported: readonly string[];
-  readonly code_challenge_methods_supported: readonly string[];
-  readonly token_endpoint_auth_methods_supported: readonly string[];
-  readonly token_endpoint_auth_signing_alg_values_supported: readonly string[];
-  readonly client_id_metadata_document_supported: boolean;
-  readonly authorization_response_iss_parameter_supported: boolean;
-}
-
-/** RFC 8414 document for the authorization server. */
-export function authorizationServerMetadata(
-  origin: string,
-): AuthorizationServerMetadata {
-  return {
-    issuer: issuerOf(origin),
-    authorization_endpoint: `${origin}/oauth/authorize`,
-    token_endpoint: `${origin}/oauth/token`,
-    registration_endpoint: `${origin}/oauth/register`,
-    revocation_endpoint: `${origin}/oauth/revoke`,
-    // Revocation, like the token endpoint, takes public clients only (RFC 8414
-    // would otherwise assume client_secret_basic).
-    revocation_endpoint_auth_methods_supported: ['none'],
-    // `offline_access` is advertised because every grant gets a refresh token,
-    // so a client that asks for one (MCP refresh-token guidance) is telling the
-    // truth about what it will receive. It is not in the resource metadata or
-    // the WWW-Authenticate challenge, where the spec says it does not belong.
-    scopes_supported: [...SUPPORTED_SCOPES, SCOPE_OFFLINE_ACCESS],
-    response_types_supported: ['code'],
-    grant_types_supported: ['authorization_code', 'refresh_token'],
-    code_challenge_methods_supported: ['S256'],
-    // `none` for public clients; `private_key_jwt` for those that sign an
-    // assertion (a client's metadata document says which it uses).
-    token_endpoint_auth_methods_supported: ['none', 'private_key_jwt'],
-    token_endpoint_auth_signing_alg_values_supported: [...ASSERTION_ALGORITHMS],
-    client_id_metadata_document_supported: true,
-    authorization_response_iss_parameter_supported: true,
   };
 }
 

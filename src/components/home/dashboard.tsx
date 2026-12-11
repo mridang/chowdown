@@ -96,7 +96,7 @@ function Row({
 export async function Dashboard({
   user,
 }: Readonly<{ user: ShellUser }>): Promise<ReactElement> {
-  const { recipes: rows, favouriteIds, drive } = await loadCollection('/');
+  const { recipes: rows, favouriteIds, drive } = await loadCollection();
   const hearted = new Set(favouriteIds);
   const recipes = rows.map((row) =>
     toCardRecipe(row, hearted.has(row.drive_file_id)),

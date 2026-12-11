@@ -75,7 +75,8 @@ export async function signedInFrom(
  * @returns the user
  */
 export async function getCurrentUser(): Promise<User | null> {
-  return (await signedInFrom(await headers()))?.user ?? null;
+  const signedIn = await signedInFrom(await headers());
+  return signedIn?.user ?? null;
 }
 
 /**
@@ -84,7 +85,8 @@ export async function getCurrentUser(): Promise<User | null> {
  * @returns the session's claims (who it is for and when it ends)
  */
 export async function getSession(): Promise<SessionPayload | null> {
-  return (await signedInFrom(await headers()))?.session ?? null;
+  const signedIn = await signedInFrom(await headers());
+  return signedIn?.session ?? null;
 }
 
 /**
@@ -94,7 +96,8 @@ export async function getSession(): Promise<SessionPayload | null> {
  * @returns the id
  */
 export async function getSessionUid(): Promise<number | null> {
-  return (await getSession())?.uid ?? null;
+  const session = await getSession();
+  return session?.uid ?? null;
 }
 
 /**

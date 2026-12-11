@@ -34,10 +34,13 @@ beforeEach(() => {
   raw = made.raw;
   restore = installCloudflareContext(made.d1);
   raw.exec(
-    `INSERT INTO oauth_clients (client_id, kind, client_name, redirect_uris, created_at, logo_uri) VALUES ('https://apps.example.org/c.json', 'cimd', 'App', '[]', 't', '${LOGO}')`,
+    `INSERT INTO oauth_client (id, client_id, name, redirect_uris, icon) VALUES ('https://apps.example.org/c.json', 'https://apps.example.org/c.json', 'App', '[]', '${LOGO}')`,
   );
   raw.exec(
     "INSERT INTO users (id, google_sub, email, created_at, updated_at) VALUES (7, 's7', 'a@b.c', 't', 't'), (8, 's8', 'd@e.f', 't', 't')",
+  );
+  raw.exec(
+    "INSERT INTO user (id, name, email, email_verified, created_at, updated_at, app_user_id) VALUES ('u7', 'A', 'a@b.c', 1, 0, 0, 7), ('u8', 'D', 'd@e.f', 1, 0, 0, 8)",
   );
   const insert = raw.prepare(
     "INSERT INTO recipes (user_id, drive_file_id, name, source, first_opened_at, last_opened_at) VALUES (?, ?, ?, ?, 't', 't')",
@@ -88,7 +91,7 @@ describe('mayFetch', () => {
 
   it('lets a person have the logo of an app they have connected', async () => {
     raw.exec(
-      "INSERT INTO oauth_grants (id, user_id, client_id, scope, resource, created_at) VALUES ('g1', 7, 'https://apps.example.org/c.json', 'recipes:read', 'r', 't')",
+      "INSERT INTO oauth_consent (id, client_id, user_id, resources, scopes, created_at, updated_at) VALUES ('g1', 'https://apps.example.org/c.json', 'u7', '[\"r\"]', '[\"recipes:read\"]', 1, 1)",
     );
     expect(await mayFetch(LOGO, sessionUid)).toBe(true);
     session.uid = 8;
@@ -98,8 +101,9 @@ describe('mayFetch', () => {
   it('refuses the logo of an app they have not connected, or have disconnected', async () => {
     expect(await mayFetch(LOGO, sessionUid)).toBe(false);
     raw.exec(
-      "INSERT INTO oauth_grants (id, user_id, client_id, scope, resource, created_at, revoked_at) VALUES ('g1', 7, 'https://apps.example.org/c.json', 'recipes:read', 'r', 't', 't')",
+      "INSERT INTO oauth_consent (id, client_id, user_id, resources, scopes, created_at, updated_at) VALUES ('g1', 'https://apps.example.org/c.json', 'u7', '[\"r\"]', '[\"recipes:read\"]', 1, 1)",
     );
+    raw.exec("DELETE FROM oauth_consent WHERE id = 'g1'");
     expect(await mayFetch(LOGO, sessionUid)).toBe(false);
   });
 

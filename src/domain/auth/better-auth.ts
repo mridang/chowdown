@@ -111,7 +111,8 @@ export function createAppAuth(options: Readonly<AppAuthOptions>): AppAuth {
     basePath: AUTH_BASE_PATH,
     scopes: ['openid', SCOPE_READ, SCOPE_WRITE],
     resource: MCP_URL,
-    pages: { login: '/', consent: '/oauth/authorize' },
+    pages: { login: '/', consent: '/oauth/consent' },
+    dynamicClientRegistration: true,
     clientMetadata: {
       fetchResource: createMetadataFetch(options.fetcher),
       profile: 'mcp-2026-07-28',
@@ -144,4 +145,17 @@ export function appAuth(): AppAuth {
       clientSecret: env.GOOGLE_OAUTH_CLIENT_SECRET,
     },
   });
+}
+
+/**
+ * Only the Set-Cookie headers of a Better Auth answer, as a new `Headers`. Each
+ * cookie stays its own header, so none is lost when the answer is passed on.
+ *
+ * @param answered - the headers Better Auth answered with
+ * @returns a `Headers` holding just the cookies
+ */
+export function cookieHeaders(answered: Headers): Headers {
+  return new Headers(
+    answered.getSetCookie().map((cookie) => ['set-cookie', cookie]),
+  );
 }

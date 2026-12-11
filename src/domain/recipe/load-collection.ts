@@ -166,11 +166,9 @@ async function backfillIfFree(
  * Someone signed in without a Drive connection (never made, or Google rejected
  * it) gets whatever is cached and a `drive` status the page turns into an offer
  * to connect; nothing is synced for them.
- * @param returnTo - Where to come back to if the session needs reissuing.
  * @param deps - Collaborators; leave out to use the real ones.
  */
 export async function loadCollection(
-  returnTo = '/app',
   deps: CollectionDeps = liveDeps,
 ): Promise<Collection> {
   const session = (await deps.session()) ?? deps.redirect('/');

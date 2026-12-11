@@ -1,24 +1,18 @@
 /**
- * OAuth 2.0 Authorization Server Metadata (RFC 8414): the endpoints an
- * assistant uses to register, ask for access and get tokens.
+ * @packageDocumentation
+ *
+ * `/.well-known/oauth-authorization-server` (RFC 8414), the address clients
+ * used before Better Auth. The document is the one Better Auth serves, so the
+ * endpoints it lists answer.
  */
+import { forwardToAuth } from '@/domain/auth/legacy-paths';
+import { preflight } from '@/domain/oauth';
 
-import {
-  authorizationServerMetadata,
-  noStoreJson,
-  preflight,
-} from '@/domain/oauth';
-import { appOrigins } from '@/lib/cloudflare';
+export const dynamic = 'force-dynamic';
 
-/**
- * `GET /.well-known/oauth-authorization-server`: the discovery document for
- * this site's authorization server. Public, never cached. Answers 200.
- */
-export function GET(request: Request) {
-  return noStoreJson(authorizationServerMetadata(appOrigins.of(request)));
-}
+/** `GET`: Better Auth's authorization server metadata. */
+export const GET = async (request: Request): Promise<Response> =>
+  forwardToAuth(request, '/.well-known/oauth-authorization-server');
 
-/** `OPTIONS /.well-known/oauth-authorization-server`: the CORS preflight. Answers 204. */
-export function OPTIONS() {
-  return preflight();
-}
+/** The CORS preflight, answered here so no browser is refused before the GET. */
+export const OPTIONS = (): Response => preflight();

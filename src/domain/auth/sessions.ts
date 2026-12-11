@@ -6,7 +6,7 @@
  * every device at once.
  */
 
-import { eq } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 
 import { getDatabase } from '@/domain/db/client';
 import { session, user } from '@/domain/db/schema';
@@ -23,7 +23,12 @@ export async function endAllSessions(appUserId: number): Promise<void> {
     .select({ id: user.id })
     .from(user)
     .where(eq(user.appUserId, appUserId));
-  for (const row of linked) {
-    await db.delete(session).where(eq(session.userId, row.id));
+  if (linked.length > 0) {
+    await db.delete(session).where(
+      inArray(
+        session.userId,
+        linked.map((row) => row.id),
+      ),
+    );
   }
 }

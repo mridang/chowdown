@@ -8,7 +8,7 @@
 import { NextResponse } from 'next/server';
 
 import { SESSION_COOKIE } from '@/domain/auth/app';
-import { appAuth } from '@/domain/auth/better-auth';
+import { appAuth, cookieHeaders } from '@/domain/auth/better-auth';
 import { crossSiteRefusal } from '@/domain/session/auth';
 
 /**
@@ -24,18 +24,30 @@ export async function DELETE(request: Request): Promise<NextResponse> {
   if (refused) {
     return refused;
   }
-  const response = new NextResponse(null, { status: 204 });
+  const response = new NextResponse(null, {
+    status: 204,
+    headers: await signOutCookies(request),
+  });
+  response.cookies.delete(SESSION_COOKIE);
+  return response;
+}
+
+/**
+ * The Set-Cookie headers Better Auth answers when it ends the session. A
+ * new `Headers` keeps every cookie, so they all reach the browser.
+ *
+ * @param request - the request
+ * @returns the cookie headers, empty when nobody was signed in
+ */
+async function signOutCookies(request: Request): Promise<Headers> {
   try {
     const answer = await appAuth().api.signOut({
       headers: request.headers,
       asResponse: true,
     });
-    for (const cookie of answer.headers.getSetCookie()) {
-      response.headers.append('set-cookie', cookie);
-    }
+    return cookieHeaders(answer.headers);
   } catch {
     // Nobody was signed in, so there is no session to end.
+    return new Headers();
   }
-  response.cookies.delete(SESSION_COOKIE);
-  return response;
 }

@@ -9,7 +9,7 @@
  */
 
 import { GoogleOAuthClient } from '@/domain/google/auth';
-import { checkState } from '@/domain/web-security';
+import { checkState, safeReturnPath } from '@/domain/web-security';
 import { errorContext } from '@/utils/tracing';
 import { runtime, appOrigins } from '@/lib/cloudflare';
 import { logError, logWarn } from '@/utils/log';
@@ -21,9 +21,7 @@ import {
 } from '@/domain/auth/app';
 import { OTHER_FLOWS } from '@/domain/auth/hooks';
 import { finishFlow } from '@/domain/session/auth/flow-cookies';
-import { safeReturnPath } from '@/domain/web-security';
-import type { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import type { NextRequest, NextResponse } from 'next/server';
 
 /** The purpose label a Drive round trip carries at the front of its `state`. */
 const DRIVE_PURPOSE = 'drive';

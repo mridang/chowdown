@@ -263,14 +263,19 @@ async function arrange(): Promise<void> {
   ]);
   world.raw
     .prepare(
-      'INSERT INTO oauth_clients (client_id, kind, client_name, redirect_uris, created_at) VALUES (?, ?, ?, ?, ?)',
+      "INSERT INTO user (id, name, email, email_verified, created_at, updated_at, app_user_id) VALUES (?, 'Ann', ?, 1, 0, 0, ?)",
     )
-    .run('c1', 'dcr', 'Claude', '[]', '2026-01-01T00:00:00.000Z');
+    .run(`u${uid}`, `ann${uid}@example.com`, uid);
   world.raw
     .prepare(
-      `INSERT INTO oauth_grants (id, user_id, client_id, scope, resource, created_at) VALUES ('g1', ?, 'c1', '${SCOPE_READ}', 'r', '2026-01-01T00:00:00.000Z')`,
+      "INSERT INTO oauth_client (id, client_id, name, redirect_uris) VALUES ('c1', 'c1', 'Claude', '[]')",
     )
-    .run(uid);
+    .run();
+  world.raw
+    .prepare(
+      `INSERT INTO oauth_consent (id, client_id, user_id, resources, scopes, created_at, updated_at) VALUES ('g1', 'c1', ?, '["r"]', '["${SCOPE_READ}"]', 0, 0)`,
+    )
+    .run(`u${uid}`);
 }
 
 /** What a request carries beyond the path of its operation. */

@@ -1,7 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
 import {
-  authorizationServerMetadata,
   isOurResource,
   isProtectedResourcePath,
   protectedResourceMetadata,
@@ -61,58 +60,6 @@ describe('protectedResourceMetadata', () => {
     expect(metadata.resource).toBe(`${ORIGIN}/mcp`);
     expect(metadata.authorization_servers).toEqual([ORIGIN]);
     expect(metadata.bearer_methods_supported).toEqual(['header']);
-  });
-});
-
-describe('authorizationServerMetadata', () => {
-  const metadata = authorizationServerMetadata(ORIGIN);
-
-  it('advertises every endpoint on this origin', () => {
-    expect(metadata.issuer).toBe(ORIGIN);
-    expect(metadata.authorization_endpoint).toBe(`${ORIGIN}/oauth/authorize`);
-    expect(metadata.token_endpoint).toBe(`${ORIGIN}/oauth/token`);
-    expect(metadata.registration_endpoint).toBe(`${ORIGIN}/oauth/register`);
-    expect(metadata.revocation_endpoint).toBe(`${ORIGIN}/oauth/revoke`);
-  });
-
-  it('requires PKCE S256 and offers public clients and signed assertions', () => {
-    expect(metadata.code_challenge_methods_supported).toEqual(['S256']);
-    expect(metadata.token_endpoint_auth_methods_supported).toEqual([
-      'none',
-      'private_key_jwt',
-    ]);
-    expect(metadata.token_endpoint_auth_signing_alg_values_supported).toEqual([
-      'RS256',
-      'PS256',
-      'ES256',
-    ]);
-  });
-
-  it('says revocation takes public clients only', () => {
-    expect(metadata.revocation_endpoint_auth_methods_supported).toEqual([
-      'none',
-    ]);
-  });
-
-  it('advertises offline_access, because every grant gets a refresh token', () => {
-    expect(metadata.scopes_supported).toEqual([
-      SCOPE_READ,
-      SCOPE_WRITE,
-      'offline_access',
-    ]);
-    expect(metadata.grant_types_supported).toContain('refresh_token');
-  });
-
-  it('keeps offline_access out of the resource metadata and the challenge', () => {
-    expect(protectedResourceMetadata(ORIGIN).scopes_supported).not.toContain(
-      'offline_access',
-    );
-    expect(wwwAuthenticate(ORIGIN)).not.toContain('offline_access');
-  });
-
-  it('supports metadata-document clients and the iss parameter', () => {
-    expect(metadata.client_id_metadata_document_supported).toBe(true);
-    expect(metadata.authorization_response_iss_parameter_supported).toBe(true);
   });
 });
 

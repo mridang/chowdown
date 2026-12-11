@@ -62,73 +62,73 @@ describe('the schema file and the migrations', () => {
   );
 });
 
+const index = APP_MIGRATIONS.indexOf('0022_better_auth.sql');
+const earlier = APP_MIGRATIONS.slice(0, index);
+const file = APP_MIGRATIONS[index]!;
+
+/** A database before 0022, with two people, and a row in every table that holds a user's id. */
+function seededBefore(): DatabaseSync {
+  const raw = new DatabaseSync(':memory:');
+  raw.exec('PRAGMA foreign_keys = ON');
+  for (const name of earlier) {
+    raw.exec(migrationSql(name));
+  }
+  raw.exec(`
+    INSERT INTO users (id, google_sub, email, name, refresh_token_enc, recipes_folder_id, units, session_epoch, created_at, updated_at)
+    VALUES (1, 'sub-1', 'Ann@B.com', 'Ann', 'enc-1', 'folder-1', 'metric', 3, '2026-01-02T03:04:05.000Z', '2026-02-02T00:00:00.000Z'),
+           (2, 'sub-2', 'c@d.com', NULL, NULL, NULL, NULL, 0, '2026-01-09T00:00:00.000Z', '2026-01-09T00:00:00.000Z');
+    INSERT INTO recipes (id, drive_file_id, name, source, first_opened_at, last_opened_at, user_id)
+    VALUES (1, 'f-1', 'Soup', 'x', '2026-01-01', '2026-01-01', 1),
+           (2, 'f-2', 'Cake', 'x', '2026-01-01', '2026-01-01', 2);
+    INSERT INTO favourites (user_id, drive_file_id, created_at) VALUES (1, 'f-1', '2026-01-03'), (2, 'f-2', '2026-01-03');
+    INSERT INTO embeddings (user_id, drive_file_id, title, vector) VALUES (1, 'f-1', 'Soup', '[0.1]');
+    INSERT INTO recipe_imports (id, user_id, status, items, created_at) VALUES ('imp-1', 1, 'done', '[]', '2026-01-04');
+    INSERT INTO recipe_images (user_id, drive_file_id, url) VALUES (1, 'f-1', 'https://img/1');
+    INSERT INTO rate_limits (key, window_start, count) VALUES ('k', 1, 1);
+    INSERT INTO oauth_clients (client_id, kind, client_name, redirect_uris, created_at) VALUES ('c-1', 'dcr', 'App', '[]', '2026-01-05');
+    INSERT INTO oauth_grants (id, user_id, client_id, scope, resource, created_at) VALUES ('g-1', 1, 'c-1', 'read', 'r', '2026-01-05');
+    INSERT INTO oauth_grants (id, user_id, client_id, scope, resource, created_at, revoked_at) VALUES ('g-2', 2, 'c-1', 'read write', 'r', '2026-01-05', '2026-01-06');
+    INSERT INTO oauth_grants (id, user_id, client_id, scope, resource, created_at) VALUES ('g-3', 1, 'c-missing', 'read', 'r', '2026-01-05');
+    INSERT INTO oauth_codes (code_hash, client_id, user_id, redirect_uri, code_challenge, scope, resource, expires_at) VALUES ('h-1', 'c-1', 1, 'r', 'x', 'read', 'r', 1);
+    INSERT INTO oauth_tokens (token_hash, kind, grant_id, expires_at) VALUES ('t-1', 'access', 'g-1', 1);
+  `);
+  return raw;
+}
+
+/** Apply the migration in one transaction, as D1 does, rolling back if it fails. */
+function migrate(raw: DatabaseSync): void {
+  raw.exec('BEGIN');
+  try {
+    raw.exec(migrationSql(file));
+    raw.exec('COMMIT');
+  } catch (error) {
+    raw.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+/** Every table that exists, with all of its rows in rowid order. */
+function snapshot(raw: DatabaseSync): Record<string, readonly unknown[]> {
+  const names = raw
+    .prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+    )
+    .all()
+    .map((row) => String(row['name']));
+  return Object.fromEntries(
+    names.map((name) => [
+      name,
+      raw.prepare(`SELECT * FROM "${name}" ORDER BY rowid`).all(),
+    ]),
+  );
+}
+
 /**
  * Migration 0022 rebuilds `users` and adds the Better Auth tables. It is run
  * here the way D1 runs it: inside one transaction, with foreign keys on, over a
  * database that already holds people and their data. It drops nothing.
  */
 describe('migration 0022 (Better Auth)', () => {
-  const index = APP_MIGRATIONS.indexOf('0022_better_auth.sql');
-  const earlier = APP_MIGRATIONS.slice(0, index);
-  const file = APP_MIGRATIONS[index]!;
-
-  /** A database before 0022, with two people, and a row in every table that holds a user's id. */
-  function seededBefore(): DatabaseSync {
-    const raw = new DatabaseSync(':memory:');
-    raw.exec('PRAGMA foreign_keys = ON');
-    for (const name of earlier) {
-      raw.exec(migrationSql(name));
-    }
-    raw.exec(`
-      INSERT INTO users (id, google_sub, email, name, refresh_token_enc, recipes_folder_id, units, session_epoch, created_at, updated_at)
-      VALUES (1, 'sub-1', 'Ann@B.com', 'Ann', 'enc-1', 'folder-1', 'metric', 3, '2026-01-02T03:04:05.000Z', '2026-02-02T00:00:00.000Z'),
-             (2, 'sub-2', 'c@d.com', NULL, NULL, NULL, NULL, 0, '2026-01-09T00:00:00.000Z', '2026-01-09T00:00:00.000Z');
-      INSERT INTO recipes (id, drive_file_id, name, source, first_opened_at, last_opened_at, user_id)
-      VALUES (1, 'f-1', 'Soup', 'x', '2026-01-01', '2026-01-01', 1),
-             (2, 'f-2', 'Cake', 'x', '2026-01-01', '2026-01-01', 2);
-      INSERT INTO favourites (user_id, drive_file_id, created_at) VALUES (1, 'f-1', '2026-01-03'), (2, 'f-2', '2026-01-03');
-      INSERT INTO embeddings (user_id, drive_file_id, title, vector) VALUES (1, 'f-1', 'Soup', '[0.1]');
-      INSERT INTO recipe_imports (id, user_id, status, items, created_at) VALUES ('imp-1', 1, 'done', '[]', '2026-01-04');
-      INSERT INTO recipe_images (user_id, drive_file_id, url) VALUES (1, 'f-1', 'https://img/1');
-      INSERT INTO rate_limits (key, window_start, count) VALUES ('k', 1, 1);
-      INSERT INTO oauth_clients (client_id, kind, client_name, redirect_uris, created_at) VALUES ('c-1', 'dcr', 'App', '[]', '2026-01-05');
-      INSERT INTO oauth_grants (id, user_id, client_id, scope, resource, created_at) VALUES ('g-1', 1, 'c-1', 'read', 'r', '2026-01-05');
-      INSERT INTO oauth_grants (id, user_id, client_id, scope, resource, created_at, revoked_at) VALUES ('g-2', 2, 'c-1', 'read write', 'r', '2026-01-05', '2026-01-06');
-      INSERT INTO oauth_grants (id, user_id, client_id, scope, resource, created_at) VALUES ('g-3', 1, 'c-missing', 'read', 'r', '2026-01-05');
-      INSERT INTO oauth_codes (code_hash, client_id, user_id, redirect_uri, code_challenge, scope, resource, expires_at) VALUES ('h-1', 'c-1', 1, 'r', 'x', 'read', 'r', 1);
-      INSERT INTO oauth_tokens (token_hash, kind, grant_id, expires_at) VALUES ('t-1', 'access', 'g-1', 1);
-    `);
-    return raw;
-  }
-
-  /** Apply the migration in one transaction, as D1 does, rolling back if it fails. */
-  function migrate(raw: DatabaseSync): void {
-    raw.exec('BEGIN');
-    try {
-      raw.exec(migrationSql(file));
-      raw.exec('COMMIT');
-    } catch (error) {
-      raw.exec('ROLLBACK');
-      throw error;
-    }
-  }
-
-  /** Every table that exists, with all of its rows in rowid order. */
-  function snapshot(raw: DatabaseSync): Record<string, readonly unknown[]> {
-    const names = raw
-      .prepare(
-        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
-      )
-      .all()
-      .map((row) => String(row['name']));
-    return Object.fromEntries(
-      names.map((name) => [
-        name,
-        raw.prepare(`SELECT * FROM "${name}" ORDER BY rowid`).all(),
-      ]),
-    );
-  }
-
   it('is the migration after the last one it builds on', () => {
     expect(index).toBeGreaterThan(0);
     expect(APP_MIGRATIONS[index - 1]).toBe('0021_recipe_images.sql');
@@ -236,9 +236,7 @@ describe('migration 0022 (Better Auth)', () => {
       .run();
     migrate(raw);
     const row = raw
-      .prepare(
-        "SELECT created_at AS created FROM user WHERE app_user_id = 9",
-      )
+      .prepare('SELECT created_at AS created FROM user WHERE app_user_id = 9')
       .get();
     expect(Number(row?.['created'])).toBeGreaterThan(Date.parse('2026-01-01'));
   });
