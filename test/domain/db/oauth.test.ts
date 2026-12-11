@@ -15,7 +15,7 @@ import { fakeDb, firstArgOf } from '../../fixtures/db/fake-db';
 import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
 import { sqliteDatabase } from '../../fixtures/db/sqlite-db';
 import { quietSecurityLogs } from '../oauth/quiet-logs';
-import type { RateLimitStore } from '@/domain/rate-limit';
+import type { RateLimitStore } from '@/utils/limit';
 
 quietSecurityLogs();
 

@@ -16,9 +16,9 @@ import { errorMessage, logError } from '@/utils/log';
 import { oauthError } from '@/domain/oauth/http';
 import { logSecurityEvent } from '@/domain/oauth/security-log';
 import { clientSubject } from '@/domain/http/client-address';
-import { rateLimit } from '@/domain/rate-limit';
+import { RateLimiter } from '@/utils/limit';
 import { countOf } from '@/domain/format';
-import type { RateLimit, RateLimitStore } from '@/domain/rate-limit';
+import type { RateLimit, RateLimitStore } from '@/utils/limit';
 
 /**
  * The limits. Registration is generous per hour (a legitimate assistant
@@ -61,7 +61,9 @@ export async function retryAfterIfLimited(
   now: number = Math.floor(Date.now() / 1000),
 ): Promise<number | undefined> {
   try {
-    const decision = await rateLimit(store, limit, subject, now);
+    const decision = await new RateLimiter(store, {
+      nowSeconds: () => now,
+    }).check(limit, subject);
     return decision.allowed ? undefined : decision.retryAfterSeconds;
   } catch (error) {
     logError({

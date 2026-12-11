@@ -18,7 +18,7 @@ import {
   revokeToken,
   tooManyRequests,
 } from '@/domain/oauth';
-import { D1RateLimitStore } from '@/domain/rate-limit';
+import { D1RateLimitStore } from '@/lib/cloudflare/database/rate-limits';
 import { getDatabase } from '@/domain/db/client';
 
 /**

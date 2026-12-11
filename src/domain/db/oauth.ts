@@ -32,7 +32,9 @@ import {
   purgeCutoffs,
   sanitiseDisplayName,
 } from '@/domain/oauth';
-import { D1RateLimitStore, purgeRateLimits } from '@/domain/rate-limit';
+import { D1RateLimitStore } from '@/lib/cloudflare/database/rate-limits';
+import { RateLimiter } from '@/utils/limit';
+import { systemClock } from '@/utils/clock';
 import {
   oauthAssertions,
   oauthClients,
@@ -50,7 +52,7 @@ import type {
   TokenRecord,
   TokenRow,
 } from '@/domain/oauth';
-import type { RateLimitStore } from '@/domain/rate-limit';
+import type { RateLimitStore } from '@/utils/limit';
 import type { Database } from '@/domain/db/client';
 
 const collator = new Intl.Collator();
@@ -655,6 +657,8 @@ export function oauthSweeps(db: Database): Sweeps {
   return {
     purgeOAuth: async () => purgeOAuthData(db),
     purgeRateLimits: async () =>
-      purgeRateLimits(new D1RateLimitStore(db.$client), IDLE_COUNTER_SECONDS),
+      new RateLimiter(new D1RateLimitStore(db.$client), systemClock).purge(
+        IDLE_COUNTER_SECONDS,
+      ),
   };
 }

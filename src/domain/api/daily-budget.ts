@@ -9,7 +9,7 @@ import { spendBudget } from '@/domain/daily-budget';
 import { problems } from '@/domain/http/api';
 import { countOf } from '@/domain/format';
 import type { BudgetDeps } from '@/domain/daily-budget';
-import type { RateLimit } from '@/domain/rate-limit';
+import type { RateLimit } from '@/utils/limit';
 
 /**
  * The 429 problem for a person who has used up `budget`, or null if the call may

@@ -14,7 +14,7 @@ import { aUser } from '../../fixtures/user';
 import type { Authenticate } from '@/domain/mcp/http';
 import type { RateLimitDeps } from '@/domain/mcp/request-limits';
 import type { McpAuth } from '@/domain/mcp/auth';
-import type { RateLimitStore } from '@/domain/rate-limit';
+import type { RateLimitStore } from '@/utils/limit';
 
 const collator = new Intl.Collator();
 

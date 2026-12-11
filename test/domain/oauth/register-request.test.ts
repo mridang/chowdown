@@ -2,7 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 
 import { OAUTH_LIMITS, handleRegistration } from '@/domain/oauth';
 import type { OAuthClient } from '@/domain/oauth';
-import type { RateLimitStore } from '@/domain/rate-limit';
+import type { RateLimitStore } from '@/utils/limit';
 
 /** Matches the dynamic client id prefix. */
 const DCR_CLIENT_ID_PREFIX = /^dcr_/u;

@@ -8,10 +8,10 @@ import {
 } from '@jest/globals';
 
 import { DAILY_BUDGETS, spendBudget } from '@/domain/daily-budget';
-import { D1RateLimitStore } from '@/domain/rate-limit';
+import { D1RateLimitStore } from '@/lib/cloudflare/database/rate-limits';
 import { APP_MIGRATIONS } from '../fixtures/db/migrations';
 import { sqliteD1 } from '../fixtures/db/sqlite-d1';
-import type { RateLimit, RateLimitStore } from '@/domain/rate-limit';
+import type { RateLimit, RateLimitStore } from '@/utils/limit';
 
 const NOW = 1_800_000_000;
 const SMALL: RateLimit = {

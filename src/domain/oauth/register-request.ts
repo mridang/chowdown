@@ -14,7 +14,7 @@ import {
 import { OAUTH_LIMITS, retryAfterIfLimited } from '@/domain/oauth/limits';
 import type { OAuthClient } from '@/domain/oauth/client';
 import type { TextBody } from '@/domain/http/api';
-import type { RateLimitStore } from '@/domain/rate-limit';
+import type { RateLimitStore } from '@/utils/limit';
 
 /** What a registration request came to. */
 export type RegistrationResult =

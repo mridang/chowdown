@@ -13,18 +13,15 @@ import { runtime } from '@/lib/cloudflare';
 import { countOf } from '@/domain/format';
 import { getDatabase } from '@/domain/db/client';
 import { errorMessage, logError } from '@/utils/log';
-import {
-  D1RateLimitStore,
-  purgeRateLimits,
-  rateLimit,
-} from '@/domain/rate-limit';
+import { D1RateLimitStore } from '@/lib/cloudflare/database/rate-limits';
+import { RateLimiter } from '@/utils/limit';
 import {
   ERROR_INTERNAL,
   isNotification,
   protocolRefusal,
   replyIdOf,
 } from '@/domain/mcp/kit';
-import type { RateLimit, RateLimitStore } from '@/domain/rate-limit';
+import type { RateLimit, RateLimitStore } from '@/utils/limit';
 import type { JsonBody } from '@/domain/http/api';
 import type {
   ProtocolMessage,
@@ -141,11 +138,18 @@ async function enforce(
     const decisions = await Promise.all(
       limits.map(async (limit) => ({
         limit,
-        decision: await rateLimit(store, limit, String(user.id), now),
+        decision: await new RateLimiter(store, { nowSeconds: () => now }).check(
+          limit,
+          String(user.id),
+        ),
       })),
     );
     if (deps.random() < PURGE_PROBABILITY) {
-      runtime.runInBackground(purgeRateLimits(store, PURGE_IDLE_SECONDS, now));
+      runtime.runInBackground(
+        new RateLimiter(store, { nowSeconds: () => now }).purge(
+          PURGE_IDLE_SECONDS,
+        ),
+      );
     }
     const over = decisions.flatMap(({ limit, decision }) =>
       decision.allowed

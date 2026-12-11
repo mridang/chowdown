@@ -18,7 +18,7 @@ import {
   sweepSometimes,
   tooManyRequests,
 } from '@/domain/oauth';
-import { D1RateLimitStore } from '@/domain/rate-limit';
+import { D1RateLimitStore } from '@/lib/cloudflare/database/rate-limits';
 import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
 

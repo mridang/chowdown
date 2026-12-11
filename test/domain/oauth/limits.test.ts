@@ -8,7 +8,7 @@ import {
   tooManyRequests,
 } from '@/domain/oauth';
 import ips from '../../fixtures/ips.json' with { type: 'json' };
-import type { RateLimit, RateLimitStore } from '@/domain/rate-limit';
+import type { RateLimit, RateLimitStore } from '@/utils/limit';
 
 /** A store that counts hits per key in memory, in one never-ending window that opens at the first hit. */
 function countingStore(): RateLimitStore & { readonly keys: string[] } {
