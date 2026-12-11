@@ -10,9 +10,9 @@
 import { ApiController, problems, readJsonObject } from '@/domain/http/api';
 import { sessionUser } from '@/app/_api/auth';
 import { parseUserPatch, userResource } from '@/app/_api/user-resource';
-import { getUserById, setUserUnits } from '@/domain/db/users';
+import { getUserById, setUserUnits } from '@/domain/modules/identity/users';
 import { getDatabase } from '@/domain/db/client';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 
 /** A validated preference patch: the raw body (to see which keys were sent) and the parsed units. */
 interface ParsedUserPatch {

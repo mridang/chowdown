@@ -40,7 +40,7 @@ import type { DriveContext, ToolServices } from '@/domain/mcp/tool-services';
 import type { parseRecipe } from '@/domain/pure/cooklang';
 import type { ScenarioToolName } from '@/domain/mcp/scenarios';
 import type { ToolContent } from '@/domain/mcp/tool-context';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 
 const START_SPACE_STAR_GT = /^\s*>>/u;
 const LINE_BREAK = /\r?\n/u;

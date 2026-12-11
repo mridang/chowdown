@@ -23,7 +23,7 @@ import { canonicalValue, facet } from '@/domain/recipe/taxonomy';
 import type { ParsedRecipe } from '@/domain/pure/cooklang';
 import type { Recipe } from '@/domain/db/recipes';
 import type { DriveFile } from '@/domain/drive/api';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 import type { Database } from '@/domain/db/client';
 
 /** A recipe's tags as `{ facetKey: canonicalValue[] }`. */

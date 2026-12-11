@@ -15,7 +15,7 @@ import {
   sqliteD1,
 } from '../../fixtures/db/sqlite-d1';
 import { aUser } from '../../fixtures/user';
-import { testEnv } from './session-fixture';
+import { testEnv } from '../modules/identity/session-fixture';
 
 let restore: () => void;
 let env: Record<string, unknown>;

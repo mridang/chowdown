@@ -7,8 +7,8 @@ import {
   jest,
 } from '@jest/globals';
 
-import { insertUser } from '../../../../../../domain/auth/session-fixture';
-import { fakeHeaders } from '../../../../../../domain/auth/auth-test-kit';
+import { insertUser } from '../../../../../../domain/modules/identity/session-fixture';
+import { fakeHeaders } from '../../../../../../domain/modules/identity/auth-test-kit';
 import { settleBackground } from '../../../../../../fixtures/db/sqlite-d1';
 import {
   addRecipe,

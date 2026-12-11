@@ -5,10 +5,10 @@
  * first use) and remember its id so later calls skip the lookup.
  */
 
-import { setRecipesFolderId } from '@/domain/db/users';
+import { setRecipesFolderId } from '@/domain/modules/identity/users';
 import { getDatabase } from '@/domain/db/client';
 import { DriveClient } from '@/domain/drive/api';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 
 /** Name of the app-managed folder created in each user's Drive. */
 export const RECIPES_FOLDER_NAME = 'Recipes';

@@ -1,19 +1,42 @@
 import { describe, expect, it } from '@jest/globals';
 
+import { ConnectionRepository } from '@/domain/modules/identity/connections';
 import {
-  listConnectedApps,
-  oauthSweeps,
-  purgeOAuthData,
-  revokeConnectedApp,
-  userHasConnectedLogo,
-} from '@/domain/db/oauth';
-import { SCOPE_READ, SCOPE_WRITE } from '@/domain/mcp/app';
-import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
-import { seedConnections } from '../../fixtures/db/connections';
-import { sqliteDatabase } from '../../fixtures/db/sqlite-db';
-import { quietSecurityLogs } from '../modules/oauth/quiet-logs';
+  NEUTRAL_CLIENT_NAME,
+  SCOPE_READ,
+  SCOPE_WRITE,
+  clientIdentity,
+  logSecurityEvent,
+  sanitiseDisplayName,
+} from '@/domain/modules/oauth';
+import { APP_MIGRATIONS } from '../../../fixtures/db/migrations';
+import { seedConnections } from '../../../fixtures/db/connections';
+import { sqliteDatabase } from '../../../fixtures/db/sqlite-db';
+import { quietSecurityLogs } from '../oauth/quiet-logs';
+import type { Database } from '@/lib/cloudflare';
+import type { ConnectionNaming } from '@/domain/modules/identity';
 
 quietSecurityLogs();
+
+/** How the oauth module names an app, as the composition root hands it over. */
+const naming: ConnectionNaming = {
+  domainOf: (clientId) => {
+    const identity = clientIdentity({
+      clientId,
+      kind: clientId.startsWith('https://') ? 'cimd' : 'dcr',
+    });
+    return identity.kind === 'domain' ? identity.domain : null;
+  },
+  displayName: (raw) => sanitiseDisplayName(raw, NEUTRAL_CLIENT_NAME),
+  revoked: (fields) => {
+    logSecurityEvent('oauth.grant_revoked', fields);
+  },
+};
+
+/** The repository over a database. */
+function repo(db: Database): ConnectionRepository {
+  return new ConnectionRepository(db, naming);
+}
 
 /** A database with every migration applied and the connections of Ann (7) and Bob (8). */
 function seeded() {
@@ -34,7 +57,7 @@ function planOf(raw: ReturnType<typeof seeded>['raw'], sql: string): string {
 describe('listConnectedApps', () => {
   it('lists each app once, newest approval first, with its newest date and latest use', async () => {
     const { db } = seeded();
-    expect(await listConnectedApps(db, 7)).toEqual([
+    expect(await repo(db).listConnectedApps(7)).toEqual([
       {
         grantId: 'g1',
         name: 'Claude',
@@ -65,7 +88,7 @@ describe('listConnectedApps', () => {
         `INSERT INTO oauth_consent (id, client_id, user_id, resources, scopes, created_at, updated_at) VALUES ('g1-edit', 'c1', 'u7', '["r"]', '["${SCOPE_WRITE}"]', 1, 1)`,
       )
       .run();
-    const [claude] = await listConnectedApps(db, 7);
+    const [claude] = await repo(db).listConnectedApps(7);
     expect(claude?.scope).toEqual([SCOPE_READ, SCOPE_WRITE]);
     expect(claude?.installs).toBe(3);
   });
@@ -82,7 +105,7 @@ describe('listConnectedApps', () => {
         `INSERT INTO oauth_consent (id, client_id, user_id, resources, scopes, created_at, updated_at) VALUES ('g4', 'https://claude.ai/meta.json', 'u7', '["r"]', '["${SCOPE_READ}"]', 9999999999999, 9999999999999)`,
       )
       .run();
-    const [web] = await listConnectedApps(db, 7);
+    const [web] = await repo(db).listConnectedApps(7);
     expect(web).toMatchObject({
       grantId: 'g4',
       name: 'Claude (web)',
@@ -93,14 +116,14 @@ describe('listConnectedApps', () => {
 
   it('lists nothing for a person with no approvals', async () => {
     const { db } = seeded();
-    expect(await listConnectedApps(db, 99)).toEqual([]);
+    expect(await repo(db).listConnectedApps(99)).toEqual([]);
   });
 });
 
 describe('revokeConnectedApp', () => {
   it('ends every approval of the app and the tokens issued to it, and no other app', async () => {
     const { db, raw } = seeded();
-    expect(await revokeConnectedApp(db, 7, 'g1')).toBe(true);
+    expect(await repo(db).revokeConnectedApp(7, 'g1')).toBe(true);
     expect(
       raw
         .prepare('SELECT id FROM oauth_consent ORDER BY id')
@@ -114,7 +137,7 @@ describe('revokeConnectedApp', () => {
 
   it("refuses another person's approval and changes nothing", async () => {
     const { db, raw } = seeded();
-    expect(await revokeConnectedApp(db, 7, 'g3')).toBe(false);
+    expect(await repo(db).revokeConnectedApp(7, 'g3')).toBe(false);
     expect(
       raw.prepare('SELECT COUNT(*) AS n FROM oauth_consent').get(),
     ).toEqual({ n: 4 });
@@ -122,7 +145,7 @@ describe('revokeConnectedApp', () => {
 
   it('refuses an approval that does not exist', async () => {
     const { db } = seeded();
-    expect(await revokeConnectedApp(db, 7, 'nope')).toBe(false);
+    expect(await repo(db).revokeConnectedApp(7, 'nope')).toBe(false);
   });
 });
 
@@ -140,10 +163,10 @@ describe('userHasConnectedLogo', () => {
       )
       .run();
     expect(
-      await userHasConnectedLogo(db, 7, 'https://claude.ai/logo.png'),
+      await repo(db).userHasConnectedLogo(7, 'https://claude.ai/logo.png'),
     ).toBe(true);
     expect(
-      await userHasConnectedLogo(db, 8, 'https://claude.ai/logo.png'),
+      await repo(db).userHasConnectedLogo(8, 'https://claude.ai/logo.png'),
     ).toBe(false);
   });
 });
@@ -161,7 +184,9 @@ describe('purgeOAuthData', () => {
         Date.parse('2026-02-01T00:00:00.000Z'),
         Date.parse('2027-06-01T00:00:00.000Z'),
       );
-    await purgeOAuthData(db, Date.parse('2026-03-05T00:00:00.000Z') / 1000);
+    await repo(db).purgeOAuthData(
+      Date.parse('2026-03-05T00:00:00.000Z') / 1000,
+    );
     expect(
       raw
         .prepare('SELECT id FROM oauth_access_token ORDER BY id')
@@ -177,7 +202,7 @@ describe('purgeOAuthData', () => {
         "INSERT INTO oauth_refresh_token (id, token, client_id, user_id, scopes, created_at, expires_at) VALUES ('r1', 't1', 'c2', 'u7', 'x', 1, ?)",
       )
       .run(Date.parse('2027-06-01T00:00:00.000Z'));
-    await purgeOAuthData(db, NOW);
+    await repo(db).purgeOAuthData(NOW);
     expect(
       raw
         .prepare("SELECT COUNT(*) AS n FROM oauth_consent WHERE id = 'g2'")
@@ -194,7 +219,9 @@ describe('purgeOAuthData', () => {
 
   it('keeps an approval that was used recently', async () => {
     const { db, raw } = seeded();
-    await purgeOAuthData(db, Date.parse('2026-03-05T00:00:00.000Z') / 1000);
+    await repo(db).purgeOAuthData(
+      Date.parse('2026-03-05T00:00:00.000Z') / 1000,
+    );
     expect(
       raw.prepare('SELECT COUNT(*) AS n FROM oauth_consent').get(),
     ).toEqual({ n: 4 });
@@ -202,7 +229,7 @@ describe('purgeOAuthData', () => {
 
   it('runs the sweeps without failing', async () => {
     const { db } = seeded();
-    await expect(oauthSweeps(db).purgeOAuth()).resolves.toBeUndefined();
+    await expect(repo(db).sweeps().purgeOAuth()).resolves.toBeUndefined();
   });
 });
 

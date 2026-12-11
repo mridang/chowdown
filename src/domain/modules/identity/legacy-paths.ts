@@ -7,7 +7,7 @@
  * decides anything: Better Auth answers.
  */
 
-import { AUTH_BASE_PATH, appAuth } from '@/domain/auth/better-auth';
+import { AUTH_BASE_PATH } from './better-auth';
 
 /** Answers a request the way Better Auth's handler does. */
 export type AuthHandler = (request: Request) => Promise<Response>;
@@ -28,22 +28,4 @@ export async function forwardTo(
   const url = new URL(request.url);
   const target = new URL(`${AUTH_BASE_PATH}${path}${url.search}`, url.origin);
   return handler(new Request(target, request));
-}
-
-/**
- * Hand a request to this app's Better Auth instance under another path.
- *
- * @param request - the request as it arrived
- * @param path - the path to send it to, relative to `/api/auth`
- * @returns Better Auth's answer
- */
-export async function forwardToAuth(
-  request: Request,
-  path: string,
-): Promise<Response> {
-  return forwardTo(
-    async (forwarded) => appAuth().handler(forwarded),
-    request,
-    path,
-  );
 }

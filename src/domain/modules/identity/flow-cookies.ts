@@ -8,8 +8,8 @@
 
 import { NextResponse } from 'next/server';
 
-import { RETURN_COOKIE, STATE_COOKIE } from '@/domain/auth/app';
-import { STATE_TTL_SECONDS } from '@/domain/web-security';
+import { RETURN_COOKIE, STATE_COOKIE } from '@/domain/modules/identity/app';
+import { STATE_TTL_SECONDS } from '@/domain/modules/identity';
 
 /** What the round trip needs remembered. */
 export interface FlowStart {

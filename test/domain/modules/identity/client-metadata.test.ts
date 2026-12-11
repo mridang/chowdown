@@ -3,7 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   MAX_METADATA_BYTES,
   createMetadataFetch,
-} from '@/domain/auth/client-metadata';
+} from '@/domain/modules/identity/client-metadata';
 
 const DOCUMENT = 'https://client.example.com/client.json';
 

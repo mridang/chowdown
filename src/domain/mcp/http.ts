@@ -54,7 +54,7 @@ import type {
 } from '@/domain/mcp/kit';
 import type { RateLimitDeps } from '@/domain/mcp/request-limits';
 import type { McpAuth } from '@/domain/mcp/auth';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 
 /**
  * Replies carry a person's own data and are never meant to be stored by a shared

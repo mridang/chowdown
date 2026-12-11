@@ -5,7 +5,7 @@ import { asCalls } from '../../calls';
 
 import { aUser } from '../../fixtures/user';
 import { fakeDb } from '../../fixtures/db/fake-db';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 import type { FavouriteDeps } from '@/domain/recipe/favourite';
 
 const { db } = fakeDb();

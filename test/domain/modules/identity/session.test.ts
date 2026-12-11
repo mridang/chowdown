@@ -6,8 +6,8 @@ import {
   SessionTokens,
   requireSessionSecret,
   sessionIsCurrent,
-} from '@/domain/session';
-import type { NewSession } from '@/domain/session';
+} from '@/domain/modules/identity/session';
+import type { NewSession } from '@/domain/modules/identity/session';
 
 const SESSION_UNDERSCORE_SECRET = /SESSION_SECRET/u;
 

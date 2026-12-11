@@ -6,7 +6,7 @@
  * build this path from the issuer in the protected resource metadata, so it
  * serves the same document Better Auth serves under `/api/auth`.
  */
-import { forwardToAuth } from '@/domain/auth/legacy-paths';
+import { services } from '@/domain/services';
 import { preflight, withCors } from '@/domain/modules/oauth';
 
 export const dynamic = 'force-dynamic';
@@ -14,7 +14,10 @@ export const dynamic = 'force-dynamic';
 /** `GET`: Better Auth's authorization server metadata. */
 export const GET = async (request: Request): Promise<Response> =>
   withCors(
-    await forwardToAuth(request, '/.well-known/oauth-authorization-server'),
+    await services().identity.forwardToAuth(
+      request,
+      '/.well-known/oauth-authorization-server',
+    ),
   );
 
 /** The CORS preflight, answered here so no browser is refused before the GET. */

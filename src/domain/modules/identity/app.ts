@@ -46,3 +46,14 @@ export const EXTRA_PURPOSES: readonly string[] = ['drive'];
  * there, take it for a signed-in visit, and come back.
  */
 export const ENDED_SESSION_PATH = '/auth/refresh';
+
+/**
+ * The scopes the sign-in server hands out: `openid`, plus the two scopes an
+ * assistant can hold on a person's recipes. The names are the oauth module's
+ * (`SCOPE_READ` and `SCOPE_WRITE`); a test keeps the two copies equal.
+ */
+export const OAUTH_SCOPES: readonly string[] = [
+  'openid',
+  'recipes:read',
+  'recipes:write',
+];

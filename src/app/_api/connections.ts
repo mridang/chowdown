@@ -17,8 +17,7 @@ import {
 import { compareNewestFirst } from '@/app/_api/newest-first';
 import { liveUid, requestCookieResolver } from '@/app/_api/auth';
 import { connectedAppResource } from '@/domain/modules/oauth/connected-apps';
-import { listConnectedApps, revokeConnectedApp } from '@/domain/db/oauth';
-import { getDatabase } from '@/domain/db/client';
+import { services } from '@/domain/services';
 import type { ConnectedApp } from '@/domain/modules/oauth/connected-apps';
 import type { CurrentUserResolver } from '@/app/_api/auth';
 import type { CursorPosition, Slice } from '@/domain/http/api';
@@ -69,7 +68,7 @@ export function makeConnectionsCollection(
       return { limit, after };
     },
     handle: async ({ limit, after }, { uid }) => {
-      const apps = await listConnectedApps(getDatabase(), uid);
+      const apps = await services().identity.connections.listConnectedApps(uid);
       return sliceAfter(
         apps.map((app) => connectedAppResource(app)),
         appPosition,
@@ -109,7 +108,10 @@ export function makeConnectionItem(
   }).on({
     method: 'DELETE',
     handle: async (_input, { uid, grantId }) => {
-      const revoked = await revokeConnectedApp(getDatabase(), uid, grantId);
+      const revoked = await services().identity.connections.revokeConnectedApp(
+        uid,
+        grantId,
+      );
       if (!revoked) {
         throw problems.notFound('connected app');
       }

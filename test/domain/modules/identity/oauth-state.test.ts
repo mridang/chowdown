@@ -6,7 +6,7 @@ import {
   // eslint-disable-next-line unicorn/no-keyword-prefix -- newState is the name exported by the module under test
   newState,
   purposeOf,
-} from '@/domain/web-security';
+} from '@/domain/modules/identity';
 
 /** A sample set of valid labels, as a caller would pass in (sign-in plus one extra). */
 const PURPOSES = [SIGN_IN_PURPOSE, 'extra'];

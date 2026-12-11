@@ -6,7 +6,7 @@ import {
   GOOGLE_CALLBACK_PATH,
   LANDING_PATH,
   SIGN_IN_FAILED_PATH,
-} from '@/domain/auth/app';
+} from '@/domain/modules/identity/app';
 
 describe('the sign-in paths of the app', () => {
   it('sends Google back to the one callback path both asks share', () => {

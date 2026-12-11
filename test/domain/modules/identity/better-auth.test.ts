@@ -1,9 +1,9 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { createAppAuth } from '@/domain/auth/better-auth';
-import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
-import { sqliteDatabase } from '../../fixtures/db/sqlite-db';
-import { migrationSql } from '../../helpers/db/migrations';
+import { createAppAuth } from '@/domain/modules/identity/better-auth';
+import { APP_MIGRATIONS } from '../../../fixtures/db/migrations';
+import { sqliteDatabase } from '../../../fixtures/db/sqlite-db';
+import { migrationSql } from '../../../helpers/db/migrations';
 
 const MIGRATION = '0022_better_auth.sql';
 

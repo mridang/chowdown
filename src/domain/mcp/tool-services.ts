@@ -28,7 +28,7 @@ import { DriveNotConnectedError } from '@/domain/auth/drive-access';
 import { listEmbeddings } from '@/domain/db/embeddings';
 import { listFavouriteIds } from '@/domain/db/favourites';
 import { findRecipeBySourceUrl, listRecipesByUser } from '@/domain/db/recipes';
-import { setUserUnits } from '@/domain/db/users';
+import { setUserUnits } from '@/domain/modules/identity/users';
 import { embedText } from '@/domain/recipe/embeddings';
 import { setFavouriteAndTag } from '@/domain/recipe/favourite';
 import { syncFromDrive } from '@/domain/recipe/drive-sync';
@@ -48,7 +48,7 @@ import type { ScenarioDeps } from '@/domain/mcp/scenarios';
 import type { ConversionOptions } from '@/domain/recipe/to-cooklang';
 import type { UnitSystem } from '@/domain/pure/cooklang';
 import type { ExistingRecipe } from '@/domain/recipe/import-recipe';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 import type { EmbeddingRow } from '@/domain/db/embeddings';
 import type { DriveFile } from '@/domain/drive/api';
 

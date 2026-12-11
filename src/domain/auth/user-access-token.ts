@@ -14,10 +14,10 @@ import {
 import { DriveNotConnectedError } from '@/domain/auth/drive-access';
 import { refreshAccessToken } from '@/domain/auth/drive-oauth';
 import { decryptSecret } from '@/domain/pure/crypto';
-import { clearRefreshToken } from '@/domain/db/users';
+import { clearRefreshToken } from '@/domain/modules/identity/users';
 import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 
 /** Access tokens already minted by this instance (see the cache module). */
 const accessTokens = createAccessTokenCache();

@@ -10,13 +10,12 @@
 
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { services } from '@/domain/services';
 
 import { CenteredCard, CheckIcon } from '@/domain/views/site';
 
 import { Button, Callout, Eyebrow, Heading } from '@/lib/ui';
 
-import { getCurrentUser } from '@/domain/session/auth/current-user';
-import { appAuth } from '@/domain/auth/better-auth';
 import {
   NEUTRAL_CLIENT_NAME,
   SCOPE_WRITE,
@@ -69,14 +68,15 @@ export default async function ConsentPage({
       typeof value === 'string' ? [[key, value]] : [],
     ),
   );
-  const user = await getCurrentUser();
+  const user = await services().identity.getCurrentUser();
   if (!user) {
     const here = `/oauth/consent?${query}`;
     redirect(`/auth/login?returnTo=${encodeURIComponent(here)}`);
   }
   const clientId = query.get('client_id');
   const client = clientId
-    ? await appAuth()
+    ? await services()
+        .identity.auth()
         .api.getOAuthClientPublic({
           query: { client_id: clientId },
           headers: await headers(),

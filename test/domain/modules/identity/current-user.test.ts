@@ -7,10 +7,10 @@ import {
   jest,
 } from '@jest/globals';
 
-import { SESSION_COOKIE_NAME } from '../../auth/session-fixture';
-import { fakeHeaders, jar } from '../../auth/auth-test-kit';
 import { installFakeTracing } from '../../../fixtures/observability/fake-tracing';
 import { openWorld, signIn } from '../../../app/api/world';
+import { SESSION_COOKIE_NAME } from './session-fixture';
+import { fakeHeaders, jar } from './auth-test-kit';
 import type { World } from '../../../app/api/world';
 
 const tracing = installFakeTracing();
@@ -18,8 +18,11 @@ const tracing = installFakeTracing();
 // eslint-disable-next-line tslop/no-module-mocking -- next/headers needs a request scope that only the Next runtime provides; the source reads it by import
 jest.unstable_mockModule('next/headers', () => ({ headers: fakeHeaders }));
 
-const { getCurrentUser, getLiveSessionUid, getSession, getSessionUid } =
-  await import('@/domain/session/auth');
+const { services } = await import('@/domain/services');
+const getCurrentUser = async () => services().identity.getCurrentUser();
+const getLiveSessionUid = async () => services().identity.getLiveSessionUid();
+const getSession = async () => services().identity.getSession();
+const getSessionUid = async () => services().identity.getSessionUid();
 
 let world: World;
 

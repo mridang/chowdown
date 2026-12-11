@@ -11,7 +11,7 @@ import { decryptSecret } from '@/domain/pure/crypto';
 import { runtime } from '@/lib/cloudflare';
 import { errorMessage, logError } from '@/utils/log';
 import { revokeToken } from '@/domain/auth/drive-oauth';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 
 /**
  * Revoke the person's stored Drive refresh token at Google, if they have one.

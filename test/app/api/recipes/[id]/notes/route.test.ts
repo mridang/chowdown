@@ -8,7 +8,7 @@ import {
 } from '@jest/globals';
 
 import { entityTag } from '@/domain/http/api';
-import { fakeHeaders } from '../../../../../domain/auth/auth-test-kit';
+import { fakeHeaders } from '../../../../../domain/modules/identity/auth-test-kit';
 import {
   addRecipe,
   fakeGoogle,

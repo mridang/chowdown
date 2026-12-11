@@ -28,7 +28,7 @@ import { indexRecipeWrite } from '@/domain/recipe/tag-index';
 import { getDatabase } from '@/domain/db/client';
 import { appOrigins } from '@/lib/cloudflare';
 import type { DriveFile } from '@/domain/drive/api';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 
 export const dynamic = 'force-dynamic';
 

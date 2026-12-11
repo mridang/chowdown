@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { safeReturnPath } from '@/domain/web-security';
+import { safeReturnPath } from '@/domain/modules/identity';
 
 describe('safeReturnPath', () => {
   it('allows a path on this site, with its query', () => {

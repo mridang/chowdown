@@ -9,11 +9,9 @@
  */
 
 import { NextResponse } from 'next/server';
+import { services } from '@/domain/services';
 
-import { SESSION_COOKIE } from '@/domain/auth/app';
-import { bumpSessionEpoch } from '@/domain/auth/store';
-import { endAllSessions } from '@/domain/auth/sessions';
-import { requireSignedIn } from '@/domain/session/auth';
+import { SESSION_COOKIE } from '@/domain/modules/identity/app';
 
 /**
  * `DELETE /api/sessions`: end every session of the signed-in person, on every
@@ -25,12 +23,12 @@ import { requireSignedIn } from '@/domain/session/auth';
  * @returns 204, or the refusal
  */
 export async function DELETE(request: Request): Promise<NextResponse> {
-  const caller = await requireSignedIn(request);
+  const caller = await services().identity.requireSignedIn(request);
   if (!caller.ok) {
     return caller.response;
   }
-  await endAllSessions(caller.user.id);
-  await bumpSessionEpoch(caller.user.id);
+  await services().identity.users.endAllSessions(caller.user.id);
+  await services().identity.users.bumpSessionEpoch(caller.user.id);
   const response = new NextResponse(null, { status: 204 });
   response.cookies.delete(SESSION_COOKIE);
   return response;

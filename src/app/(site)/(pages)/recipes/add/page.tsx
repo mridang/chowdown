@@ -1,8 +1,8 @@
 import { redirect } from 'next/navigation';
+import { services } from '@/domain/services';
 
 import { DriveConnectPanel } from '@/domain/views/site';
 import { Container } from '@/lib/ui';
-import { getCurrentUser } from '@/domain/session/auth/current-user';
 import {
   isDriveConnected,
   wasDriveConnected,
@@ -38,7 +38,7 @@ export default async function AddRecipesRoute({
 }: Readonly<{ searchParams: Promise<ShareParams> }>): Promise<ReactElement> {
   const shared = sharedImportInput(await searchParams);
   const here = addRecipesPath(shared);
-  const user = await getCurrentUser();
+  const user = await services().identity.getCurrentUser();
   if (!user) {
     redirect(`/auth/login?returnTo=${encodeURIComponent(here)}`);
   }

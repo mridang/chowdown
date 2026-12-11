@@ -6,7 +6,7 @@
  * classes every app has. It is the one place an app says what it is protecting.
  */
 
-import { SESSION_COOKIE } from '@/domain/auth/app';
+import { SESSION_COOKIE } from '@/domain/modules/identity/app';
 import { GENERIC_CLASSES, genericClass } from '@/domain/http/edge-limits';
 import type { ClassSpec, EdgeLimits } from '@/domain/http/edge-limits';
 

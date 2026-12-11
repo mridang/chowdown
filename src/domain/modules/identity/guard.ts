@@ -10,13 +10,12 @@
 
 import { NextResponse } from 'next/server';
 
-import { isSameOriginPost } from '@/domain/web-security';
-import { getCurrentUser } from '@/domain/session/auth/current-user';
+import { isSameOriginPost } from '@/domain/modules/identity';
 import { appOrigins } from '@/lib/cloudflare';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 
 /** A problem response with the fixed shape every refusal here has. */
-function refusal(
+export function refusal(
   status: 401 | 403,
   type: string,
   title: string,
@@ -54,27 +53,3 @@ export function crossSiteRefusal(request: Request): NextResponse | undefined {
 export type Caller =
   | { readonly ok: true; readonly user: User }
   | { readonly ok: false; readonly response: NextResponse };
-
-/**
- * The signed-in person for a request that changes something: 403 for a request
- * from another site, 401 when nobody is signed in or the session has been
- * ended, otherwise the person.
- */
-export async function requireSignedIn(request: Request): Promise<Caller> {
-  const refused = crossSiteRefusal(request);
-  if (refused) {
-    return { ok: false, response: refused };
-  }
-  const user = await getCurrentUser();
-  return user
-    ? { ok: true, user }
-    : {
-        ok: false,
-        response: refusal(
-          401,
-          '/problems/unauthorized',
-          'Unauthorized',
-          'Sign in first.',
-        ),
-      };
-}

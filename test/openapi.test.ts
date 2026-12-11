@@ -23,7 +23,7 @@ import {
   openWorld,
   signIn,
 } from './app/api/world';
-import { fakeHeaders } from './domain/auth/auth-test-kit';
+import { fakeHeaders } from './domain/modules/identity/auth-test-kit';
 import type { World } from './app/api/world';
 import type { ImportItem } from '@/domain/recipe/prepare-import';
 import type { ImportUnit } from '@/domain/recipe/import-blob';

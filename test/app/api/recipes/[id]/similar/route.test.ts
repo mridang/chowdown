@@ -7,7 +7,7 @@ import {
   jest,
 } from '@jest/globals';
 
-import { fakeHeaders } from '../../../../../domain/auth/auth-test-kit';
+import { fakeHeaders } from '../../../../../domain/modules/identity/auth-test-kit';
 import { addRecipe, fromApp, openWorld, signIn } from '../../../world';
 import type { World } from '../../../world';
 

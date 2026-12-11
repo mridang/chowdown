@@ -7,12 +7,12 @@ import {
   jest,
 } from '@jest/globals';
 
-import { GOOGLE_CALLBACK_PATH } from '@/domain/auth/app';
-import { SESSION_COOKIE_NAME } from '../../../domain/auth/session-fixture';
+import { GOOGLE_CALLBACK_PATH } from '@/domain/modules/identity/app';
+import { SESSION_COOKIE_NAME } from '../../../domain/modules/identity/session-fixture';
 import {
   fakeHeaders,
   nextResponseOf,
-} from '../../../domain/auth/auth-test-kit';
+} from '../../../domain/modules/identity/auth-test-kit';
 import { installFakeTracing } from '../../../fixtures/observability/fake-tracing';
 import { locationOf, nextRequest, openWorld, signIn } from '../../api/world';
 import type { World } from '../../api/world';

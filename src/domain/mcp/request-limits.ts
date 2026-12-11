@@ -28,7 +28,7 @@ import type {
   ReplyId,
   ProtocolRefusal,
 } from '@/domain/mcp/kit';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 
 /** The largest request body, in bytes. An import page is the biggest legitimate message and fits easily. */
 export const MAX_BODY_BYTES = 1_048_576;

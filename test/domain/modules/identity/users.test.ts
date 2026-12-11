@@ -12,12 +12,12 @@ import {
   setRefreshToken,
   setUserUnits,
   upsertUser,
-} from '@/domain/db/users';
+} from '@/domain/modules/identity/users';
 import { isObject } from '@/domain/http/api/json';
-import { fakeDb, firstArgOf } from '../../fixtures/db/fake-db';
-import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
-import { sqliteDatabase } from '../../fixtures/db/sqlite-db';
-import type { Call } from '../../fixtures/db/fake-db';
+import { fakeDb, firstArgOf } from '../../../fixtures/db/fake-db';
+import { APP_MIGRATIONS } from '../../../fixtures/db/migrations';
+import { sqliteDatabase } from '../../../fixtures/db/sqlite-db';
+import type { Call } from '../../../fixtures/db/fake-db';
 
 const collator = new Intl.Collator();
 
@@ -97,7 +97,7 @@ describe('upsertUser', () => {
 
 describe('getUserById', () => {
   it('looks the user up', async () => {
-    const { db } = fakeDb({ findFirst: { users: saved } });
+    const { db } = fakeDb({ select: [[saved]] });
     expect(await getUserById(db, 7)).toBe(saved);
   });
 });

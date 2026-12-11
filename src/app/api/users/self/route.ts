@@ -16,7 +16,7 @@ import { NextResponse } from 'next/server';
 import { afterAccountDeleted } from '@/domain/account/app';
 import { requireUser } from '@/app/_api/auth';
 import { userSelf } from '@/app/_api/users';
-import { SESSION_COOKIE } from '@/domain/auth/app';
+import { SESSION_COOKIE } from '@/domain/modules/identity/app';
 import { deleteAccountData } from '@/domain/db/account';
 import { getDatabase } from '@/domain/db/client';
 

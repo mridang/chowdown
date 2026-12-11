@@ -10,13 +10,10 @@
  */
 
 import { OAuth } from '@/lib/oauth';
-import { runtime } from '@/lib/cloudflare';
-import { claimUser } from '@/domain/db/users';
-import { getDatabase } from '@/domain/db/client';
-import { createMetadataFetch } from '@/domain/auth/client-metadata';
 import { MCP_URL, SITE_NAME, SITE_URL } from '@/domain/pure/site';
-import { SCOPE_READ, SCOPE_WRITE } from '@/domain/mcp/app';
-import { GOOGLE_CALLBACK_PATH } from '@/domain/auth/app';
+import { claimUser } from './users';
+import { createMetadataFetch } from './client-metadata';
+import { GOOGLE_CALLBACK_PATH, OAUTH_SCOPES } from './app';
 import {
   account,
   jwks,
@@ -30,9 +27,9 @@ import {
   session,
   user,
   verification,
-} from '@/domain/db/schema';
+} from './schema';
 import type { OAuthInstance, OAuthProvider } from '@/lib/oauth';
-import type { Database } from '@/domain/db/client';
+import type { Database } from '@/lib/cloudflare';
 
 /** Where Better Auth serves its endpoints. */
 export const AUTH_BASE_PATH = '/api/auth';
@@ -109,7 +106,7 @@ export function createAppAuth(options: Readonly<AppAuthOptions>): AppAuth {
     },
     trustedProviders: ['google'],
     basePath: AUTH_BASE_PATH,
-    scopes: ['openid', SCOPE_READ, SCOPE_WRITE],
+    scopes: OAUTH_SCOPES,
     resource: MCP_URL,
     pages: { login: '/', consent: '/oauth/consent' },
     dynamicClientRegistration: true,
@@ -127,24 +124,6 @@ export function createAppAuth(options: Readonly<AppAuthOptions>): AppAuth {
       return { appUserId: row.id };
     },
   }).instance;
-}
-
-/**
- * The Better Auth instance for the current request, built from the Worker's
- * settings and database. Callers check the settings first (see `sign-in.ts`).
- *
- * @returns the instance
- */
-export function appAuth(): AppAuth {
-  const env = runtime.env();
-  return createAppAuth({
-    database: getDatabase(),
-    secret: env.SESSION_SECRET,
-    google: {
-      clientId: env.GOOGLE_OAUTH_CLIENT_ID,
-      clientSecret: env.GOOGLE_OAUTH_CLIENT_SECRET,
-    },
-  });
 }
 
 /**

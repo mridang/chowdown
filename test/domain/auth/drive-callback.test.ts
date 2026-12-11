@@ -7,14 +7,17 @@ import {
   jest,
 } from '@jest/globals';
 
-import { SIGN_IN_FAILED_PATH } from '@/domain/auth/app';
+import { SIGN_IN_FAILED_PATH } from '@/domain/modules/identity/app';
 import { DRIVE_SCOPE } from '@/domain/auth/drive-oauth';
 import { decryptSecret } from '@/domain/pure/crypto';
 import { installFakeTracing } from '../../fixtures/observability/fake-tracing';
 import { ORIGIN, nextRequest, openWorld, signIn } from '../../app/api/world';
 import { fakeEnv } from '../../fixtures/env';
-import { SESSION_COOKIE_NAME, signedSessionFor } from './session-fixture';
-import { answerFetch } from './auth-test-kit';
+import {
+  SESSION_COOKIE_NAME,
+  signedSessionFor,
+} from '../modules/identity/session-fixture';
+import { answerFetch } from '../modules/identity/auth-test-kit';
 import type { World } from '../../app/api/world';
 import type { NextResponse } from 'next/server';
 

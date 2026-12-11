@@ -1,5 +1,4 @@
 import { generateKeyBase64 } from '@/domain/pure/crypto';
-import { appAuth } from '@/domain/auth/better-auth';
 import { SESSION_SECRET } from './auth-test-kit';
 import type { DatabaseSync } from 'node:sqlite';
 
@@ -92,7 +91,8 @@ export async function signedSessionFor(
       "INSERT OR IGNORE INTO account (id, account_id, provider_id, user_id, created_at, updated_at) VALUES (?, ?, 'google', ?, ?, ?)",
     )
     .run(`google:sub-${appUserId}`, `sub-${appUserId}`, authId, now, now);
-  const context = await appAuth().$context;
+  const { services } = await import('@/domain/services');
+  const context = await services().identity.auth().$context;
   const created = await context.internalAdapter.createSession(authId);
   const token = created.token;
   return encodeURIComponent(

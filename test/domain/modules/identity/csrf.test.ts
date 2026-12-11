@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { isSameOriginPost } from '@/domain/web-security';
+import { isSameOriginPost } from '@/domain/modules/identity';
 
 const ORIGIN = 'https://chowdown.example';
 const headers = (h: Record<string, string>) => new Headers(h);

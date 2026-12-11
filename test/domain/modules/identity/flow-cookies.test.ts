@@ -1,8 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 import { NextResponse } from 'next/server';
 
-import { RETURN_COOKIE, STATE_COOKIE } from '@/domain/auth/app';
-import { finishFlow, startFlowCookies } from '@/domain/session/auth';
+import { RETURN_COOKIE, STATE_COOKIE } from '@/domain/modules/identity/app';
+import { finishFlow, startFlowCookies } from '@/domain/modules/identity';
 
 const start = (returnTo: string | undefined, secure = true) => {
   const response = NextResponse.next();

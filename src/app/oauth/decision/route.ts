@@ -9,9 +9,9 @@
  */
 
 import { NextResponse } from 'next/server';
+import { services } from '@/domain/services';
 
-import { appAuth } from '@/domain/auth/better-auth';
-import { isSameOriginPost } from '@/domain/web-security';
+import { isSameOriginPost } from '@/domain/modules/identity';
 import { SCOPE_WRITE } from '@/domain/mcp/app';
 import { appOrigins } from '@/lib/cloudflare';
 
@@ -38,14 +38,16 @@ export async function POST(request: Request): Promise<Response> {
     .filter((each) => each !== '' && !(readOnly && each === SCOPE_WRITE))
     .join(' ');
   try {
-    const answer = await appAuth().api.oauth2Consent({
-      body: {
-        accept: field('decision') === 'approve',
-        scope,
-        oauth_query: field('oauth_query'),
-      },
-      headers: request.headers,
-    });
+    const answer = await services()
+      .identity.auth()
+      .api.oauth2Consent({
+        body: {
+          accept: field('decision') === 'approve',
+          scope,
+          oauth_query: field('oauth_query'),
+        },
+        headers: request.headers,
+      });
     return NextResponse.redirect(answer.url, 303);
   } catch {
     return new NextResponse(

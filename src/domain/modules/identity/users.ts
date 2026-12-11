@@ -8,8 +8,8 @@
 
 import { and, eq, isNull, lte, or, sql } from 'drizzle-orm';
 
-import { users } from '@/domain/db/schema';
-import type { Database } from '@/domain/db/client';
+import { users } from './schema';
+import type { Database } from '@/lib/cloudflare';
 
 /** A full user row. */
 export type User = typeof users.$inferSelect;
@@ -70,7 +70,8 @@ export async function getUserById(
   db: Database,
   id: number,
 ): Promise<User | undefined> {
-  return db.query.users.findFirst({ where: eq(users.id, id) });
+  const [row] = await db.select().from(users).where(eq(users.id, id)).limit(1);
+  return row;
 }
 
 /** Store the user's preferred measurement system ('metric' | 'us' | 'imperial'), or clear it with null. */

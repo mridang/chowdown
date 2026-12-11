@@ -9,14 +9,14 @@
  */
 
 import { NextResponse } from 'next/server';
+import { services } from '@/domain/services';
 
-import { getCurrentUser } from '@/domain/session/auth/current-user';
-import { startFlowCookies } from '@/domain/session/auth/flow-cookies';
-import { GOOGLE_CALLBACK_PATH } from '@/domain/auth/app';
+import { startFlowCookies } from '@/domain/modules/identity/flow-cookies';
+import { GOOGLE_CALLBACK_PATH } from '@/domain/modules/identity/app';
 import { isDriveConnected } from '@/domain/auth/drive-access';
 import { buildDriveAuthUrl } from '@/domain/auth/drive-oauth';
 // eslint-disable-next-line unicorn/no-keyword-prefix -- the name is exported from its module and used by other modules
-import { newState, safeReturnPath } from '@/domain/web-security';
+import { newState, safeReturnPath } from '@/domain/modules/identity';
 import { runtime, appOrigins } from '@/lib/cloudflare';
 import { errorContext } from '@/utils/tracing';
 import type { NextRequest } from 'next/server';
@@ -38,7 +38,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   const secure = origin.startsWith('https');
   const returnTo = safeReturnPath(request.nextUrl.searchParams.get('returnTo'));
 
-  const user = await getCurrentUser();
+  const user = await services().identity.getCurrentUser();
   if (!user) {
     await errorContext.set({ 'auth.step': 'sign_in_required' });
     const query = returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : '';

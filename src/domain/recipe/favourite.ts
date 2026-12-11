@@ -12,14 +12,14 @@ import { getUserAccessToken } from '@/domain/auth/user-access-token';
 import { isDriveConnected } from '@/domain/auth/drive-access';
 import { isFavourite, setFavourite } from '@/domain/db/favourites';
 import { getRecipeByFileId } from '@/domain/db/recipes';
-import { getUserById } from '@/domain/db/users';
+import { getUserById } from '@/domain/modules/identity/users';
 import { getFileContent, updateRecipeFile } from '@/domain/drive/recipe-files';
 import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
 import { withFavouriteTag } from '@/domain/recipe/favourite-tag';
 import { createKeyedQueue } from '@/domain/pure/async';
 import { indexRecipeWrite } from '@/domain/recipe/tag-index';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 import type { Database } from '@/domain/db/client';
 
 /**

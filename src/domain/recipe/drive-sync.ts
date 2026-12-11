@@ -10,12 +10,12 @@
 import { getUserAccessToken } from '@/domain/auth/user-access-token';
 import { deleteOrphanEmbeddings } from '@/domain/db/embeddings';
 import { deleteRecipesNotIn, listSyncRecipes } from '@/domain/db/recipes';
-import { setRecipesFolderId } from '@/domain/db/users';
+import { setRecipesFolderId } from '@/domain/modules/identity/users';
 import { listRecipeFiles } from '@/domain/drive/recipe-files';
 import { ensureRecipesFolder } from '@/domain/drive/recipes-folder';
 import { getDatabase } from '@/domain/db/client';
 import { syncRecipeTags } from '@/domain/recipe/tag-index';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 import type { SyncRecipeRow } from '@/domain/db/recipes';
 import type { DriveFile } from '@/domain/drive/api';
 import type { Database } from '@/domain/db/client';

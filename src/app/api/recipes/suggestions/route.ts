@@ -26,7 +26,7 @@ import { embedText } from '@/domain/recipe/embeddings';
 import { ensureEmbeddings, topSimilar } from '@/domain/recipe/similar';
 import { runtime } from '@/lib/cloudflare';
 import { DAILY_BUDGETS } from '@/domain/modules/budget';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 
 export const dynamic = 'force-dynamic';
 

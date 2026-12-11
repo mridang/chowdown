@@ -8,8 +8,8 @@
 
 import { eq, inArray } from 'drizzle-orm';
 
-import { getDatabase } from '@/domain/db/client';
-import { session, user } from '@/domain/db/schema';
+import { session, user } from './schema';
+import type { Database } from '@/lib/cloudflare';
 
 /**
  * Delete every Better Auth session of the app user with this id, by following
@@ -17,8 +17,10 @@ import { session, user } from '@/domain/db/schema';
  *
  * @param appUserId - the id of the app's own user
  */
-export async function endAllSessions(appUserId: number): Promise<void> {
-  const db = getDatabase();
+export async function endAllSessions(
+  db: Database,
+  appUserId: number,
+): Promise<void> {
   const linked = await db
     .select({ id: user.id })
     .from(user)

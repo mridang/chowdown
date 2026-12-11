@@ -7,15 +7,17 @@ import {
   jest,
 } from '@jest/globals';
 
-import { appRequest, fakeHeaders } from '../../auth/auth-test-kit';
 import { openWorld, signIn } from '../../../app/api/world';
+import { appRequest, fakeHeaders } from './auth-test-kit';
 import type { World } from '../../../app/api/world';
 
 // eslint-disable-next-line tslop/no-module-mocking -- next/headers is a framework module the code under test imports directly, and it only works inside a Next request
 jest.unstable_mockModule('next/headers', () => ({ headers: fakeHeaders }));
 
-const { crossSiteRefusal, requireSignedIn } =
-  await import('@/domain/session/auth');
+const { crossSiteRefusal } = await import('@/domain/modules/identity');
+const { services } = await import('@/domain/services');
+const requireSignedIn = async (request: Request) =>
+  services().identity.requireSignedIn(request);
 
 let world: World;
 

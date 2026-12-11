@@ -31,7 +31,7 @@ import {
 import { mapSequentially } from '@/domain/pure/async';
 import type { DriveFile } from '@/domain/drive/api';
 import type { EmbeddingRow } from '@/domain/db/embeddings';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 import type { Database } from '@/domain/db/client';
 
 /** How many "find similar" recipes are stored and shown per recipe. */

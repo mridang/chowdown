@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { forwardTo } from '@/domain/auth/legacy-paths';
+import { forwardTo } from '@/domain/modules/identity/legacy-paths';
 
 describe('forwardTo', () => {
   it('sends the request under the auth base path, keeping the query', async () => {

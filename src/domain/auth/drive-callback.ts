@@ -8,22 +8,24 @@
  * app-managed "Recipes" folder exists.
  */
 
+import { services } from '@/domain/services';
 import { encryptSecret } from '@/domain/pure/crypto';
 import {
   getUserById,
   setRecipesFolderId,
   setRefreshToken,
-} from '@/domain/db/users';
+} from '@/domain/modules/identity/users';
 import { ensureRecipesFolder } from '@/domain/drive/recipes-folder';
 import { getDatabase } from '@/domain/db/client';
 import { errorContext } from '@/utils/tracing';
 import { logError } from '@/utils/log';
-import { LANDING_PATH, SIGN_IN_FAILED_PATH } from '@/domain/auth/app';
-import { appAuth } from '@/domain/auth/better-auth';
+import {
+  LANDING_PATH,
+  SIGN_IN_FAILED_PATH,
+} from '@/domain/modules/identity/app';
 import { driveResultPath } from '@/domain/auth/drive-access';
 import { checkDriveGrant } from '@/domain/auth/drive-grant';
-import { finishFlow } from '@/domain/session/auth/flow-cookies';
-import { signedInFrom } from '@/domain/session/auth/current-user';
+import { finishFlow } from '@/domain/modules/identity/flow-cookies';
 import type { GoogleUserResponse, TokenResponse } from '@/domain/google';
 import type { NextResponse } from 'next/server';
 
@@ -49,7 +51,7 @@ export interface DriveContext {
 export async function googleSubOf(
   requestHeaders: Headers,
 ): Promise<string | undefined> {
-  const auth = appAuth();
+  const auth = services().identity.auth();
   const answer = await auth.api.getSession({
     headers: requestHeaders,
     query: { disableCookieCache: true },
@@ -77,7 +79,9 @@ export async function completeDriveConnect(
   tokens: TokenResponse,
 ): Promise<NextResponse> {
   const db = getDatabase();
-  const signed = await signedInFrom(new Headers(request.headers));
+  const signed = await services().identity.signedInFrom(
+    new Headers(request.headers),
+  );
   const user = signed ? await getUserById(db, signed.user.id) : undefined;
   if (!user) {
     await errorContext.set({ 'auth.failure': 'no_session' });
