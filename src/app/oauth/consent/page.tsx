@@ -11,11 +11,10 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-import { CheckIcon } from '@/components/icons';
-import { CenteredCard } from '@/components/site/centered-card';
-import { Button } from '@/components/ui/button';
-import { Callout } from '@/components/ui/callout';
-import { Eyebrow, Heading } from '@/components/ui/layout';
+import { CenteredCard, CheckIcon } from '@/domain/site/views';
+
+import { Button, Callout, Eyebrow, Heading } from '@/lib/ui';
+
 import { getCurrentUser } from '@/domain/session/auth/current-user';
 import { appAuth } from '@/domain/auth/better-auth';
 import {

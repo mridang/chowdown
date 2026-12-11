@@ -20,11 +20,17 @@ async function config() {
       // Bundled to standalone pages by build:views, never imported.
       ...(await whenPresent('src/views', 'src/views/*.tsx')),
     ],
-    ignore: ['public/**', ...(await whenPresent('skills', 'skills/**'))],
-    // Knip reads the `cloudflare:workers` import of the Workflows as a package
-    // called `cloudflare`. The @emnapi packages are listed only so the lockfile
-    // carries the WebAssembly runtime that `npm ci` needs on Linux.
-    ignoreDependencies: ['cloudflare', EMNAPI],
+    // The web and webhooks libraries are copied byte for byte from plumbline,
+    // which uses them; this app does not use them yet, so knip keeps them out.
+    ignore: [
+      'public/**',
+      'src/lib/web/**',
+      'src/lib/webhooks/**',
+      ...(await whenPresent('skills', 'skills/**')),
+    ],
+    // The @emnapi packages are listed only so the lockfile carries the
+    // WebAssembly runtime that `npm ci` needs on Linux.
+    ignoreDependencies: [EMNAPI],
     tags: ['+public'],
   };
 }

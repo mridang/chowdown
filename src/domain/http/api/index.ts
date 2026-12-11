@@ -7,7 +7,7 @@
  * success vocabulary (`ok`/`created`/`noContent`/`page`) a handler returns, and
  * the Next-aware ApiController that wires typed endpoints to them and renders
  * the response. The browser-side helper for reading these responses lives in
- * `@/components/api`, not here.
+ * `@/domain/api/views`, not here.
  */
 export { problem, problems, type ProblemBody } from '@/domain/http/api/problem';
 export {

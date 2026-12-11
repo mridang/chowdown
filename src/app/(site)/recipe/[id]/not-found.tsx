@@ -1,5 +1,5 @@
-import { ButtonLink } from '@/components/ui/button';
-import { Container, Eyebrow, Heading } from '@/components/ui/layout';
+import { ButtonLink, Container, Eyebrow, Heading } from '@/lib/ui';
+
 import type { Metadata } from 'next';
 
 import type { ReactElement } from 'react';

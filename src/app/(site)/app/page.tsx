@@ -1,42 +1,45 @@
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 
-import { EmptyCollection } from '@/components/recipes/empty-collection';
+import {
+  activeFilters,
+  buildFacets,
+  EmptyCollection,
+  FavouritesLink,
+  FilterDrawer,
+  FilterPanel,
+  hrefFor,
+  matches,
+  moreHref,
+  parseListView,
+  parseQuery,
+  RecipeCard,
+  RecipeGrid,
+  RecipeRow,
+  RecipeRows,
+  sortRecipes,
+  SORTS,
+  SortSelect,
+  VIEW_COOKIE,
+  ViewToggle,
+} from '@/domain/recipe/views';
 import {
   DriveConnectNotice,
   DriveConnectPanel,
   DriveUnreachable,
-} from '@/components/site/drive-connect';
-import { FavouritesLink } from '@/components/recipes/favourites-link';
-import { FilterDrawer } from '@/components/recipes/filter-drawer';
-import { FilterPanel } from '@/components/recipes/filter-panel';
-import { parseListView, VIEW_COOKIE } from '@/components/recipes/list-view';
-import { RecipeCard, RecipeGrid } from '@/components/recipes/recipe-card';
-import { RecipeRow, RecipeRows } from '@/components/recipes/recipe-row';
-import {
-  activeFilters,
-  buildFacets,
-  hrefFor,
-  matches,
-  moreHref,
-  parseQuery,
-  SORTS,
-  sortRecipes,
-} from '@/components/recipes/search-query';
-import { STICKY_SIDEBAR_CLASS } from '@/components/site/header-height';
-import { SortSelect } from '@/components/recipes/sort-select';
-import { ViewToggle } from '@/components/recipes/view-toggle';
-import { buttonClass, ButtonLink } from '@/components/ui/button';
-import { FilterChip } from '@/components/ui/chip';
-import { LiveSearchField } from '@/components/ui/live-search-field';
-import { EmptyState } from '@/components/ui/empty-state';
-import { Container } from '@/components/ui/layout';
-import { PageHeader } from '@/components/ui/page-header';
+  EmptyState,
+  FilterChip,
+  LiveSearchField,
+  STICKY_SIDEBAR_CLASS,
+} from '@/domain/site/views';
+
+import { buttonClass, ButtonLink, Container, PageHeader } from '@/lib/ui';
+
 import { driveAttemptOf } from '@/domain/auth/drive-access';
 import { countOf } from '@/domain/format';
 import { toCardRecipe } from '@/domain/recipe/card-data';
 import { loadCollection } from '@/domain/recipe/load-collection';
-import type { RawParams } from '@/components/recipes/search-query';
+import type { RawParams } from '@/domain/recipe/views';
 import type { ReactElement } from 'react';
 import type { Metadata } from 'next';
 

@@ -1,8 +1,8 @@
 import Link from 'next/link';
 
-import { LinkIcon } from '@/components/icons';
-import { AuthorName } from '@/components/recipe/author-name';
-import { TextLink } from '@/components/ui/text-link';
+import { LinkIcon } from '@/domain/site/views';
+import { AuthorName } from '@/domain/recipe/views';
+import { TextLink } from '@/lib/ui';
 import { domainOf } from '@/domain/cooklang';
 import type { ReactElement } from 'react';
 

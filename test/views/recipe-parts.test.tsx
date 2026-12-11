@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { Eyebrow, FullRecipe, MetaRow, Step } from '@/views/recipe-parts';
-import { html } from '../components/render';
+import { html } from '../helpers/render';
 import type { RecipeCardData } from '@/domain/mcp/ui-types';
 
 const RECIPE: RecipeCardData = {

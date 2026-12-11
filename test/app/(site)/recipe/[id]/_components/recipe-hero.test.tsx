@@ -5,7 +5,7 @@ import {
   heroEyebrow,
   RecipeHero,
 } from '@/app/(site)/recipe/[id]/_components/recipe-hero';
-import { htmlAt } from '../../../../../components/render';
+import { htmlAt } from '../../../../../helpers/render';
 
 const BY_ETHAN = />by<.*Ethan/u;
 const FONT_HAND_ETHAN = /font-hand-\w[^"]*"[^>]*>Ethan Chlebowski</u;

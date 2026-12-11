@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { EditableTitle } from '@/app/(site)/recipe/[id]/_components/editable-title';
-import { htmlAt } from '../../../../../components/render';
+import { htmlAt } from '../../../../../helpers/render';
 
 const BUTTON_TYPE_BUTTON = /<button[^>]*type="button"/u;
 const BUTTON_ARIA_LABEL = /<button[^>]*aria-label="Edit title"/u;

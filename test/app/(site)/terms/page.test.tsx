@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import TermsPage, { metadata } from '@/app/(site)/terms/page';
-import { html } from '../../../components/render';
+import { html } from '../../../helpers/render';
 
 const HREF_BACK_TO = /<a [^>]*href="\/"[^>]*>.*Back to Chowdown<\/a>/u;
 const HREF_PRIVACY_PRIVACY =

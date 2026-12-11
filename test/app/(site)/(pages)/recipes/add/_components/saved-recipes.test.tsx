@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { SavedRecipes } from '@/app/(site)/(pages)/recipes/add/_components/saved-recipes';
 import { savedCard } from '@/domain/recipe/saved-card';
-import { html } from '../../../../../../components/render';
+import { html } from '../../../../../../helpers/render';
 
 const cards = ['one', 'two'].map((id) => {
   const card = savedCard({ id, title: `Recipe ${id}` });

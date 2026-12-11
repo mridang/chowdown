@@ -34,6 +34,19 @@
   /* A tick or other sign that something is allowed or went well. */
   --color-success: var(--color-forest);
 
+  /* The error callout's colours: the values Tailwind's red-50 and red-800 have,
+   * so a callout looks as it did when it used those classes. */
+  --color-error-tint: oklch(97.1% 0.013 17.38);
+  --color-error-ink: oklch(44.4% 0.177 26.899);
+  /* Status colours of the data widgets in lib/ui/app. No page of this app
+   * draws them yet, so they are defined only so the widgets resolve. */
+  --color-passed: #15803d;
+  --color-failed: #b91c1c;
+  --color-warned: #a16207;
+  --color-skipped: #57534e;
+  --color-night: #0b0a1f;
+  --color-on-night: #f4f4ff;
+
   /* Type. The `--font-*-face` variables come from next/font (see `_fonts.ts`). */
   --font-sans: var(--font-sans-face);
   --font-display: var(--font-display-face);

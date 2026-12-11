@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { PlugIcon } from '@/components/icons';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { PlugIcon } from '@/domain/site/views';
+import { Button, Card } from '@/lib/ui';
+
 import { accessLabel } from '@/domain/connected-apps';
 import { imageSrc } from '@/domain/images/cloudflare';
 import { relativeTime } from '@/domain/format';

@@ -3,14 +3,14 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { PlusIcon } from '@/components/icons';
-import { Button } from '@/components/ui/button';
 import {
   FormField,
   FormMessage,
+  PlusIcon,
   SelectField,
   TextArea,
-} from '@/components/ui/field';
+} from '@/domain/site/views';
+import { Button } from '@/lib/ui';
 
 import { postNote } from '@/app/(site)/recipe/[id]/_components/note-request';
 import type { ReactElement } from 'react';

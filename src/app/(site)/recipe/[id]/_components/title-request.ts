@@ -5,7 +5,7 @@
  * outcome can be decided (and checked) without a browser.
  */
 
-import { problemError, problemText } from '@/components/api/problem-message';
+import { problemError, problemText } from '@/domain/api/views';
 
 /** How renaming ended: saved, or the sentence to show the person. */
 export type TitleResult =

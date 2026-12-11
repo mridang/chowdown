@@ -88,4 +88,82 @@ export default [
     ],
     rules: { 'sonarjs/max-lines': 'off' },
   },
+  {
+    // A package's services never import its views: a view is reached from
+    // pages and other views only. The MCP app pages (`src/views`, and the
+    // `dist/views` they are bundled into) are not the packages' React views.
+    files: ['src/domain/**/*.ts', 'src/domain/**/*.tsx'],
+    ignores: ['src/domain/*/views/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '**/views',
+                '**/views/**',
+                '!**/dist/views',
+                '!**/dist/views/**',
+                '!@/views',
+                '!@/views/**',
+              ],
+              message:
+                'Services never import views: a view is reached from pages and other views only.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // Pages reach a package's views through its barrel (`@/domain/<name>/views`),
+    // never through one of the files in it.
+    files: ['src/app/**/*.ts', 'src/app/**/*.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/domain/*/views/*'],
+              message:
+                'Import a package views through its barrel: `@/domain/<name>/views`.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    // The interface primitives take their look from the app's CSS variables and
+    // know nothing of the app: they never import the domain or the app's routes.
+    files: [
+      'src/lib/ui/**/*.ts',
+      'src/lib/ui/**/*.tsx',
+      'test/lib/ui/**/*.ts',
+      'test/lib/ui/**/*.tsx',
+    ],
+    rules: {
+      'import/no-restricted-paths': [
+        'error',
+        {
+          zones: [
+            {
+              target: 'src/lib/ui',
+              from: ['src/domain', 'src/app'],
+              message:
+                'lib/ui never imports the app, its domain or its routes.',
+            },
+            {
+              target: 'test/lib/ui',
+              from: ['src/domain', 'src/app'],
+              message:
+                'lib/ui tests never import the app, its domain or its routes.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 ];

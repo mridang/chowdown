@@ -1,9 +1,11 @@
 import { Suspense } from 'react';
 
-import { Dashboard } from '@/components/home/dashboard';
-import { HomeLanding } from '@/components/landing/home-landing';
-import { PageSkeleton } from '@/components/site/page-skeleton';
+import { Dashboard } from '@/domain/recipe/views';
+import { HomeLanding, PageSkeleton } from '@/domain/site/views';
+
 import { getShellUser } from '@/domain/auth/shell-user';
+import { loadCollection } from '@/domain/recipe/load-collection';
+import type { ShellUser } from '@/domain/auth/shell-user';
 import type { ReactElement } from 'react';
 import type { Metadata } from 'next';
 
@@ -18,6 +20,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return signedIn
     ? { robots: { index: false, follow: false } }
     : { robots: { index: true, follow: true }, alternates: { canonical: '/' } };
+}
+
+/** The dashboard's data, read once the placeholder is already on its way to the browser. */
+async function SignedInHome({
+  user,
+}: Readonly<{ user: ShellUser }>): Promise<ReactElement> {
+  return <Dashboard user={user} collection={await loadCollection()} />;
 }
 
 /**
@@ -38,7 +47,7 @@ export default async function Home({
     // first HTML as it is.
     return (
       <Suspense fallback={<PageSkeleton />}>
-        <Dashboard user={user} />
+        <SignedInHome user={user} />
       </Suspense>
     );
   }

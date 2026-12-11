@@ -6,7 +6,7 @@ import {
   isAuthorKey,
   SourceLine,
 } from '@/app/(site)/recipe/[id]/_components/byline';
-import { html } from '../../../../../components/render';
+import { html } from '../../../../../helpers/render';
 
 const CLASS_TRUNCATE = /class="[^"]*truncate[^"]*"/u;
 const FONT_HAND = /font-hand-(\w+)/u;

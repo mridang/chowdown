@@ -1,8 +1,8 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 
-import { VIEW_COOKIE } from '@/components/recipes/list-view';
-import { htmlAt } from '../../../components/render';
+import { VIEW_COOKIE } from '@/domain/recipe/views/recipes/list-view';
+import { htmlAt } from '../../../helpers/render';
 
 const INPUT_VALUE_LIST = /<input[^>]*value="list"[^>]*>/u;
 
@@ -30,6 +30,9 @@ jest.unstable_mockModule('next/headers', () => ({
         ? { name, value: saved.view }
         : undefined,
   }),
+  // The views barrels load the shell's session code, which reads headers at
+  // render time; this page never renders the shell, so an empty set is enough.
+  headers: async () => new Headers(),
 }));
 
 const { default: AppPage } = await import('@/app/(site)/app/page');

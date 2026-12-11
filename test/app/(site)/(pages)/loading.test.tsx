@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import PagesLoading from '@/app/(site)/(pages)/loading';
-import { html } from '../../../components/render';
+import { html } from '../../../helpers/render';
 
 describe('the loading shell for the account pages', () => {
   it('is the page skeleton, announced as loading', () => {
