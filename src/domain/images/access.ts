@@ -10,9 +10,8 @@
  */
 
 import { problems } from '@/domain/http/api';
-import { getSessionUid } from '@/domain/session/auth';
 import { getDatabase } from '@/domain/db/client';
-import { userHasConnectedLogo } from '@/domain/db/oauth';
+import { services } from '@/domain/services';
 import { userHasCover } from '@/domain/images/cover-ownership';
 
 /** Resolves the signed-in user's id, or null. Injected so tests need no cookie. */
@@ -24,7 +23,7 @@ type SessionUid = () => Promise<number | null>;
  */
 export async function authenticate(
   _request?: Request,
-  sessionUid: SessionUid = getSessionUid,
+  sessionUid: SessionUid = async () => services().identity.getSessionUid(),
 ): Promise<Response | undefined> {
   return (await sessionUid()) === null ? problems.unauthorized() : undefined;
 }
@@ -49,7 +48,7 @@ export async function signatureValid(): Promise<boolean> {
  */
 export async function mayFetch(
   url: string,
-  sessionUid: SessionUid = getSessionUid,
+  sessionUid: SessionUid = async () => services().identity.getSessionUid(),
 ): Promise<boolean> {
   const uid = await sessionUid();
   if (uid === null) {
@@ -58,6 +57,6 @@ export async function mayFetch(
   const db = getDatabase();
   return (
     (await userHasCover(db, uid, url)) ||
-    (await userHasConnectedLogo(db, uid, url))
+    (await services().identity.connections.userHasConnectedLogo(uid, url))
   );
 }

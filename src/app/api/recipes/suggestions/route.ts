@@ -21,12 +21,12 @@ import { budgetRefusal } from '@/app/_api/daily-budget';
 import { getUserAccessToken } from '@/domain/auth/user-access-token';
 import { listRecipeFiles } from '@/domain/drive/recipe-files';
 import { recipesFolderFor } from '@/domain/drive/recipes-folder';
-import { recipeDisplayName } from '@/domain/cooklang';
+import { recipeDisplayName } from '@/domain/pure/cooklang';
 import { embedText } from '@/domain/recipe/embeddings';
 import { ensureEmbeddings, topSimilar } from '@/domain/recipe/similar';
 import { runtime } from '@/lib/cloudflare';
-import { DAILY_BUDGETS } from '@/domain/daily-budget';
-import type { User } from '@/domain/db/users';
+import { DAILY_BUDGETS } from '@/domain/modules/budget';
+import type { User } from '@/domain/modules/identity/users';
 
 export const dynamic = 'force-dynamic';
 

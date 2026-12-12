@@ -6,10 +6,10 @@
  */
 
 import { NextResponse } from 'next/server';
+import { services } from '@/domain/services';
 
-import { getCurrentUser } from '@/domain/session/auth/current-user';
-import { safeReturnPath } from '@/domain/web-security';
-import { SESSION_COOKIE } from '@/domain/auth/app';
+import { safeReturnPath } from '@/domain/modules/identity';
+import { SESSION_COOKIE } from '@/domain/modules/identity/app';
 import { appOrigins } from '@/lib/cloudflare';
 import type { NextRequest } from 'next/server';
 
@@ -22,7 +22,7 @@ import type { NextRequest } from 'next/server';
  */
 export async function GET(request: NextRequest): Promise<Response> {
   const origin = appOrigins.of(request);
-  const user = await getCurrentUser();
+  const user = await services().identity.getCurrentUser();
   if (!user) {
     const home = NextResponse.redirect(`${origin}/`);
     home.cookies.delete(SESSION_COOKIE);

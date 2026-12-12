@@ -7,16 +7,16 @@ import {
   jest,
 } from '@jest/globals';
 
-import { SESSION_COOKIE } from '@/domain/auth/app';
+import { SESSION_COOKIE } from '@/domain/modules/identity/app';
 import {
   SESSION_COOKIE_NAME,
   signedSessionFor,
-} from '../../../domain/auth/session-fixture';
+} from '../../../domain/modules/identity/session-fixture';
 import {
   appRequest,
   fakeHeaders,
   jar,
-} from '../../../domain/auth/auth-test-kit';
+} from '../../../domain/modules/identity/auth-test-kit';
 import { openWorld, signIn } from '../world';
 import type { World } from '../world';
 
@@ -24,7 +24,8 @@ import type { World } from '../world';
 jest.unstable_mockModule('next/headers', () => ({ headers: fakeHeaders }));
 
 const { DELETE } = await import('@/app/api/sessions/route');
-const { getCurrentUser } = await import('@/domain/session/auth');
+const { services } = await import('@/domain/services');
+const getCurrentUser = async () => services().identity.getCurrentUser();
 
 let world: World;
 

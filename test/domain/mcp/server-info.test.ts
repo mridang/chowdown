@@ -4,7 +4,7 @@ import path from 'node:path';
 import { describe, expect, it } from '@jest/globals';
 import { z } from 'zod';
 
-import { SITE_URL } from '@/domain/site';
+import { SITE_URL } from '@/domain/pure/site';
 import {
   CAPABILITIES,
   INSTRUCTIONS,

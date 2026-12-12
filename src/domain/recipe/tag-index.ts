@@ -15,15 +15,15 @@ import { listSyncRecipes, upsertRecipe } from '@/domain/db/recipes';
 import { getFileContent } from '@/domain/drive/recipe-files';
 import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
-import { parseRecipe } from '@/domain/cooklang';
+import { parseRecipe } from '@/domain/pure/cooklang';
 import { embedRecipe } from '@/domain/recipe/embed-write';
-import { mapSequentially } from '@/domain/async';
+import { mapSequentially } from '@/domain/pure/async';
 import { classifyDietType } from '@/domain/recipe/diet-type';
 import { canonicalValue, facet } from '@/domain/recipe/taxonomy';
-import type { ParsedRecipe } from '@/domain/cooklang';
+import type { ParsedRecipe } from '@/domain/pure/cooklang';
 import type { Recipe } from '@/domain/db/recipes';
 import type { DriveFile } from '@/domain/drive/api';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 import type { Database } from '@/domain/db/client';
 
 /** A recipe's tags as `{ facetKey: canonicalValue[] }`. */

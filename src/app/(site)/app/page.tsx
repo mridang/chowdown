@@ -36,7 +36,7 @@ import {
 import { buttonClass, ButtonLink, Container, PageHeader } from '@/lib/ui';
 
 import { driveAttemptOf } from '@/domain/auth/drive-access';
-import { countOf } from '@/domain/format';
+import { countOf } from '@/domain/pure/format';
 import { toCardRecipe } from '@/domain/recipe/card-data';
 import { loadCollection } from '@/domain/recipe/load-collection';
 import type { RawParams } from '@/domain/views/recipes';

@@ -13,7 +13,7 @@
 import { safeHttpUrl, sourceHost } from '@/views/follow-up';
 import type { ReactElement } from 'react';
 
-import type { StepToken } from '@/domain/cooklang';
+import type { StepToken } from '@/domain/pure/cooklang';
 import type { RecipeCardData } from '@/domain/mcp/ui-types';
 
 /** The small label above a title: "Recipe" or "Recipe idea". */

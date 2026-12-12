@@ -10,15 +10,15 @@
 
 import { requireMcpAuth } from '@better-auth/mcp';
 import { eq } from 'drizzle-orm';
+import { services } from '@/domain/services';
 
-import { appAuth } from '@/domain/auth/better-auth';
 import { getDatabase } from '@/domain/db/client';
-import { getUserById } from '@/domain/db/users';
+import { getUserById } from '@/domain/modules/identity/users';
 import { user } from '@/domain/db/schema';
 import { SCOPE_READ } from '@/domain/mcp/app';
-import { bearerToken } from '@/domain/oauth';
+import { bearerToken } from '@/domain/modules/oauth';
 import { errorContext } from '@/utils/tracing';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 
 /** Who the request is from, or why it is not allowed in. */
 export type McpAuth =
@@ -76,7 +76,7 @@ async function verifyWithBetterAuth(
   const verified = new Response(null, { status: 204 });
   const captured = Promise.withResolvers<VerifiedClaims>();
   const answer = await requireMcpAuth(
-    appAuth(),
+    services().identity.auth(),
     async (_request, claims) => {
       captured.resolve(claims);
       return verified;

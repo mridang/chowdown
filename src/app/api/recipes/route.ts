@@ -23,12 +23,12 @@ import { getUserAccessToken } from '@/domain/auth/user-access-token';
 import { findRecipeBySourceUrl } from '@/domain/db/recipes';
 import { createRecipeFile } from '@/domain/drive/recipe-files';
 import { recipesFolderFor } from '@/domain/drive/recipes-folder';
-import { sourceUrlOf } from '@/domain/cooklang';
+import { sourceUrlOf } from '@/domain/pure/cooklang';
 import { indexRecipeWrite } from '@/domain/recipe/tag-index';
 import { getDatabase } from '@/domain/db/client';
 import { appOrigins } from '@/lib/cloudflare';
 import type { DriveFile } from '@/domain/drive/api';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 
 export const dynamic = 'force-dynamic';
 

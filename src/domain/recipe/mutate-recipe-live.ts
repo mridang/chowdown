@@ -11,7 +11,7 @@ import { getDatabase } from '@/domain/db/client';
 import { mutateRecipe } from '@/domain/recipe/mutate-recipe';
 import { indexRecipeWrite } from '@/domain/recipe/tag-index';
 import type { Edit, MutateOutcome } from '@/domain/recipe/mutate-recipe';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 import type { Database } from '@/domain/db/client';
 
 /**

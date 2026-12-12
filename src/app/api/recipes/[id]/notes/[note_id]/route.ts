@@ -20,7 +20,7 @@ import {
   parseNoteInput,
 } from '@/app/_api/note-resource';
 import { getRecipeByFileId } from '@/domain/db/recipes';
-import { extractNotes, removeNote, replaceNote } from '@/domain/cooklang';
+import { extractNotes, removeNote, replaceNote } from '@/domain/pure/cooklang';
 import { mutateRecipeForUser } from '@/domain/recipe/mutate-recipe-live';
 import { getDatabase } from '@/domain/db/client';
 

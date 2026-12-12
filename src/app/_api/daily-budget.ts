@@ -5,10 +5,10 @@
  * `util/daily-budget.ts` for what the budgets are and how they are counted).
  */
 
-import { spendBudget } from '@/domain/daily-budget';
+import { services } from '@/domain/services';
 import { problems } from '@/domain/http/api';
-import { countOf } from '@/domain/format';
-import type { BudgetDeps } from '@/domain/daily-budget';
+import { countOf } from '@/domain/pure/format';
+import type { BudgetService } from '@/domain/modules/budget';
 import type { RateLimit } from '@/utils/limit';
 
 /**
@@ -19,9 +19,9 @@ export async function budgetRefusal(
   budget: RateLimit,
   userId: number,
   what: string,
-  deps: BudgetDeps = {},
+  spender: Pick<BudgetService, 'spend'> = services().budget,
 ): Promise<Response | null> {
-  const retryAfter = await spendBudget(budget, userId, deps);
+  const retryAfter = await spender.spend(budget, userId);
   return retryAfter === undefined
     ? null
     : problems.rateLimited(

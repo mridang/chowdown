@@ -1,6 +1,6 @@
 import { ButtonLink, Container, CopyField, Eyebrow, Heading } from '@/lib/ui';
 
-import { MCP_URL } from '@/domain/site';
+import { MCP_URL } from '@/domain/pure/site';
 import { ArrowIcon, PlugIcon } from './icons';
 import type { ReactElement } from 'react';
 

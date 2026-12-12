@@ -14,8 +14,8 @@
  * cooking log are never touched.
  */
 
-import { listAnd } from '@/domain/format';
-import { removeMetadata, upsertMetadata } from '@/domain/cooklang';
+import { listAnd } from '@/domain/pure/format';
+import { removeMetadata, upsertMetadata } from '@/domain/pure/cooklang';
 import { validImageUrls, withImages } from '@/domain/recipe/media';
 import { FACETS, canonicalValue, facet } from '@/domain/recipe/taxonomy';
 

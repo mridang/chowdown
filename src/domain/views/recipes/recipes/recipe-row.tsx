@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import { ClockIcon, FlameIcon, ProteinIcon } from '@/domain/views/site';
 import { Heading } from '@/lib/ui';
-import { duration, sentenceCase } from '@/domain/util/text';
+import { duration, sentenceCase } from '@/domain/pure/util/text';
 import { CardFact } from './card-fact';
 import { FavouriteBadge } from './favourite-badge';
 import { FavouriteButton } from './favourite-button';

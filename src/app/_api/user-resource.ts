@@ -6,8 +6,8 @@
  * is read-only; the measurement system is the one editable preference.
  */
 
-import { listOr } from '@/domain/format';
-import type { User } from '@/domain/db/users';
+import { listOr } from '@/domain/pure/format';
+import type { User } from '@/domain/modules/identity/users';
 
 /** The measurement systems a user can prefer. */
 export const MEASUREMENT_SYSTEMS = ['METRIC', 'US', 'IMPERIAL'] as const;

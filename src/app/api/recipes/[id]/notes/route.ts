@@ -23,7 +23,7 @@ import {
 import { settleMutation } from '@/app/_api/mutation-response';
 import { noteResource, parseNoteInput } from '@/app/_api/note-resource';
 import { getRecipeByFileId } from '@/domain/db/recipes';
-import { appendNote, extractNotes } from '@/domain/cooklang';
+import { appendNote, extractNotes } from '@/domain/pure/cooklang';
 import { mutateRecipeForUser } from '@/domain/recipe/mutate-recipe-live';
 import { getDatabase } from '@/domain/db/client';
 

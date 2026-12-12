@@ -10,10 +10,10 @@
  */
 
 import { withAuthor } from '@/domain/recipe/author';
-import { parseRecipe } from '@/domain/cooklang';
+import { parseRecipe } from '@/domain/pure/cooklang';
 import { fetchPage, PageFetchError } from '@/domain/recipe/fetch-page';
 import { MAX_IMPORT_UNITS } from '@/domain/recipe/import-blob';
-import { mapSequentially } from '@/domain/async';
+import { mapSequentially } from '@/domain/pure/async';
 import { tagCookSourceBestEffort } from '@/domain/recipe/tagging';
 import {
   ConversionError,

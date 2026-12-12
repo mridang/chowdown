@@ -10,7 +10,7 @@
 
 import { readJsonBody as readJsonBodyUpTo } from '@/domain/http/api';
 import { runtime } from '@/lib/cloudflare';
-import { countOf } from '@/domain/format';
+import { countOf } from '@/domain/pure/format';
 import { getDatabase } from '@/domain/db/client';
 import { errorMessage, logError } from '@/utils/log';
 import { D1RateLimitStore } from '@/lib/cloudflare/database/rate-limits';
@@ -28,7 +28,7 @@ import type {
   ReplyId,
   ProtocolRefusal,
 } from '@/domain/mcp/kit';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 
 /** The largest request body, in bytes. An import page is the biggest legitimate message and fits easily. */
 export const MAX_BODY_BYTES = 1_048_576;

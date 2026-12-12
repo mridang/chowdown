@@ -38,9 +38,9 @@ const KILOBYTES = new Intl.NumberFormat('en', {
 const root = path.resolve(import.meta.dirname, '..');
 const outDir = path.resolve(root, 'dist/views');
 
-/** The app's name, as `src/domain/site/index.ts` gives it, for the page titles. */
+/** The app's name, as `src/domain/pure/site.ts` gives it, for the page titles. */
 const siteSource = await readFile(
-  path.resolve(root, 'src/domain/site/index.ts'),
+  path.resolve(root, 'src/domain/pure/site.ts'),
   'utf8',
 );
 const SITE_NAME =

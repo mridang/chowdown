@@ -7,16 +7,23 @@ import {
   jest,
 } from '@jest/globals';
 
-import { GOOGLE_CALLBACK_PATH, SIGN_IN_FAILED_PATH } from '@/domain/auth/app';
-import { googleRedirectUri } from '@/domain/auth/better-auth';
-import { SITE_URL } from '@/domain/site';
+import {
+  GOOGLE_CALLBACK_PATH,
+  SIGN_IN_FAILED_PATH,
+} from '@/domain/modules/identity/app';
+import { googleRedirectUri } from '@/domain/modules/identity/better-auth';
+import { SITE_URL } from '@/domain/pure/site';
 import { openWorld } from '../../app/api/world';
-import { fakeHeaders, jar, appRequest } from './auth-test-kit';
+import {
+  fakeHeaders,
+  jar,
+  appRequest,
+} from '../modules/identity/auth-test-kit';
 import {
   insertUser,
   signedSessionFor,
   SESSION_COOKIE_NAME,
-} from './session-fixture';
+} from '../modules/identity/session-fixture';
 import type { World } from '../../app/api/world';
 
 // eslint-disable-next-line tslop/no-module-mocking -- next/headers is a framework module the code under test imports directly, and it only works inside a Next request

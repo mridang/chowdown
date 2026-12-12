@@ -15,7 +15,7 @@ import {
   isUncurated,
   parseRecipe,
   recipeDisplayName,
-} from '@/domain/cooklang';
+} from '@/domain/pure/cooklang';
 import { cardText, listText } from '@/domain/mcp/tool-text';
 import {
   CARD_RESOURCE_URI,
@@ -25,7 +25,7 @@ import { textResult } from '@/domain/mcp/kit';
 import type { ToolResult } from '@/domain/mcp/kit';
 import type { RecipeCardData, RecipeListData } from '@/domain/mcp/ui-types';
 
-import type { UnitSystem } from '@/domain/cooklang';
+import type { UnitSystem } from '@/domain/pure/cooklang';
 import type { DriveFile } from '@/domain/drive/api';
 import type { ToolContent } from '@/domain/mcp/tool-context';
 

@@ -27,3 +27,24 @@ Tailwind 4 no longer gives `<button>` the pointer cursor, so the base layer of t
 ## HTTP API
 
 `openapi.json` at the repository root describes exactly the REST contract under `/api` and nothing else (OAuth, sign-in, `/mcp`, `/health`, `/img` and `/csp/reports` stay outside it). It is written by hand. `test/openapi.test.ts` fails when it drifts from the route files, so a new or changed route, body, query parameter or status code changes `openapi.json` in the same commit. Everything that is not a resource lives at the root, never under `/api`; errors under `/api` are always `application/problem+json` built with `problems`.
+
+## Domain layout
+
+`src/domain` holds independent modules, workflows and one composition root.
+
+```text
+src/domain/
+  modules/<word>/   one folder per subject (model, schema, repository, service, ports, index)
+  workflows/        one file per action that changes state in two or more modules
+  views/<feature>/  React views, each folder with a barrel
+  pure/             libraries with no state and no tables that modules may import
+  db/               the Drizzle client and the combined schema
+  services.ts       the composition root
+```
+
+- A module imports only its own files, `@/lib`, `@/utils` and `@/domain/pure`. It never imports another module, a workflow, a view, the database client, `services.ts` or `@/app`. What it needs from another subject is a port: a small interface in its own `ports.ts`, passed to its constructor and satisfied in `services.ts`. ESLint enforces this, and the list of modules is `MODULES` in `eslint.config.mjs`.
+- A module reads and writes only its own tables. A read that joins tables of two modules cannot change without a schema change, so it lives in a workflow as a documented read model.
+- A workflow has a verb-phrase name, takes module services as arguments, holds no state and no rules, and imports no repository, schema or database client. Only `src/app` and other workflows import a workflow.
+- Entry points (routes, pages, the MCP endpoint) get services from `services()` in `@/domain/services`. Nothing in `src/domain/modules` or `src/domain/workflows` imports `@/app`.
+- Views are not part of a module. They may import module barrels and workflow types. Modules and workflows never import a view. A few views import brand and font files from `@/app`: that is a listed exception.
+- Services and repositories are classes with constructor injection and `readonly` fields. Platform behaviour sits behind an interface. Tests pass small real implementations of a port, never mocks.

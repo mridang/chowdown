@@ -13,11 +13,11 @@
  * controller-side resolver.
  */
 
-import { signedInFrom } from '@/domain/session/auth/current-user';
-import { isSameOriginPost } from '@/domain/web-security';
+import { services } from '@/domain/services';
+import { isSameOriginPost } from '@/domain/modules/identity';
 import { appOrigins } from '@/lib/cloudflare';
 import { problems } from '@/domain/http/api';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 
 /** Methods that never change data and so need no origin check. */
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -52,15 +52,21 @@ export interface CurrentUserResolver {
  */
 export const requestCookieResolver: CurrentUserResolver = {
   async currentUid(request) {
-    const signed = await signedInFrom(new Headers(request.headers));
+    const signed = await services().identity.signedInFrom(
+      new Headers(request.headers),
+    );
     return signed?.session.uid ?? null;
   },
   async currentLiveUid(request) {
-    const signed = await signedInFrom(new Headers(request.headers));
+    const signed = await services().identity.signedInFrom(
+      new Headers(request.headers),
+    );
     return signed?.session.uid ?? null;
   },
   async currentUser(request) {
-    const signed = await signedInFrom(new Headers(request.headers));
+    const signed = await services().identity.signedInFrom(
+      new Headers(request.headers),
+    );
     return signed?.user ?? null;
   },
 };

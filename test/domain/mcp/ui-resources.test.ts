@@ -18,7 +18,7 @@ import {
   hashedResourceUri,
   viewToolMeta,
 } from '@/domain/mcp/ui-resources';
-import { SITE_URL } from '@/domain/site';
+import { SITE_URL } from '@/domain/pure/site';
 // eslint-disable-next-line sonarjs/no-wildcard-import -- the test inspects every export of the built view bundle, so it needs the whole namespace
 import * as cardView from '../../../dist/views/recipe-card';
 // eslint-disable-next-line sonarjs/no-wildcard-import -- the test inspects every export of the built view bundle, so it needs the whole namespace

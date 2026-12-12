@@ -27,7 +27,7 @@ import {
   parseIngredientLine,
   toCookIngredient,
   upsertMetadata,
-} from '@/domain/cooklang';
+} from '@/domain/pure/cooklang';
 import { scanHtml } from '@/domain/recipe/import-html-scan';
 import { validImageUrls } from '@/domain/recipe/media';
 import type { Attributes } from '@/domain/recipe/import-html-scan';

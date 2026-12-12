@@ -9,13 +9,13 @@ import {
 
 import { z } from 'zod';
 import { revokeDriveLogin } from '@/domain/auth/drive-login';
-import { encryptSecret } from '@/domain/crypto';
+import { encryptSecret } from '@/domain/pure/crypto';
 import {
   installCloudflareContext,
   sqliteD1,
 } from '../../fixtures/db/sqlite-d1';
 import { aUser } from '../../fixtures/user';
-import { testEnv } from './session-fixture';
+import { testEnv } from '../modules/identity/session-fixture';
 
 let restore: () => void;
 let env: Record<string, unknown>;

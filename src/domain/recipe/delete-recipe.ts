@@ -15,7 +15,7 @@ import { deleteRecipeData, getRecipeByFileId } from '@/domain/db/recipes';
 import { trashRecipeFile } from '@/domain/drive/recipe-files';
 import { getDatabase } from '@/domain/db/client';
 import { refreshSimilarLists } from '@/domain/recipe/similar';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 import type { Database } from '@/domain/db/client';
 
 /** The side effects a delete needs, injected so the logic is testable. */

@@ -1,4 +1,4 @@
-import { MCP_URL } from '@/domain/site';
+import { MCP_URL } from '@/domain/pure/site';
 import { PlugIcon } from '../../site/icons';
 import { WindowFrame } from '../window-frame';
 import { MiniCard } from './mini-card';

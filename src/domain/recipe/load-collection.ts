@@ -9,24 +9,27 @@
  */
 
 import { redirect } from 'next/navigation';
+import { services } from '@/domain/services';
 
-import { ENDED_SESSION_PATH } from '@/domain/auth/app';
-import { getSession } from '@/domain/session/auth';
+import { ENDED_SESSION_PATH } from '@/domain/modules/identity/app';
 import {
   DriveNotConnectedError,
   isDriveConnected,
   wasDriveConnected,
 } from '@/domain/auth/drive-access';
-import { sessionIsCurrent } from '@/domain/session';
+import { sessionIsCurrent } from '@/domain/modules/identity/session';
 import { getAppPageRows } from '@/domain/db/recipe-page';
-import { claimBackfillLease, claimDriveLease } from '@/domain/db/users';
+import {
+  claimBackfillLease,
+  claimDriveLease,
+} from '@/domain/modules/identity/users';
 import { runtime } from '@/lib/cloudflare';
 import { getDatabase } from '@/domain/db/client';
 import { syncFromDrive } from '@/domain/recipe/drive-sync';
 import { backfillEmbeddings } from '@/domain/recipe/embed-write';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 import type { AppPageRows } from '@/domain/db/recipe-page';
-import type { SessionPayload } from '@/domain/session';
+import type { SessionPayload } from '@/domain/modules/identity/session';
 import type { Database } from '@/domain/db/client';
 
 /** Whether the person's Google Drive is connected, and how to word asking again. */
@@ -87,7 +90,7 @@ export interface CollectionDeps {
 
 /** The real thing. */
 const liveDeps: CollectionDeps = {
-  session: getSession,
+  session: async () => services().identity.getSession(),
   database: getDatabase,
   pageRows: getAppPageRows,
   claimLease: claimDriveLease,

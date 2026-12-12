@@ -12,7 +12,7 @@ import { and, eq, sql } from 'drizzle-orm';
 
 import { chunked } from '@/domain/db/chunk';
 import { recipes, recipeImages } from '@/domain/db/schema';
-import { parseRecipe } from '@/domain/cooklang';
+import { parseRecipe } from '@/domain/pure/cooklang';
 import { recipeImageUrls } from '@/domain/recipe/media';
 import type { Database } from '@/domain/db/client';
 

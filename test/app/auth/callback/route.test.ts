@@ -11,11 +11,11 @@ import {
   GOOGLE_CALLBACK_PATH,
   SIGN_IN_FAILED_PATH,
   STATE_COOKIE,
-} from '@/domain/auth/app';
+} from '@/domain/modules/identity/app';
 // eslint-disable-next-line unicorn/no-keyword-prefix -- the name is exported from its module and used by other modules
-import { newState } from '@/domain/web-security';
-import { SITE_URL } from '@/domain/site';
-import { answerFetch } from '../../../domain/auth/auth-test-kit';
+import { newState } from '@/domain/modules/identity';
+import { SITE_URL } from '@/domain/pure/site';
+import { answerFetch } from '../../../domain/modules/identity/auth-test-kit';
 import { openWorld, nextRequest, ORIGIN } from '../../api/world';
 import type { World } from '../../api/world';
 

@@ -11,7 +11,7 @@ import {
   servingsOf,
   stepText,
 } from '@/domain/recipe/page-view';
-import type { Note, StepToken } from '@/domain/cooklang';
+import type { Note, StepToken } from '@/domain/pure/cooklang';
 
 describe('servingsOf', () => {
   it('reads the servings metadata', () => {

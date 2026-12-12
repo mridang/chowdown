@@ -1,13 +1,13 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { services } from '@/domain/services';
 
 import { DriveConnectNotice } from '@/domain/views/site';
-import { getCurrentUser } from '@/domain/session/auth/current-user';
 import {
   isDriveConnected,
   wasDriveConnected,
 } from '@/domain/auth/drive-access';
-import { mcpUrl } from '@/domain/connected-apps';
+import { mcpUrl } from '@/domain/modules/oauth/connected-apps';
 import {
   Card,
   Container,
@@ -81,7 +81,7 @@ const ACCESS = [
  * served from, so they are right in every environment.
  */
 export default async function ConnectPage(): Promise<ReactElement> {
-  const user = await getCurrentUser();
+  const user = await services().identity.getCurrentUser();
   if (!user) {
     redirect(`/auth/login?returnTo=${encodeURIComponent('/connect')}`);
   }

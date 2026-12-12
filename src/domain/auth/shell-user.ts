@@ -8,9 +8,9 @@
 
 import { headers } from 'next/headers';
 import { cache } from 'react';
+import { services } from '@/domain/services';
 
 import { isDriveConnected } from '@/domain/auth/drive-access';
-import { signedInFrom } from '@/domain/session/auth/current-user';
 
 const WHITESPACE_RUN = /\s+/u;
 
@@ -44,7 +44,9 @@ export function firstNameOf(
 
 /** The signed-in person for the header, or null when signed out. */
 export const getShellUser = cache(async (): Promise<ShellUser | null> => {
-  const signed = await signedInFrom(new Headers(await headers()));
+  const signed = await services().identity.signedInFrom(
+    new Headers(await headers()),
+  );
   if (!signed) {
     return null;
   }

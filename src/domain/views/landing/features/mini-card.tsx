@@ -1,5 +1,5 @@
 import { TintTile } from '@/domain/views/recipes';
-import { duration } from '@/domain/util/text';
+import { duration } from '@/domain/pure/util/text';
 import type { ReactElement } from 'react';
 
 import type { SampleRecipe } from '../demo-recipes';

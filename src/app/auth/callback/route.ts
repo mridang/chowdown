@@ -7,8 +7,8 @@
  * person in and sends them on.
  */
 
+import { services } from '@/domain/services';
 import { finishDriveReturn, isDriveReturn } from '@/domain/auth/drive-return';
-import { appAuth } from '@/domain/auth/better-auth';
 import { callbackRequest, finishSignIn } from '@/domain/auth/sign-in';
 import { appOrigins } from '@/lib/cloudflare';
 import type { NextRequest } from 'next/server';
@@ -25,6 +25,8 @@ export async function GET(request: NextRequest): Promise<Response> {
   if (isDriveReturn(request)) {
     return finishDriveReturn(request);
   }
-  const answer = await appAuth().handler(callbackRequest(request));
+  const answer = await services()
+    .identity.auth()
+    .handler(callbackRequest(request));
   return finishSignIn(answer, appOrigins.of(request));
 }

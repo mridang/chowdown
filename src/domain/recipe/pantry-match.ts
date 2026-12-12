@@ -13,10 +13,10 @@
  * cooking oil are assumed to be in the kitchen.
  */
 
-import { foldText } from '@/domain/format';
-import { toBaseAmount } from '@/domain/cooklang';
-import { own } from '@/domain/util/own';
-import type { BaseAmount } from '@/domain/cooklang';
+import { foldText } from '@/domain/pure/format';
+import { toBaseAmount } from '@/domain/pure/cooklang';
+import { own } from '@/domain/pure/util/own';
+import type { BaseAmount } from '@/domain/pure/cooklang';
 
 const collator = new Intl.Collator();
 

@@ -4,10 +4,14 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { isObject } from '@/domain/http/api/json';
 import { validateJson, unsupportedKeywords } from '@/domain/mcp/kit';
 import { MAX_BODY_BYTES } from '@/domain/mcp/request-limits';
-import { TOOLS, toolNamed } from '@/domain/mcp/tool-definitions';
+import {
+  TOOL_SCOPE_LOOKUP,
+  TOOLS,
+  toolNamed,
+} from '@/domain/mcp/tool-definitions';
 import { CONTENT_MAX, PAGE_DEFAULT } from '@/domain/mcp/tools/schemas';
 import { APP_RESOURCES } from '@/domain/mcp/ui-resources';
-import { SCOPE_READ, scopeForTool } from '@/domain/oauth';
+import { SCOPE_READ, scopeForTool } from '@/domain/modules/oauth';
 import {
   PANCAKES,
   call,
@@ -349,7 +353,9 @@ describe('what each tool says about signing in', () => {
   it.each(TOOLS.map((t) => [t.name, t] as const))(
     '%s asks for the scope the server will check for it',
     (name, tool) => {
-      const expected = [{ type: 'oauth2', scopes: [scopeForTool(name)] }];
+      const expected = [
+        { type: 'oauth2', scopes: [scopeForTool(name, TOOL_SCOPE_LOOKUP)] },
+      ];
       expect(tool.securitySchemes).toEqual(expected);
       expect(tool._meta['securitySchemes']).toEqual(expected);
     },
@@ -381,7 +387,7 @@ describe('titles and annotations', () => {
         readOnly: tool.annotations.readOnlyHint,
       }).toEqual({
         tool: tool.name,
-        readOnly: scopeForTool(tool.name) === SCOPE_READ,
+        readOnly: scopeForTool(tool.name, TOOL_SCOPE_LOOKUP) === SCOPE_READ,
       });
     },
   );

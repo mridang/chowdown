@@ -15,7 +15,7 @@ import {
 
 import { Button, Container, Eyebrow, Heading } from '@/lib/ui';
 
-import { countOf } from '@/domain/format';
+import { countOf } from '@/domain/pure/format';
 import { toCardRecipe } from '@/domain/recipe/card-data';
 import { hrefFor, parseQuery } from '../recipes/search-query';
 import { RecipeCard, RecipeGrid } from '../recipes/recipe-card';

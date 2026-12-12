@@ -9,7 +9,7 @@
  */
 
 import { GoogleOAuthClient } from '@/domain/google/auth';
-import { checkState, safeReturnPath } from '@/domain/web-security';
+import { checkState, safeReturnPath } from '@/domain/modules/identity';
 import { errorContext } from '@/utils/tracing';
 import { runtime, appOrigins } from '@/lib/cloudflare';
 import { logError, logWarn } from '@/utils/log';
@@ -18,9 +18,9 @@ import {
   GOOGLE_CALLBACK_PATH,
   RETURN_COOKIE,
   STATE_COOKIE,
-} from '@/domain/auth/app';
+} from '@/domain/modules/identity/app';
 import { OTHER_FLOWS } from '@/domain/auth/hooks';
-import { finishFlow } from '@/domain/session/auth/flow-cookies';
+import { finishFlow } from '@/domain/modules/identity/flow-cookies';
 import type { NextRequest, NextResponse } from 'next/server';
 
 /** The purpose label a Drive round trip carries at the front of its `state`. */

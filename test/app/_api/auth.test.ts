@@ -11,8 +11,8 @@ import {
   insertUser,
   signedSessionFor,
   testEnv,
-} from '../../domain/auth/session-fixture';
-import { jar } from '../../domain/auth/auth-test-kit';
+} from '../../domain/modules/identity/session-fixture';
+import { jar } from '../../domain/modules/identity/auth-test-kit';
 import type { DatabaseSync } from 'node:sqlite';
 import type { Auth } from '@/app/_api/auth';
 

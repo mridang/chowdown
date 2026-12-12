@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { parseRecipe } from '@/domain/cooklang';
+import { parseRecipe } from '@/domain/pure/cooklang';
 import {
   extractFacetTags,
   rowTags,

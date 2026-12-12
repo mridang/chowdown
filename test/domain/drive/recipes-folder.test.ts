@@ -8,9 +8,9 @@ import {
 } from '@jest/globals';
 
 import { recipesFolderFor } from '@/domain/drive/recipes-folder';
-import { getUserById } from '@/domain/db/users';
+import { getUserById } from '@/domain/modules/identity/users';
 import { getDatabase } from '@/domain/db/client';
-import { insertUser } from '../auth/session-fixture';
+import { insertUser } from '../modules/identity/session-fixture';
 import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
 import {
   installCloudflareContext,

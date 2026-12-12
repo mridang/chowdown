@@ -1,4 +1,4 @@
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 
 /** A complete user row; a test names only the columns it cares about. */
 export const aUser = (overrides: Partial<User> = {}): User => ({

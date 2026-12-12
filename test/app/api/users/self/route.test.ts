@@ -7,18 +7,18 @@ import {
   jest,
 } from '@jest/globals';
 
-import { SESSION_COOKIE } from '@/domain/auth/app';
+import { SESSION_COOKIE } from '@/domain/modules/identity/app';
 import {
   SESSION_COOKIE_NAME,
   signedSessionFor,
-} from '../../../../domain/auth/session-fixture';
+} from '../../../../domain/modules/identity/session-fixture';
 import { APP_MIGRATIONS } from '../../../../fixtures/db/migrations';
 import {
   installCloudflareContext,
   sqliteD1,
 } from '../../../../fixtures/db/sqlite-d1';
 import type { DatabaseSync } from 'node:sqlite';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 
 const SESSION_SECRET = 'test-session-secret-value-0123456789';
 const ENV = {

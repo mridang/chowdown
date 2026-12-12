@@ -3,14 +3,14 @@ import { NextRequest } from 'next/server';
 
 import { z } from 'zod';
 
-import { encryptSecret } from '@/domain/crypto';
+import { encryptSecret } from '@/domain/pure/crypto';
 import {
   SESSION_COOKIE_NAME,
   insertUser,
   signedSessionFor,
   testEnv,
-} from '../../domain/auth/session-fixture';
-import { jar } from '../../domain/auth/auth-test-kit';
+} from '../../domain/modules/identity/session-fixture';
+import { jar } from '../../domain/modules/identity/auth-test-kit';
 import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
 import {
   installCloudflareContext,

@@ -1,7 +1,7 @@
 import { Card, cn, Container } from '@/lib/ui';
 
 import { TintTile } from '@/domain/views/recipes';
-import { duration } from '@/domain/util/text';
+import { duration } from '@/domain/pure/util/text';
 import { ClockIcon } from '../site/icons';
 import type { SampleRecipe } from './demo-recipes';
 import type { ReactElement } from 'react';

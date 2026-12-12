@@ -10,7 +10,7 @@
  * a way round the rate limits: `serve.ts` counts the request first.
  */
 
-import { SITE_NAME } from '@/domain/site';
+import { SITE_NAME } from '@/domain/pure/site';
 import { nonceOf } from '@/domain/http/csp';
 import { EDGE_LIMITS } from '@/domain/http/extras';
 import { replacingHeaders } from '@/domain/http/headers';

@@ -6,7 +6,7 @@
  */
 
 import { z } from 'zod';
-import { isUnitSystem } from '@/domain/cooklang';
+import { isUnitSystem } from '@/domain/pure/cooklang';
 import {
   errorResult,
   McpTool,

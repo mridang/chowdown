@@ -8,8 +8,8 @@ import {
 } from '@jest/globals';
 
 import { entityTag } from '@/domain/http/api';
-import { insertUser } from '../../../../domain/auth/session-fixture';
-import { fakeHeaders } from '../../../../domain/auth/auth-test-kit';
+import { insertUser } from '../../../../domain/modules/identity/session-fixture';
+import { fakeHeaders } from '../../../../domain/modules/identity/auth-test-kit';
 import { addRecipe, fakeGoogle, fromApp, openWorld, signIn } from '../../world';
 import type { World } from '../../world';
 

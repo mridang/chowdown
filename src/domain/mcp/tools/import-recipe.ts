@@ -18,7 +18,7 @@ import {
   WEB_URL,
 } from '@/domain/mcp/tools/schemas';
 import { importRecipe } from '@/domain/recipe/import-recipe';
-import { recipeDisplayName } from '@/domain/cooklang';
+import { recipeDisplayName } from '@/domain/pure/cooklang';
 import {
   errorResult,
   McpTool,

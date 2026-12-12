@@ -6,10 +6,11 @@
  */
 
 import { NextResponse } from 'next/server';
+import { services } from '@/domain/services';
 
-import { SESSION_COOKIE } from '@/domain/auth/app';
-import { appAuth, cookieHeaders } from '@/domain/auth/better-auth';
-import { crossSiteRefusal } from '@/domain/session/auth';
+import { SESSION_COOKIE } from '@/domain/modules/identity/app';
+import { cookieHeaders } from '@/domain/modules/identity/better-auth';
+import { crossSiteRefusal } from '@/domain/modules/identity';
 
 /**
  * `DELETE /api/sessions/self`: end this browser's Better Auth session and clear
@@ -41,7 +42,7 @@ export async function DELETE(request: Request): Promise<NextResponse> {
  */
 async function signOutCookies(request: Request): Promise<Headers> {
   try {
-    const answer = await appAuth().api.signOut({
+    const answer = await services().identity.auth().api.signOut({
       headers: request.headers,
       asResponse: true,
     });

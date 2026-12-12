@@ -1,7 +1,7 @@
 import { Card, Eyebrow } from '@/lib/ui';
 
 import { TintTile } from '@/domain/views/recipes';
-import { sentenceCase } from '@/domain/util/text';
+import { sentenceCase } from '@/domain/pure/util/text';
 import { WindowFrame } from '../window-frame';
 import { fileSlug } from '../cook-file';
 import type { SampleRecipe } from '../demo-recipes';

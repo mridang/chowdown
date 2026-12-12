@@ -15,7 +15,7 @@ import { isObject } from '@/domain/http/api/json';
 import { createRecipeImport } from '@/domain/db/recipe-imports';
 import { getDatabase } from '@/domain/db/client';
 import { SCOPE_READ } from '@/domain/mcp/app';
-import { appendNote } from '@/domain/cooklang';
+import { appendNote } from '@/domain/pure/cooklang';
 import {
   addRecipe,
   fakeGoogle,
@@ -23,7 +23,7 @@ import {
   openWorld,
   signIn,
 } from './app/api/world';
-import { fakeHeaders } from './domain/auth/auth-test-kit';
+import { fakeHeaders } from './domain/modules/identity/auth-test-kit';
 import type { World } from './app/api/world';
 import type { ImportItem } from '@/domain/recipe/prepare-import';
 import type { ImportUnit } from '@/domain/recipe/import-blob';

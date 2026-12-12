@@ -3,6 +3,9 @@ import { includeIgnoreFile } from '@eslint/compat';
 import mridangPlugin from '@mridang/eslint-defaults';
 import drizzle from 'eslint-plugin-drizzle';
 
+/** The domain modules, one folder each under `src/domain/modules`. */
+const MODULES = ['budget', 'identity', 'oauth'];
+
 export default [
   includeIgnoreFile(fileURLToPath(new URL('.gitignore', import.meta.url))),
   {
@@ -110,6 +113,76 @@ export default [
               ],
               message:
                 'Services never import views: a view is reached from pages and other views only.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  ...MODULES.map((name) => ({
+    // A module imports only its own files, `@/lib` and `@/utils`. It never
+    // imports another module, a workflow, the composition root, the database
+    // client, a view or the app: what it needs from elsewhere is a port it
+    // declares itself, and `src/domain/services.ts` satisfies it.
+    files: [`src/domain/modules/${name}/**/*.ts`],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: MODULES.filter((other) => other !== name).flatMap(
+                (other) => [
+                  `@/domain/modules/${other}`,
+                  `@/domain/modules/${other}/**`,
+                ],
+              ),
+              message:
+                'A module never imports another module: declare a port in ports.ts and let services.ts satisfy it.',
+            },
+            {
+              group: [
+                '@/domain/workflows',
+                '@/domain/workflows/**',
+                '@/domain/services',
+                '@/domain/db',
+                '@/domain/db/**',
+                '@/app',
+                '@/app/**',
+              ],
+              message:
+                'A module never imports a workflow, the composition root, the database client or the app.',
+            },
+            {
+              group: ['**/views', '**/views/**', '@/domain/views/**'],
+              message: 'A module never imports a view.',
+            },
+          ],
+        },
+      ],
+    },
+  })),
+  {
+    // A workflow changes state in two or more modules through their services.
+    // It holds no table, query or repository of its own.
+    files: ['src/domain/workflows/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '**/repository',
+                '**/schema',
+                '@/domain/db',
+                '@/domain/db/**',
+                '@/app',
+                '@/app/**',
+                '@/domain/views/**',
+              ],
+              message:
+                'A workflow imports module services and types only, never a repository, a table, the database client, a view or the app.',
             },
           ],
         },

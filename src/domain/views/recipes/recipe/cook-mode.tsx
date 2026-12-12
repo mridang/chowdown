@@ -22,7 +22,7 @@ import { TimerTray } from './timer-tray';
 import { useStepTimers, StepTimersContext } from './use-step-timers';
 import { useWakeLock } from './use-wake-lock';
 import type { ReactElement } from 'react';
-import type { StepToken } from '@/domain/cooklang';
+import type { StepToken } from '@/domain/pure/cooklang';
 
 /**
  * The step to show after a move: `index` clamped to the steps there are, so

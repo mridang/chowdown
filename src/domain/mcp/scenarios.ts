@@ -9,8 +9,8 @@
  */
 
 import { DriveNotConnectedError } from '@/domain/auth/drive-access';
-import { compareText, countOf, foldText, listAnd } from '@/domain/format';
-import { parseRecipe, recipeDisplayName } from '@/domain/cooklang';
+import { compareText, countOf, foldText, listAnd } from '@/domain/pure/format';
+import { parseRecipe, recipeDisplayName } from '@/domain/pure/cooklang';
 import { DIET_TYPES, suitableFor } from '@/domain/recipe/diet-type';
 import { minutesOf } from '@/domain/recipe/minutes';
 import { matchRecipe, rankMatches } from '@/domain/recipe/pantry-match';
@@ -28,7 +28,7 @@ import { pastTheEnd, plainTitle, rangeText } from '@/domain/mcp/tool-text';
 import type { RecipeTags } from '@/domain/recipe/tag-index';
 import type { PantryMatch } from '@/domain/recipe/pantry-match';
 import type { DietType } from '@/domain/recipe/diet-type';
-import type { ParsedRecipe } from '@/domain/cooklang';
+import type { ParsedRecipe } from '@/domain/pure/cooklang';
 import type { Recipe } from '@/domain/db/recipes';
 
 const WHITESPACE_RUN = /\s+/u;

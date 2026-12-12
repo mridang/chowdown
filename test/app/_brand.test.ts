@@ -10,7 +10,7 @@ import {
   PRIVATE_PATHS,
   SITEMAP_PAGES,
 } from '@/app/_brand';
-import { PRIVACY_LAST_UPDATED, TERMS_LAST_UPDATED } from '@/domain/site';
+import { PRIVACY_LAST_UPDATED, TERMS_LAST_UPDATED } from '@/domain/pure/site';
 import { pngSize } from '../png';
 
 const ESC_A_HYPHEN_Z_PLUS = /\b[a-z]+(_[a-z]+)+\b/u;

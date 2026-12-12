@@ -9,14 +9,14 @@ import {
 
 import { z } from 'zod';
 
-import { encryptSecret } from '@/domain/crypto';
+import { encryptSecret } from '@/domain/pure/crypto';
 import { DriveNotConnectedError } from '@/domain/auth/drive-access';
 import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
 import {
   installCloudflareContext,
   sqliteD1,
 } from '../../fixtures/db/sqlite-d1';
-import { insertUser, testEnv } from './session-fixture';
+import { insertUser, testEnv } from '../modules/identity/session-fixture';
 import type { DatabaseSync } from 'node:sqlite';
 
 const { forgetAccessTokens, getUserAccessToken } =
@@ -65,7 +65,7 @@ describe('getUserAccessToken', () => {
       String(env['TOKEN_ENCRYPTION_KEY']),
     );
     insertUser(raw, { id, refresh_token_enc: sealed });
-    const { getUserById } = await import('@/domain/db/users');
+    const { getUserById } = await import('@/domain/modules/identity/users');
     const { getDatabase } = await import('@/domain/db/client');
     const user = await getUserById(getDatabase(), id);
     if (!user) {
@@ -76,7 +76,7 @@ describe('getUserAccessToken', () => {
 
   it('says Drive is not connected when there is no stored login', async () => {
     insertUser(raw, { id: 20 });
-    const { getUserById } = await import('@/domain/db/users');
+    const { getUserById } = await import('@/domain/modules/identity/users');
     const { getDatabase } = await import('@/domain/db/client');
     const user = await getUserById(getDatabase(), 20);
     await expect(getUserAccessToken(user!)).rejects.toThrow(

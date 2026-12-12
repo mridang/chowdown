@@ -12,7 +12,7 @@ import {
   noStoreJson,
   preflight,
   protectedResourceMetadata,
-} from '@/domain/oauth';
+} from '@/domain/modules/oauth';
 import { appOrigins } from '@/lib/cloudflare';
 
 /** The route's dynamic segments: the optional rest of the path after the well-known prefix. */

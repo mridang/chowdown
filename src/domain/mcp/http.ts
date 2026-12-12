@@ -19,8 +19,9 @@ import {
   hasScope,
   scopeForMessage,
   wwwAuthenticate,
-} from '@/domain/oauth';
+} from '@/domain/modules/oauth';
 import { ALLOWED_ORIGINS_SETTING, getEnvSafe } from '@/domain/mcp/env';
+import { TOOL_SCOPE_LOOKUP } from '@/domain/mcp/tool-definitions';
 import {
   ERROR_INTERNAL,
   ERROR_INVALID_REQUEST,
@@ -53,7 +54,7 @@ import type {
 } from '@/domain/mcp/kit';
 import type { RateLimitDeps } from '@/domain/mcp/request-limits';
 import type { McpAuth } from '@/domain/mcp/auth';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 
 /**
  * Replies carry a person's own data and are never meant to be stored by a shared
@@ -205,7 +206,7 @@ function requiredScope(message: ProtocolMessage): string {
   return message.method === 'tools/call' &&
     !isAdvertisedTool(message.params?.['name'])
     ? SCOPE_READ
-    : scopeForMessage(message);
+    : scopeForMessage(message, TOOL_SCOPE_LOOKUP);
 }
 
 /** The refusal for a message the token's scopes don't cover, or null if all are covered. */

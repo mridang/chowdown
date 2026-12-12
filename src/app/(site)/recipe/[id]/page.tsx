@@ -19,8 +19,8 @@ import {
   servingsOf,
 } from '@/domain/recipe/page-view';
 import { recipeToJsonLd } from '@/domain/recipe/schema-org';
-import { jsonLdText } from '@/domain/seo';
-import { SITE_URL } from '@/domain/site';
+import { jsonLdText } from '@/domain/pure/seo';
+import { SITE_URL } from '@/domain/pure/site';
 
 import { AlsoLike } from '@/app/(site)/recipe/[id]/_components/also-like';
 import {

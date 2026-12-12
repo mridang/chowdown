@@ -11,14 +11,17 @@ import {
   GOOGLE_CALLBACK_PATH,
   RETURN_COOKIE,
   STATE_COOKIE,
-} from '@/domain/auth/app';
+} from '@/domain/modules/identity/app';
 import { DRIVE_SCOPE } from '@/domain/auth/drive-oauth';
 // eslint-disable-next-line unicorn/no-keyword-prefix -- the name is exported from its module and used by other modules
-import { newState } from '@/domain/web-security';
+import { newState } from '@/domain/modules/identity';
 import { installFakeTracing } from '../../fixtures/observability/fake-tracing';
 import { ORIGIN, nextRequest, openWorld, signIn } from '../../app/api/world';
-import { answerFetch } from './auth-test-kit';
-import { SESSION_COOKIE_NAME, signedSessionFor } from './session-fixture';
+import { answerFetch } from '../modules/identity/auth-test-kit';
+import {
+  SESSION_COOKIE_NAME,
+  signedSessionFor,
+} from '../modules/identity/session-fixture';
 import type { World } from '../../app/api/world';
 
 const tracing = installFakeTracing();

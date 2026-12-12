@@ -8,36 +8,36 @@
 
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
+import { services } from '@/domain/services';
 
-import { ENDED_SESSION_PATH } from '@/domain/auth/app';
+import { ENDED_SESSION_PATH } from '@/domain/modules/identity/app';
 import { entityTag } from '@/domain/http/api';
-import { getCurrentUser, getSession } from '@/domain/session/auth';
 import {
   DriveNotConnectedError,
   isDriveConnected,
 } from '@/domain/auth/drive-access';
-import { sessionIsCurrent } from '@/domain/session';
+import { sessionIsCurrent } from '@/domain/modules/identity/session';
 import { getUserAccessToken } from '@/domain/auth/user-access-token';
 import { getRecipePageRows } from '@/domain/db/recipe-page';
-import { claimDriveLease } from '@/domain/db/users';
+import { claimDriveLease } from '@/domain/modules/identity/users';
 import { getFileContent, listRecipeFiles } from '@/domain/drive/recipe-files';
 import { getDatabase } from '@/domain/db/client';
 import { toCardRecipe } from '@/domain/recipe/card-data';
 import { toneFor } from '@/domain/recipe/card-style';
-import { extractNotes, parseRecipe, sourceUrlOf } from '@/domain/cooklang';
+import { extractNotes, parseRecipe, sourceUrlOf } from '@/domain/pure/cooklang';
 import { recipesFolderOf } from '@/domain/recipe/drive-sync';
 import { minutesOf } from '@/domain/recipe/minutes';
 import { initialUnits } from '@/domain/recipe/page-view';
 import { parseSimilar } from '@/domain/recipe/similar';
 import { indexRecipeWrite, rowTags } from '@/domain/recipe/tag-index';
 import type { UnitChoice } from '@/domain/recipe/page-view';
-import type { Note, ParsedRecipe } from '@/domain/cooklang';
+import type { Note, ParsedRecipe } from '@/domain/pure/cooklang';
 import type { CardRecipe } from '@/domain/recipe/card-data';
 import type { Tone } from '@/domain/recipe/card-style';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 import type { RecipePageRows } from '@/domain/db/recipe-page';
 import type { RecipeTags } from '@/domain/recipe/tag-index';
-import type { SessionPayload } from '@/domain/session';
+import type { SessionPayload } from '@/domain/modules/identity/session';
 import type { Database } from '@/domain/db/client';
 
 /** How many "you might also like" recipes the page shows (one full row). */
@@ -174,10 +174,10 @@ export interface RecipeLoadDeps {
 
 /** The real thing. */
 const liveDeps: RecipeLoadDeps = {
-  session: getSession,
+  session: async () => services().identity.getSession(),
   database: getDatabase,
   pageRows: getRecipePageRows,
-  currentUser: getCurrentUser,
+  currentUser: async () => services().identity.getCurrentUser(),
   claimLookup: claimDriveLease,
   lookUp: lookUpInDrive,
   redirect,

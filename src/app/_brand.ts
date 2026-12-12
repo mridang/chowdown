@@ -14,7 +14,7 @@ import {
   PRIVACY_LAST_UPDATED,
   SITE_NAME,
   TERMS_LAST_UPDATED,
-} from '@/domain/site';
+} from '@/domain/pure/site';
 import type { MetadataRoute } from 'next';
 
 /** The name of the app, as the wordmark, the tab title suffix and the home-screen label. */
@@ -231,4 +231,4 @@ export {
   SITE_TITLE as BRAND_TITLE,
   SITE_NAME as BRAND_SHORT_NAME,
   SITE_URL as BRAND_URL,
-} from '@/domain/site';
+} from '@/domain/pure/site';

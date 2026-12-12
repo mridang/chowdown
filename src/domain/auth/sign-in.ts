@@ -8,16 +8,19 @@
  */
 
 import { NextResponse } from 'next/server';
+import { services } from '@/domain/services';
 
-import { LANDING_PATH, SIGN_IN_FAILED_PATH } from '@/domain/auth/app';
 import {
-  appAuth,
+  LANDING_PATH,
+  SIGN_IN_FAILED_PATH,
+} from '@/domain/modules/identity/app';
+import {
   AUTH_BASE_PATH,
   cookieHeaders,
-} from '@/domain/auth/better-auth';
-import { updateProfile } from '@/domain/db/users';
+} from '@/domain/modules/identity/better-auth';
+import { updateProfile } from '@/domain/modules/identity/users';
 import { getDatabase } from '@/domain/db/client';
-import { safeReturnPath } from '@/domain/web-security';
+import { safeReturnPath } from '@/domain/modules/identity';
 import { problem } from '@/domain/http/api';
 import { appOrigins, runtime } from '@/lib/cloudflare';
 import { errorContext } from '@/utils/tracing';
@@ -86,15 +89,17 @@ export async function startSignIn(request: Request): Promise<Response> {
     );
   }
   const params = new URL(request.url).searchParams;
-  const answer = await appAuth().api.signInSocial({
-    body: {
-      provider: 'google',
-      callbackURL: safeReturnPath(params.get('returnTo')) ?? LANDING_PATH,
-      errorCallbackURL: SIGN_IN_FAILED_PATH,
-    },
-    headers: request.headers,
-    asResponse: true,
-  });
+  const answer = await services()
+    .identity.auth()
+    .api.signInSocial({
+      body: {
+        provider: 'google',
+        callbackURL: safeReturnPath(params.get('returnTo')) ?? LANDING_PATH,
+        errorCallbackURL: SIGN_IN_FAILED_PATH,
+      },
+      headers: request.headers,
+      asResponse: true,
+    });
   const answered: unknown = await answer.json();
   const url =
     typeof answered === 'object' && answered !== null && 'url' in answered
@@ -139,10 +144,12 @@ export async function finishSignIn(
     return answer;
   }
   try {
-    const session = await appAuth().api.getSession({
-      headers: new Headers({ cookie }),
-      query: { disableCookieCache: true },
-    });
+    const session = await services()
+      .identity.auth()
+      .api.getSession({
+        headers: new Headers({ cookie }),
+        query: { disableCookieCache: true },
+      });
     const linked = session?.user.appUserId;
     if (session && typeof linked === 'number') {
       await updateProfile(getDatabase(), linked, {

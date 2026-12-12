@@ -1,0 +1,89 @@
+import { jest } from '@jest/globals';
+import { NextRequest, NextResponse } from 'next/server';
+
+import {
+  installCloudflareContext,
+  sqliteD1,
+} from '../../../fixtures/db/sqlite-d1';
+
+/** A route's answer as the `NextResponse` it must be to carry cookies; anything else fails the test. */
+export function nextResponseOf(res: Response): NextResponse {
+  if (!(res instanceof NextResponse)) {
+    throw new TypeError('expected a NextResponse');
+  }
+  return res;
+}
+
+/** The session secret the sign-in tests use. */
+export const SESSION_SECRET = 'test-session-secret-value-0123456789';
+
+/** The request cookies a test "browser" sends; tests set and clear entries. */
+export const jar = new Map<string, string>();
+
+/**
+ * Stands in for Next's `headers()`: the request headers a test "browser" sends,
+ * carrying whatever is in {@link jar} as its cookie. Mock `next/headers` with it
+ * before importing code that reads the session.
+ */
+export const fakeHeaders = async (): Promise<Headers> => {
+  const cookie = Array.from(jar, ([name, value]) => `${name}=${value}`).join(
+    '; ',
+  );
+  return new Headers(cookie ? { cookie } : {});
+};
+
+/**
+ * Make `env` the Worker environment the code under test finds (there is no
+ * database: tests of the sign-in code stand in for the app's store). Returns
+ * the function that puts things back.
+ */
+export function installEnv(
+  env: Readonly<Record<string, unknown>> = signInEnv(),
+): () => void {
+  return installCloudflareContext(sqliteD1().d1, env);
+}
+
+/** The bindings the sign-in tests run with, unless a test passes its own. */
+function signInEnv() {
+  return {
+    SESSION_SECRET,
+    GOOGLE_OAUTH_CLIENT_ID: 'client-id',
+    GOOGLE_OAUTH_CLIENT_SECRET: 'client-secret',
+  };
+}
+
+/** A request to the app at `path`, as the browser would send it, carrying whatever is in {@link jar}. */
+export function appRequest(
+  method: string,
+  path: string,
+  init: Readonly<{ headers?: Record<string, string> }> = {},
+): NextRequest {
+  const cookie = Array.from(jar, ([name, value]) => `${name}=${value}`).join(
+    '; ',
+  );
+  return new NextRequest(`https://app.test${path}`, {
+    method,
+    headers: { ...(cookie ? { cookie } : {}), ...init.headers },
+  });
+}
+
+/**
+ * Answer every `fetch` from the code under test, by the start of the address
+ * (the first matching entry wins). A request nobody answers for is a test
+ * mistake and throws. Returns the addresses requested, as `METHOD url`.
+ */
+export function answerFetch(
+  answers: Readonly<Record<string, (init?: RequestInit) => Response>>,
+): string[] {
+  const requested: string[] = [];
+  jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const url = input instanceof Request ? input.url : String(input);
+    requested.push(`${init?.method ?? 'GET'} ${url}`);
+    const key = Object.keys(answers).find((prefix) => url.startsWith(prefix));
+    if (!key) {
+      throw new Error(`Unexpected request in a test: ${url}`);
+    }
+    return answers[key]!(init);
+  });
+  return requested;
+}

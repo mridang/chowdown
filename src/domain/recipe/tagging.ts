@@ -12,10 +12,10 @@
  */
 
 import { isObject } from '@/domain/http/api';
-import { parseRecipe, upsertMetadata } from '@/domain/cooklang';
+import { parseRecipe, upsertMetadata } from '@/domain/pure/cooklang';
 import { buildEmbeddingText } from '@/domain/recipe/embeddings';
 import { FACETS, validateTags } from '@/domain/recipe/taxonomy';
-import type { ParsedRecipe } from '@/domain/cooklang';
+import type { ParsedRecipe } from '@/domain/pure/cooklang';
 
 /** The model used for tagging — same fast instruct model as conversion. */
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';

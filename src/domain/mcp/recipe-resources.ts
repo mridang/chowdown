@@ -22,7 +22,7 @@ import { asc, eq } from 'drizzle-orm';
 
 import { DriveNotConnectedError } from '@/domain/auth/drive-access';
 import { recipes } from '@/domain/db/schema';
-import { recipeDisplayName } from '@/domain/cooklang';
+import { recipeDisplayName } from '@/domain/pure/cooklang';
 import { getDatabase } from '@/domain/db/client';
 import {
   ERROR_INTERNAL,
@@ -32,7 +32,7 @@ import {
 import { openUserDrive, guarded } from '@/domain/mcp/tool-services';
 import { plainTitle } from '@/domain/mcp/tool-text';
 import type { DriveContext } from '@/domain/mcp/tool-services';
-import type { User } from '@/domain/db/users';
+import type { User } from '@/domain/modules/identity/users';
 import type { Database } from '@/domain/db/client';
 
 const ZA_Z0 = /^[A-Za-z0-9_-]+$/u;
