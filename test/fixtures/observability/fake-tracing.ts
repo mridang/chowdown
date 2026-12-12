@@ -52,7 +52,6 @@ export function installFakeTracing(): FakeTracing {
       state.exceptions.push(exception);
     },
   };
-  // eslint-disable-next-line tslop/no-module-mocking -- cloudflare:workers is a runtime-only module that does not exist under Node, so it must be supplied virtually
   jest.unstable_mockModule(
     'cloudflare:workers',
     () => ({

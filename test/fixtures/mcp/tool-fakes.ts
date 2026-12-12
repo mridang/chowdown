@@ -68,7 +68,6 @@ export function folder(
   const updates: [string, string][] = [];
   const indexed: [string, string, string][] = [];
   const nameOf = (id: string) => id.replace(ID, '');
-  // eslint-disable-next-line no-unassigned-vars -- never assigned on purpose: it stands for a key that is present with no value, and writing undefined inline is reported by sonarjs/no-undefined-assignment
   let unsetSystem: DriveContext['system'];
   const ctx: DriveContext = {
     user: USER,

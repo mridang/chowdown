@@ -94,7 +94,6 @@ export function sqliteD1(...migrations: readonly string[]) {
       }
     },
   };
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the shim implements only the members of D1Database the app calls (prepare, batch, bind, run, all, first), so the whole of the interface cannot be satisfied
   return { d1: d1 as unknown as D1Database, raw };
 }
 
