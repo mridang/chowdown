@@ -68,7 +68,7 @@ export function makeConnectionsCollection(
       return { limit, after };
     },
     handle: async ({ limit, after }, { uid }) => {
-      const apps = await services().identity.connections.listConnectedApps(uid);
+      const apps = await services().connections.listConnectedApps(uid);
       return sliceAfter(
         apps.map((app) => connectedAppResource(app)),
         appPosition,
@@ -108,7 +108,7 @@ export function makeConnectionItem(
   }).on({
     method: 'DELETE',
     handle: async (_input, { uid, grantId }) => {
-      const revoked = await services().identity.connections.revokeConnectedApp(
+      const revoked = await services().connections.revokeConnectedApp(
         uid,
         grantId,
       );

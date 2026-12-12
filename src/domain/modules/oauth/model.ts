@@ -154,3 +154,38 @@ export interface Sweeps {
   /** Delete idle rate-limit counters. */
   readonly purgeRateLimits: () => Promise<void>;
 }
+
+/** Seconds in a day. */
+const DAY = 24 * 60 * 60;
+
+/** How long an expired token or assertion is kept before the sweep removes it. */
+export const EXPIRED_ROW_GRACE_SECONDS = DAY;
+
+/** How long an approval may sit unused before it ends (its tokens with it). */
+export const IDLE_CONSENT_SECONDS = 180 * DAY;
+
+/** How long a client nobody approved is kept before the sweep removes it. */
+export const UNUSED_CLIENT_KEEP_SECONDS = 30 * DAY;
+
+/** How long a rate-limit counter must sit idle before the background sweep removes it. */
+export const IDLE_COUNTER_SECONDS = DAY;
+
+/** An approved application as the person sees it in the app. */
+export interface ConnectedApp {
+  /** The approval to pass to `revokeConnectedApp`. */
+  readonly grantId: string;
+  /** The app's name, cleaned for showing. */
+  readonly name: string;
+  /** The most the app may do: the union of the scopes of its approvals. */
+  readonly scope: readonly string[];
+  /** How many separate approvals of the app there are. */
+  readonly installs: number;
+  /** The domain that published the app, or null for an app that registered itself unverified. */
+  readonly domain: string | null;
+  /** The picture the app publishes for itself, or null when it has none. */
+  readonly logoUri: string | null;
+  /** When the person first connected the app. */
+  readonly connectedAt: string;
+  /** When the app last used its access, or null if it never has. */
+  readonly lastUsedAt: string | null;
+}

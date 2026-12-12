@@ -15,6 +15,15 @@ import {
   SignInFlow,
   UserRepository,
 } from '@/domain/modules/identity';
+import {
+  oauthAccessToken,
+  oauthClient,
+  oauthClientAssertion,
+  oauthClientResource,
+  oauthConsent,
+  oauthRefreshToken,
+  oauthResource,
+} from '@/domain/db/schema';
 import { installFakeTracing } from '../../../fixtures/observability/fake-tracing';
 import { APP_MIGRATIONS } from '../../../fixtures/db/migrations';
 import { sqliteDatabase } from '../../../fixtures/db/sqlite-db';
@@ -35,9 +44,19 @@ const { services } = await import('@/domain/services');
 const flow = new SignInFlow();
 const guard = new RequestGuard();
 
+const oauthTables = {
+  oauthClient,
+  oauthResource,
+  oauthClientResource,
+  oauthRefreshToken,
+  oauthAccessToken,
+  oauthConsent,
+  oauthClientAssertion,
+};
+
 /** The factory over a database, as the composition root builds it. */
 const factoryOver = (db: Database) =>
-  new AppAuthFactory(new UserRepository(db));
+  new AppAuthFactory(new UserRepository(db), oauthTables);
 const factory = () => factoryOver(sqliteDatabase().db);
 
 const getCurrentUser = async () => services().identity.getCurrentUser();

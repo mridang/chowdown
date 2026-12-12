@@ -22,23 +22,11 @@ import {
   OAUTH_SCOPES,
   USER_FIELDS,
 } from './model';
-import {
-  account,
-  jwks,
-  oauthAccessToken,
-  oauthClient,
-  oauthClientAssertion,
-  oauthClientResource,
-  oauthConsent,
-  oauthRefreshToken,
-  oauthResource,
-  session,
-  user,
-  verification,
-} from './schema';
+import { account, jwks, session, user, verification } from './schema';
 import type {
   AppAuth,
   AppAuthOptions,
+  AuthTables,
   Caller,
   MetadataFetch,
   Refusal,
@@ -47,24 +35,11 @@ import type {
   StateCheck,
   User,
 } from './model';
-import type { ConnectionRepository, UserRepository } from './repository';
+import type { UserRepository } from './repository';
 import type { RequestPlatform } from './ports';
 
-/** The tables Better Auth reads and writes, by the names it looks them up under. */
-const authTables = {
-  user,
-  session,
-  account,
-  verification,
-  jwks,
-  oauthClient,
-  oauthResource,
-  oauthClientResource,
-  oauthRefreshToken,
-  oauthAccessToken,
-  oauthConsent,
-  oauthClientAssertion,
-};
+/** The sign-in tables Better Auth reads and writes, by the names it looks them up under. */
+const signInTables = { user, session, account, verification, jwks };
 
 /**
  * Who a request is from. Reads the sign-in session of the request being served
@@ -80,12 +55,10 @@ export class IdentityService {
 
   /**
    * @param users - the `users` table
-   * @param connections - the apps a person has connected
    * @param platform - the request being served
    */
   constructor(
     readonly users: UserRepository,
-    readonly connections: ConnectionRepository,
     private readonly platform: RequestPlatform,
   ) {}
 
@@ -359,10 +332,12 @@ export class SignInFlow {
 export class AppAuthFactory {
   /**
    * @param users - where a person's `users` row is claimed on first sign-in
+   * @param oauthTables - the OAuth server's tables, which the oauth module owns
    * @param flow - the round trip's addresses
    */
   constructor(
     private readonly users: UserRepository,
+    private readonly oauthTables: AuthTables,
     private readonly flow: SignInFlow = new SignInFlow(),
   ) {}
 
@@ -410,7 +385,7 @@ export class AppAuthFactory {
       baseUrl,
       secret: options.secret,
       database: options.database,
-      schema: authTables,
+      schema: { ...signInTables, ...this.oauthTables },
       providers: {
         google: {
           ...options.google,

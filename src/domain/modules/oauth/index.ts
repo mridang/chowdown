@@ -26,8 +26,13 @@ export {
   ScopePolicy,
   SecurityLog,
 } from './service';
+export { ConnectionRepository } from './repository';
 export {
   AUTHORIZATION_SERVER_PATH,
+  EXPIRED_ROW_GRACE_SECONDS,
+  IDLE_CONSENT_SECONDS,
+  IDLE_COUNTER_SECONDS,
+  UNUSED_CLIENT_KEEP_SECONDS,
   MAX_DISPLAY_NAME_LENGTH,
   MCP_PATH,
   NEUTRAL_CLIENT_NAME,
@@ -42,6 +47,7 @@ export {
   SUPPORTED_SCOPES,
   type ChallengeOptions,
   type ClientIdentity,
+  type ConnectedApp,
   type ProtectedResourceMetadata,
   type Scope,
   type ScopedMessage,
@@ -49,4 +55,4 @@ export {
   type SecurityFields,
   type Sweeps,
 } from './model';
-export type { ToolScopes } from './ports';
+export type { ConnectionOwners, ToolScopes } from './ports';
