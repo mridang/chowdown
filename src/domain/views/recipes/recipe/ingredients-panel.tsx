@@ -14,7 +14,7 @@ import { cn, Eyebrow, Heading } from '@/lib/ui';
 import { NoteChip } from './note-chip';
 import { useRecipeState } from './recipe-state';
 import type { ReactElement } from 'react';
-import type { UnitChoice } from '@/domain/recipe/page-view';
+import type { UnitChoice } from '@/domain/pure/recipe/page-view';
 
 /** One line of the ingredient list, with any personal notes that belong to it. */
 export interface PanelIngredient {

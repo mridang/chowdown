@@ -37,16 +37,18 @@ const START_HASH_SLASH = /^#\//u;
 // eslint-disable-next-line tslop/no-module-mocking -- next/headers is a framework module the code under test imports directly, and it only works inside a Next request
 jest.unstable_mockModule('next/headers', () => ({ headers: fakeHeaders }));
 // Importing fetches web pages and calls a model; the contract is about the API.
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/recipe/prepare-import is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/recipe/prepare-import', () => ({
-  prepareImport: async (
-    units: readonly ImportUnit[],
-  ): Promise<readonly ImportItem[]> =>
-    units.map((unit): ImportItem => ({
-      title: unit.kind === 'url' ? unit.url : 'Pasted recipe',
-      status: 'DRAFT',
-      cooklang: '>> title: T\n',
-    })),
+// eslint-disable-next-line tslop/no-module-mocking -- @/domain/workflows/prepare-import is imported directly by the code under test, which has no parameter to take it instead
+jest.unstable_mockModule('@/domain/workflows/prepare-import', () => ({
+  PrepareImport: class {
+    run = async (
+      units: readonly ImportUnit[],
+    ): Promise<readonly ImportItem[]> =>
+      units.map((unit): ImportItem => ({
+        title: unit.kind === 'url' ? unit.url : 'Pasted recipe',
+        status: 'DRAFT',
+        cooklang: '>> title: T\n',
+      }));
+  },
 }));
 
 type Json = Readonly<Record<string, unknown>>;

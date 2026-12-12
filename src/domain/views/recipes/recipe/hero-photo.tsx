@@ -6,7 +6,7 @@ import { CoverImage } from '@/domain/views/images';
 import { cn } from '@/lib/ui';
 import { TintTile } from '../tint-tile';
 import type { ReactElement } from 'react';
-import type { Tone } from '@/domain/modules/recipes/card-style';
+import type { Tone } from '@/domain/pure/recipe/card-style';
 
 /**
  * The recipe's big photo. The caller sets the shape with `className` (an aspect

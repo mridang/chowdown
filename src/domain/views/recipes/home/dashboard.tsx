@@ -16,7 +16,7 @@ import {
 import { Button, Container, Eyebrow, Heading } from '@/lib/ui';
 
 import { countOf } from '@/domain/pure/format';
-import { toCardRecipe } from '@/domain/recipe/card-data';
+import { toCardRecipe } from '@/domain/pure/recipe/card-data';
 import { hrefFor, parseQuery } from '../recipes/search-query';
 import { RecipeCard, RecipeGrid } from '../recipes/recipe-card';
 import { EmptyCollection } from '../recipes/empty-collection';
@@ -28,8 +28,8 @@ import {
   ROW_SIZE,
   todaySeed,
 } from './shelves';
-import type { loadCollection } from '@/domain/recipe/load-collection';
-import type { CardRecipe } from '@/domain/recipe/card-data';
+import type { Collection } from '@/domain/workflows';
+import type { CardRecipe } from '@/domain/pure/recipe/card-data';
 import type { RawParams } from '../recipes/search-query';
 import type { ShellUser } from '@/domain/auth/shell-user';
 import type { NavLink } from '@/domain/views/site';
@@ -101,7 +101,7 @@ export function Dashboard({
   collection,
 }: Readonly<{
   user: ShellUser;
-  collection: Awaited<ReturnType<typeof loadCollection>>;
+  collection: Collection;
 }>): ReactElement {
   const { recipes: rows, favouriteIds, drive } = collection;
   const hearted = new Set(favouriteIds);

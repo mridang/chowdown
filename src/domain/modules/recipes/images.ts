@@ -12,8 +12,8 @@ import { and, eq, sql } from 'drizzle-orm';
 
 import { chunked } from '@/domain/pure/util/chunk';
 import { parseRecipe } from '@/domain/pure/cooklang';
+import { recipeImageUrls } from '@/domain/pure/recipe/media';
 import { recipes, recipeImages } from './schema';
-import { recipeImageUrls } from './media';
 import type { Database } from '@/lib/cloudflare';
 
 /** Anything `db.batch` accepts. */

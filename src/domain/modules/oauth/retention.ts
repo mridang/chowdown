@@ -3,7 +3,7 @@
  *
  * How often the background clean-up runs: on about one request in a hundred, so
  * the work is spread over traffic without a scheduler. What is stale is decided
- * by `purgeOAuthData` in `@/domain/db/oauth`.
+ * by `purgeOAuthData` in the identity module.
  */
 
 /** The share of requests that start the clean-up. */

@@ -8,7 +8,7 @@
  */
 
 import { problems } from '@/domain/http/api';
-import type { MutateOutcome } from '@/domain/recipe/mutate-recipe';
+import type { MutateOutcome } from '@/domain/workflows';
 
 /** How a route words the failures that depend on what it was changing. */
 export interface MutationWording {

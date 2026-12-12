@@ -19,14 +19,7 @@ import { ApiController, problems, readJsonObject } from '@/domain/http/api';
 import { MAX_RECIPE_BODY_BYTES, parseNewRecipe } from '@/app/_api/recipe-input';
 import { listRecipes } from '@/app/_api/recipe-list';
 import { sendRecipe } from '@/app/_api/recipe-response';
-import {
-  createRecipeFile,
-  getUserAccessToken,
-  recipesFolderFor,
-} from '@/domain/facade/drive';
 import { sourceUrlOf } from '@/domain/pure/cooklang';
-import { indexRecipeWrite } from '@/domain/recipe/tag-index';
-import { getDatabase } from '@/domain/db/client';
 import { services } from '@/domain/services';
 import { appOrigins } from '@/lib/cloudflare';
 import type { DriveFile } from '@/domain/modules/drive/api';
@@ -40,9 +33,10 @@ async function createInDrive(
   name: string,
   cooklang: string,
 ): Promise<DriveFile> {
-  const token = await getUserAccessToken(user);
-  const folderId = await recipesFolderFor(user, token);
-  return createRecipeFile(folderId, name, cooklang, token);
+  const { drive } = services();
+  const token = await drive.accessTokenFor(user);
+  const folderId = await drive.recipesFolderFor(user, token);
+  return drive.createRecipeFile(folderId, name, cooklang, token);
 }
 
 /**
@@ -92,7 +86,6 @@ const recipesCollection = new ApiController()
         return problems.badRequest('The recipe is not valid.', input.errors);
       }
 
-      const db = getDatabase();
       const sourceUrl = sourceUrlOf(input.cooklang);
       const existing = sourceUrl
         ? await services().recipes.recipes.findBySourceUrl(user.id, sourceUrl)
@@ -116,8 +109,7 @@ const recipesCollection = new ApiController()
       if (created instanceof Response) {
         return created;
       }
-      await indexRecipeWrite(
-        db,
+      await services().workflows.saveRecipe.run(
         user.id,
         created.id,
         created.name,

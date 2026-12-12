@@ -37,8 +37,8 @@ import { buttonClass, ButtonLink, Container, PageHeader } from '@/lib/ui';
 
 import { driveAttemptOf } from '@/domain/modules/drive/access';
 import { countOf } from '@/domain/pure/format';
-import { toCardRecipe } from '@/domain/recipe/card-data';
-import { loadCollection } from '@/domain/recipe/load-collection';
+import { toCardRecipe } from '@/domain/pure/recipe/card-data';
+import { services } from '@/domain/services';
 import type { RawParams } from '@/domain/views/recipes';
 import type { ReactElement } from 'react';
 import type { Metadata } from 'next';
@@ -65,7 +65,11 @@ export default async function AppPage({
 }: Readonly<{
   searchParams: Promise<RawParams>;
 }>): Promise<ReactElement> {
-  const { recipes: rows, favouriteIds, drive } = await loadCollection();
+  const {
+    recipes: rows,
+    favouriteIds,
+    drive,
+  } = await services().workflows.loadCollection.run();
   const params = await searchParams;
   // `?drive=denied|error` is where a failed attempt to connect Drive lands.
   const attempt = driveAttemptOf(params['drive']);

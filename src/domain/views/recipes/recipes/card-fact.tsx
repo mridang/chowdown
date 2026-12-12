@@ -3,7 +3,7 @@ import type { ReactElement, ReactNode } from 'react';
 /**
  * An icon with a short value, used for the facts along the foot of a recipe
  * card (time, difficulty, protein). Not to be confused with the recipe page's
- * larger `Fact` in `domain/recipe/views/recipe/fact.tsx`, which sits in a definition list.
+ * larger `Fact` in `domain/views/recipes/recipe/fact.tsx`, which sits in a definition list.
  */
 export function CardFact({
   icon,

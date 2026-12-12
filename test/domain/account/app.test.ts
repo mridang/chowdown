@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 
 import { afterAccountDeleted } from '@/domain/account/app';
-import { getUserAccessToken } from '@/domain/facade/drive';
+import { services } from '@/domain/services';
 import { getDatabase } from '@/domain/db/client';
 import { getUserById } from '@/domain/modules/identity/users';
 import { addRecipe, fakeGoogle, openWorld, signIn } from '../../app/api/world';
@@ -57,9 +57,9 @@ describe('afterAccountDeleted', () => {
   });
 
   it('forgets the Google access token it held for the person', async () => {
-    await getUserAccessToken(person);
+    await services().drive.accessTokenFor(person);
     await tidy();
-    await getUserAccessToken(person);
+    await services().drive.accessTokenFor(person);
     expect(tokenRequests()).toBe(2);
   });
 });

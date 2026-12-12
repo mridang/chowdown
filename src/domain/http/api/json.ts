@@ -8,6 +8,9 @@
  * validating its fields.
  */
 
+import { isObject } from '@/domain/pure/util/json';
+
+export { isObject } from '@/domain/pure/util/json';
 import { readJsonBody } from '@/domain/http/api/body';
 import { problem, problems } from '@/domain/http/api/problem';
 
@@ -99,11 +102,4 @@ export async function readJsonObject(
   return isObject(body.value)
     ? { ok: true, value: body.value }
     : { ok: false, response: problems.badRequest(notObject) };
-}
-
-/** Whether a parsed body is a plain JSON object. */
-export function isObject(
-  value: unknown,
-): value is Readonly<Record<string, unknown>> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

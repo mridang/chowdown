@@ -47,9 +47,11 @@ const prepareImport = jest.fn<
   })),
 );
 
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/recipe/prepare-import is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/recipe/prepare-import', () => ({
-  prepareImport,
+// eslint-disable-next-line tslop/no-module-mocking -- @/domain/workflows/prepare-import is imported directly by the code under test, which has no parameter to take it instead
+jest.unstable_mockModule('@/domain/workflows/prepare-import', () => ({
+  PrepareImport: class {
+    run = async (units: readonly ImportUnit[]) => prepareImport(units, {});
+  },
 }));
 
 const { GET, POST } = await import('@/app/api/recipes/imports/route');

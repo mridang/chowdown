@@ -11,6 +11,7 @@ const MODULES = [
   'identity',
   'oauth',
   'recipes',
+  'search',
 ];
 
 export default [
@@ -195,6 +196,19 @@ export default [
         },
       ],
     },
+  },
+  {
+    // The read-model workflows: their SQL joins tables of several modules in
+    // one atomic batch, so they may use the tables and the database client.
+    files: [
+      'src/domain/workflows/account-eraser.ts',
+      'src/domain/workflows/forget-recipe.ts',
+      'src/domain/workflows/prune-embeddings.ts',
+      'src/domain/workflows/prune-orphan-embeddings.ts',
+      'src/domain/workflows/read-recipe-page.ts',
+      'src/domain/workflows/store-embedding.ts',
+    ],
+    rules: { 'no-restricted-imports': 'off' },
   },
   {
     // Pages reach a feature's views through its barrel (`@/domain/views/<feature>`),

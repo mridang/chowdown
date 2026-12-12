@@ -18,9 +18,11 @@ interface SavedCookies {
 
 const saved: SavedCookies = {};
 
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/recipe/load-collection is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/recipe/load-collection', () => ({
-  loadCollection: async () => collection,
+// eslint-disable-next-line tslop/no-module-mocking -- @/domain/services is imported directly by the code under test, which has no parameter to take it instead
+jest.unstable_mockModule('@/domain/services', () => ({
+  services: () => ({
+    workflows: { loadCollection: { run: async () => collection } },
+  }),
 }));
 // eslint-disable-next-line tslop/no-module-mocking -- next/headers is a framework module the code under test imports directly, and it only works inside a Next request
 jest.unstable_mockModule('next/headers', () => ({

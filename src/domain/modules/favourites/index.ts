@@ -9,9 +9,9 @@
  *
  * @example
  * ```ts
- * import { favourites } from '@/domain/facade/favourites';
+ * import { services } from '@/domain/services';
  *
- * const hearted = await favourites().setAndTag(userId, fileId, true);
+ * const hearted = await services().favourites.setAndTag(userId, fileId, true);
  * ```
  */
 
@@ -19,4 +19,8 @@ export { FavouriteService } from './service';
 export { FavouriteRepository } from './repository';
 export { favourites } from './schema';
 export type { FavouriteFiles, FavouriteRuntime } from './ports';
-export { FAVOURITE_KEY, hasFavouriteTag, withFavouriteTag } from './tag';
+export {
+  FAVOURITE_KEY,
+  hasFavouriteTag,
+  withFavouriteTag,
+} from '@/domain/pure/recipe/favourite-tag';

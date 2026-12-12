@@ -6,9 +6,8 @@
  * the cached recipes, and return one page.
  */
 
-import { getAppPageRows } from '@/domain/db/recipe-page';
+import { services } from '@/domain/services';
 import { sourceDomainOf } from '@/domain/pure/cooklang';
-import { getDatabase } from '@/domain/db/client';
 import {
   decodeCursor,
   page,
@@ -73,7 +72,8 @@ export async function listRecipes(
     return problems.badRequest('The cursor is not valid.');
   }
 
-  const { recipes, favouriteIds } = await getAppPageRows(getDatabase(), userId);
+  const { recipes, favouriteIds } =
+    await services().workflows.readAppPage.run(userId);
   const hearted = new Set(favouriteIds);
   const rows: readonly (QueryableRecipe & {
     readonly summary: RecipeSummary;

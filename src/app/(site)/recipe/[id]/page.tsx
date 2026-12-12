@@ -8,17 +8,17 @@ import {
 
 import { STICKY_PANEL_CLASS } from '@/domain/views/site';
 import { Container } from '@/lib/ui';
-import { cleanTitle } from '@/domain/modules/recipes/card-style';
-import { firstTag } from '@/domain/recipe/first-tag';
-import { loadRecipe } from '@/domain/recipe/load-recipe';
-import { extractMedia } from '@/domain/modules/recipes/media';
+import { cleanTitle } from '@/domain/pure/recipe/card-style';
+import { firstTag } from '@/domain/pure/recipe/first-tag';
+import { loadRecipe } from '@/app/(site)/recipe/[id]/load-recipe';
+import { extractMedia } from '@/domain/pure/recipe/media';
 import {
   declaredServings,
   extraMetadata,
   groupNotes,
   servingsOf,
-} from '@/domain/recipe/page-view';
-import { recipeToJsonLd } from '@/domain/modules/recipes/schema-org';
+} from '@/domain/pure/recipe/page-view';
+import { recipeToJsonLd } from '@/domain/pure/recipe/schema-org';
 import { jsonLdText } from '@/domain/pure/seo';
 import { SITE_URL } from '@/domain/pure/site';
 

@@ -8,7 +8,7 @@
  * make a heart wait), which keeps the favourite attached to the recipe in Drive.
  */
 
-import { withFavouriteTag } from './tag';
+import { withFavouriteTag } from '@/domain/pure/recipe/favourite-tag';
 import type { FavouriteRepository } from './repository';
 import type { FavouriteFiles, FavouriteRuntime } from './ports';
 

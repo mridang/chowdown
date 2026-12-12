@@ -15,7 +15,7 @@
  */
 
 import { parseRecipe } from '@/domain/pure/cooklang';
-import { withImages } from './media';
+import { withImages } from '@/domain/pure/recipe/media';
 import { hasRecipeBody } from './to-cooklang';
 import type { ConversionOptions } from './to-cooklang';
 

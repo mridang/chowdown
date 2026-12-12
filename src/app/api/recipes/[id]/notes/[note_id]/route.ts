@@ -20,7 +20,6 @@ import {
   parseNoteInput,
 } from '@/app/_api/note-resource';
 import { extractNotes, removeNote, replaceNote } from '@/domain/pure/cooklang';
-import { mutateRecipeForUser } from '@/domain/recipe/mutate-recipe-live';
 import { services } from '@/domain/services';
 
 /** The context Next.js hands these handlers: the recipe id and the note's position. */
@@ -85,7 +84,7 @@ export async function PUT(
     return problems.notFound('note');
   }
   try {
-    const outcome = await mutateRecipeForUser(
+    const outcome = await services().workflows.mutateRecipe.run(
       auth.value,
       id,
       request.headers.get('if-match'),
@@ -133,7 +132,7 @@ export async function DELETE(
     return problems.notFound('note');
   }
   try {
-    const outcome = await mutateRecipeForUser(
+    const outcome = await services().workflows.mutateRecipe.run(
       auth.value,
       id,
       request.headers.get('if-match'),

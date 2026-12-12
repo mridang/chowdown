@@ -14,35 +14,19 @@
  * a loud failure rather than being reported as an outage.
  */
 
-import {
-  createRecipeFile,
-  ensureRecipesFolder,
-  getFileContent,
-  getUserAccessToken,
-  listRecipeFiles,
-  updateRecipeFile,
-} from '@/domain/facade/drive';
-import { indexRecipeWrite } from '@/domain/recipe/tag-index';
 import { isUnitSystem } from '@/domain/pure/cooklang';
 import { DriveNotConnectedError } from '@/domain/modules/drive/access';
-import { listEmbeddings } from '@/domain/db/embeddings';
-import { setUserUnits } from '@/domain/modules/identity/users';
-import { embedText } from '@/domain/recipe/embeddings';
-import { syncFromDrive } from '@/domain/recipe/drive-sync';
-import { ensureEmbeddings } from '@/domain/recipe/similar';
 import {
   tagCookSource,
   tagCookSourceBestEffort,
-} from '@/domain/recipe/tagging';
+} from '@/domain/pure/search/tagging';
 import {
   addMissingCover,
   convertImport,
 } from '@/domain/modules/recipes/to-cooklang';
 import { DAILY_BUDGETS } from '@/domain/modules/budget';
-import { favourites } from '@/domain/facade/favourites';
 import { services } from '@/domain/services';
 import { runtime } from '@/lib/cloudflare';
-import { getDatabase } from '@/domain/db/client';
 import { errorMessage, logError } from '@/utils/log';
 import { BackendFailureError } from '@/domain/mcp/kit';
 import type { ScenarioDeps } from '@/domain/mcp/scenarios';
@@ -50,7 +34,7 @@ import type { ConversionOptions } from '@/domain/modules/recipes/to-cooklang';
 import type { UnitSystem } from '@/domain/pure/cooklang';
 import type { ExistingRecipe } from '@/domain/modules/recipes/import-recipe';
 import type { User } from '@/domain/modules/identity/users';
-import type { EmbeddingRow } from '@/domain/db/embeddings';
+import type { EmbeddingRow } from '@/domain/modules/search';
 import type { DriveFile } from '@/domain/modules/drive/api';
 
 /**
@@ -302,26 +286,29 @@ export interface DriveContext {
 export async function openUserDrive(
   user: Readonly<User>,
 ): Promise<DriveContext> {
+  const { drive } = services();
   const token = await guarded('Google Drive', async () =>
-    getUserAccessToken(user),
+    drive.accessTokenFor(user),
   );
   const folderId =
     user.recipes_folder_id ??
-    (await guarded('Google Drive', async () => ensureRecipesFolder(token)));
+    (await guarded('Google Drive', async () =>
+      drive.ensureRecipesFolder(token),
+    ));
   const units = user.units ?? '';
   return {
     user,
     token,
     system: isUnitSystem(units) ? units : undefined,
     files: guardFileOps({
-      list: async () => listRecipeFiles(folderId, token),
-      read: async (fileId) => getFileContent(fileId, token),
+      list: async () => drive.listRecipeFiles(folderId, token),
+      read: async (fileId) => drive.getFileContent(fileId, token),
       create: async (name, content) =>
-        createRecipeFile(folderId, name, content, token),
+        drive.createRecipeFile(folderId, name, content, token),
       update: async (fileId, content) =>
-        updateRecipeFile(fileId, content, token),
+        drive.updateRecipeFile(fileId, content, token),
       index: async (fileId, name, source) =>
-        indexRecipeWrite(getDatabase(), user.id, fileId, name, source),
+        services().workflows.saveRecipe.run(user.id, fileId, name, source),
     }),
   };
 }
@@ -329,19 +316,20 @@ export async function openUserDrive(
 /** The real database, AI models and page fetcher, each guarded. */
 export const liveToolServices: ToolServices = {
   searchIndex: async (user, files, token, first) => {
+    const { search } = services();
     const cached = await guarded('the recipe database', async () =>
-      listEmbeddings(getDatabase(), user.id),
+      search.list(user.id),
     );
     const plan = planBackfill(files, cached, EMBEDDINGS_PER_CALL, first);
     return {
       rows: await guarded('the recipe search index', async () =>
-        ensureEmbeddings(user, plan.files, token),
+        search.ensureEmbeddings(user.id, plan.files, token),
       ),
       waiting: plan.waiting,
     };
   },
   embedQuery: async (text) =>
-    guarded('the AI model', async () => embedText(runtime.env(), text)),
+    guarded('the AI model', async () => services().search.embedQuery(text)),
   findImported: async (userId, url) =>
     guarded('the recipe database', async () => {
       const row = await services().recipes.recipes.findBySourceUrl(userId, url);
@@ -362,11 +350,11 @@ export const liveToolServices: ToolServices = {
   addCover: addMissingCover,
   setFavourite: async (userId, fileId, on) =>
     guarded('the recipe database', async () => {
-      await favourites().setAndTag(userId, fileId, on);
+      await services().favourites.setAndTag(userId, fileId, on);
     }),
   setUnits: async (userId, system) =>
     guarded('the recipe database', async () =>
-      setUserUnits(getDatabase(), userId, system),
+      services().identity.users.setUnits(userId, system),
     ),
   spendModelBudget: async (userId) =>
     services().budget.spend(DAILY_BUDGETS.assistantModel, userId),
@@ -377,10 +365,12 @@ export const liveToolServices: ToolServices = {
         services().recipes.recipes.listByUser(user.id),
       ),
     favouriteIds: async () =>
-      guarded('the recipe database', async () => favourites().listIds(user.id)),
+      guarded('the recipe database', async () =>
+        services().favourites.listIds(user.id),
+      ),
     // Not guarded: the scenario code decides which sync failures matter.
     sync: async () => {
-      await syncFromDrive(user);
+      await services().workflows.syncDrive.run(user);
     },
     inBackground: (work) => runtime.runInBackground(work),
   }),

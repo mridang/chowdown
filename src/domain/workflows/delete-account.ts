@@ -8,9 +8,9 @@
  * a failure part-way must leave the account whole, so it has to be one
  * `db.batch`. A workflow cannot touch tables, so the batch sits behind the
  * {@link AccountEraser} port, declared here and satisfied by `D1AccountEraser`
- * in `@/domain/db/account` (which the composition root builds). The workflow
- * adds no rule: a later step with real foreign keys can replace the port with
- * one call per module service.
+ * in `./account-eraser` (which the composition root builds). The workflow adds
+ * no rule: a later step with real foreign keys can replace the port with one
+ * call per module service.
  */
 
 /** Erases every row kept about a person, atomically. */
@@ -19,16 +19,18 @@ export interface AccountEraser {
   erase(userId: number): Promise<void>;
 }
 
-/**
- * Delete the account of `userId`, with every row that hangs off it. The
- * person's own Google Drive files are not touched.
- *
- * @param eraser - removes the rows
- * @param userId - the person to delete
- */
-export async function deleteAccount(
-  eraser: AccountEraser,
-  userId: number,
-): Promise<void> {
-  await eraser.erase(userId);
+/** Deletes the account of a person, with every row that hangs off it. */
+export class DeleteAccount {
+  /** @param eraser - removes the rows */
+  constructor(private readonly eraser: AccountEraser) {}
+
+  /**
+   * Delete the account of `userId`, with every row that hangs off it. The
+   * person's own Google Drive files are not touched.
+   *
+   * @param userId - the person to delete
+   */
+  async run(userId: number): Promise<void> {
+    await this.eraser.erase(userId);
+  }
 }

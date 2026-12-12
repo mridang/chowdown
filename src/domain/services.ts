@@ -15,13 +15,22 @@
  */
 
 import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 
 import { runtime } from '@/lib/cloudflare';
 import { D1RateLimitStore } from '@/lib/cloudflare/database/rate-limits';
 import { getDatabase } from '@/domain/db/client';
 import { BudgetService } from '@/domain/modules/budget';
-import { DriveService, createAccessTokenCache } from '@/domain/modules/drive';
-import { D1AccountEraser } from '@/domain/db/account';
+import {
+  DriveService,
+  createAccessTokenCache,
+  isDriveConnected,
+} from '@/domain/modules/drive';
+import {
+  FavouriteRepository,
+  FavouriteService,
+} from '@/domain/modules/favourites';
+import { createKeyedQueue } from '@/domain/pure/async';
 import {
   ConnectionRepository,
   IdentityService,
@@ -39,21 +48,63 @@ import {
   RecipeRepository,
   RecipeService,
 } from '@/domain/modules/recipes';
-import type { AccountEraser } from '@/domain/workflows';
+import { EmbeddingRepository, SearchService } from '@/domain/modules/search';
+import {
+  D1AccountEraser,
+  DeleteAccount,
+  DeleteRecipe,
+  ForgetRecipe,
+  LoadCollection,
+  LoadRecipe,
+  MutateRecipe,
+  PrepareImport,
+  PruneEmbeddings,
+  PruneOrphanEmbeddings,
+  ReadAppPage,
+  ReadRecipePage,
+  SaveRecipe,
+  StoreEmbedding,
+  SyncDrive,
+} from '@/domain/workflows';
 import type { DriveAccounts, DriveSecrets } from '@/domain/modules/drive';
 import type {
   ConnectionNaming,
   RequestPlatform,
 } from '@/domain/modules/identity';
 
-/** Every module service, built for the current request. */
+/** Every workflow, built for the current request. */
+export interface Workflows {
+  /** Erases a person and everything kept about them. */
+  readonly deleteAccount: DeleteAccount;
+  /** Deletes a recipe from Drive and from the cache. */
+  readonly deleteRecipe: DeleteRecipe;
+  /** Loads the signed-in person's collection, syncing and topping up around it. */
+  readonly loadCollection: LoadCollection;
+  /** Loads one recipe for its page. */
+  readonly loadRecipe: LoadRecipe;
+  /** Changes a recipe's file in Drive and refreshes its cache row. */
+  readonly mutateRecipe: MutateRecipe;
+  /** Turns the planned units of an import into drafts. */
+  readonly prepareImport: PrepareImport;
+  /** The `/app` grid's rows in one round trip. */
+  readonly readAppPage: ReadAppPage;
+  /** The recipe page's rows in one round trip. */
+  readonly readRecipePage: ReadRecipePage;
+  /** Refreshes a recipe's cache row and embedding after a write to Drive. */
+  readonly saveRecipe: SaveRecipe;
+  /** Brings the cache in line with a person's Drive folder. */
+  readonly syncDrive: SyncDrive;
+}
+
+/** Every module service and the workflows, built for the current request. */
 export interface Services {
   readonly budget: BudgetService;
   readonly drive: DriveService;
-  /** Erases a person from the database; see the `deleteAccount` workflow. */
-  readonly accountEraser: AccountEraser;
+  readonly favourites: FavouriteService;
   readonly identity: IdentityService;
   readonly recipes: RecipeService;
+  readonly search: SearchService;
+  readonly workflows: Workflows;
 }
 
 /** How a connected app is named and its end recorded, from the oauth module. */
@@ -80,6 +131,9 @@ const driveSecrets: DriveSecrets = {
   clientId: () => runtime.env().GOOGLE_OAUTH_CLIENT_ID,
   clientSecret: () => runtime.env().GOOGLE_OAUTH_CLIENT_SECRET,
 };
+
+/** Orders the Drive updates for one recipe within this server instance. */
+const fileUpdates = createKeyedQueue();
 
 /**
  * The services of one request, each built when first asked for, so a call that
@@ -132,11 +186,122 @@ class RequestServices implements Services {
     return new RecipeService(
       new RecipeRepository(db),
       new ImportRepository(db),
+      {
+        read: async (fileId, token) => this.drive.getFileContent(fileId, token),
+      },
     );
   }
 
-  get accountEraser(): AccountEraser {
-    return new D1AccountEraser(getDatabase());
+  get search(): SearchService {
+    const db = getDatabase();
+    return new SearchService(
+      new EmbeddingRepository(db),
+      {
+        store: async (row) => new StoreEmbedding(db).run(row),
+        prune: async (userId, keep) =>
+          new PruneEmbeddings(db).run(userId, keep),
+      },
+      {
+        read: async (fileId, token) => this.drive.getFileContent(fileId, token),
+      },
+      {
+        list: async (userId, limit) =>
+          this.recipes.recipes.listUnembedded(userId, limit),
+      },
+      {
+        env: () => runtime.env(),
+        background: (work) => {
+          runtime.runInBackground(work);
+        },
+      },
+    );
+  }
+
+  get favourites(): FavouriteService {
+    const { drive, identity, recipes, workflows } = this;
+    return new FavouriteService(
+      new FavouriteRepository(getDatabase()),
+      {
+        accessToken: async (userId) => {
+          const person = await identity.users.findById(userId);
+          return person && isDriveConnected(person)
+            ? drive.accessTokenFor(person)
+            : null;
+        },
+        read: async (fileId, token) => drive.getFileContent(fileId, token),
+        write: async (fileId, source, token) =>
+          drive.updateRecipeFile(fileId, source, token),
+        refresh: async (userId, fileId, source) => {
+          const row = await recipes.recipes.findByFileId(userId, fileId);
+          if (row) {
+            await workflows.saveRecipe.run(
+              userId,
+              fileId,
+              row.name,
+              source,
+              null,
+              { embed: false },
+            );
+          }
+        },
+      },
+      {
+        serialise: fileUpdates.run,
+        background: (work) => {
+          runtime.runInBackground(work);
+        },
+      },
+    );
+  }
+
+  get workflows(): Workflows {
+    const db = getDatabase();
+    const { drive, identity, recipes, search } = this;
+    const platform = {
+      background: (work: Promise<unknown>) => {
+        runtime.runInBackground(work);
+      },
+      redirect,
+    };
+    const saveRecipe = new SaveRecipe(recipes, search);
+    const readAppPage = new ReadAppPage(db);
+    const readRecipePage = new ReadRecipePage(db);
+    const syncDrive = new SyncDrive(
+      drive,
+      recipes,
+      new PruneOrphanEmbeddings(db),
+    );
+    return {
+      deleteAccount: new DeleteAccount(new D1AccountEraser(db)),
+      deleteRecipe: new DeleteRecipe(
+        drive,
+        recipes,
+        new ForgetRecipe(db),
+        search,
+      ),
+      loadCollection: new LoadCollection(
+        identity,
+        identity.users,
+        readAppPage,
+        syncDrive,
+        search,
+        platform,
+      ),
+      loadRecipe: new LoadRecipe(
+        identity,
+        identity.users,
+        drive,
+        saveRecipe,
+        readRecipePage,
+        platform,
+      ),
+      mutateRecipe: new MutateRecipe(drive, recipes, saveRecipe),
+      prepareImport: new PrepareImport(() => runtime.env()),
+      readAppPage,
+      readRecipePage,
+      saveRecipe,
+      syncDrive,
+    };
   }
 }
 

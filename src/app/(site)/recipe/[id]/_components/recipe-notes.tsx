@@ -3,7 +3,7 @@ import { Card, Eyebrow, Heading } from '@/lib/ui';
 
 import { sentenceCase } from '@/domain/pure/util/text';
 import { AddNote } from '@/app/(site)/recipe/[id]/_components/add-note';
-import type { GeneralNote } from '@/domain/recipe/page-view';
+import type { GeneralNote } from '@/domain/pure/recipe/page-view';
 
 import type { ReactElement } from 'react';
 

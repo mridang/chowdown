@@ -33,3 +33,13 @@ export interface RecipeImportListing {
   readonly created_at: string;
   readonly item_count: number;
 }
+
+/** A recipe file in Drive, as far as the cache needs to know it. */
+export interface RecipeFile {
+  readonly id: string;
+  readonly name: string;
+  /** When Drive last saw the file change. */
+  readonly modifiedTime?: string;
+  /** When the file was created in Drive. */
+  readonly createdTime?: string;
+}

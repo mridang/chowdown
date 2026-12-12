@@ -11,11 +11,11 @@
 import { DriveNotConnectedError } from '@/domain/modules/drive/access';
 import { compareText, countOf, foldText, listAnd } from '@/domain/pure/format';
 import { parseRecipe, recipeDisplayName } from '@/domain/pure/cooklang';
-import { DIET_TYPES, suitableFor } from '@/domain/modules/recipes/diet-type';
-import { minutesOf } from '@/domain/modules/recipes/minutes';
-import { matchRecipe, rankMatches } from '@/domain/recipe/pantry-match';
-import { FACETS, facet } from '@/domain/modules/recipes/taxonomy';
-import { rowTags } from '@/domain/recipe/tag-index';
+import { DIET_TYPES, suitableFor } from '@/domain/pure/recipe/diet-type';
+import { minutesOf } from '@/domain/pure/recipe/minutes';
+import { matchRecipe, rankMatches } from '@/domain/pure/search/pantry-match';
+import { FACETS, facet } from '@/domain/pure/recipe/taxonomy';
+import { rowTags } from '@/domain/pure/recipe/tags';
 import { pantryOf } from '@/domain/mcp/pantry-input';
 import {
   limitArg,
@@ -25,9 +25,9 @@ import {
   stringListArg,
 } from '@/domain/mcp/kit';
 import { pastTheEnd, plainTitle, rangeText } from '@/domain/mcp/tool-text';
-import type { RecipeTags } from '@/domain/recipe/tag-index';
-import type { PantryMatch } from '@/domain/recipe/pantry-match';
-import type { DietType } from '@/domain/modules/recipes/diet-type';
+import type { RecipeTags } from '@/domain/pure/recipe/tags';
+import type { PantryMatch } from '@/domain/pure/search/pantry-match';
+import type { DietType } from '@/domain/pure/recipe/diet-type';
 import type { ParsedRecipe } from '@/domain/pure/cooklang';
 import type { Recipe } from '@/domain/modules/recipes';
 

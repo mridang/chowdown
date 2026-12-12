@@ -23,7 +23,6 @@ import {
 import { settleMutation } from '@/app/_api/mutation-response';
 import { noteResource, parseNoteInput } from '@/app/_api/note-resource';
 import { appendNote, extractNotes } from '@/domain/pure/cooklang';
-import { mutateRecipeForUser } from '@/domain/recipe/mutate-recipe-live';
 import { services } from '@/domain/services';
 
 export const dynamic = 'force-dynamic';
@@ -95,7 +94,7 @@ const notesCollection = new ApiController<NotesContext>({
         return problems.badRequest('The note is not valid.', input.errors);
       }
       try {
-        const outcome = await mutateRecipeForUser(
+        const outcome = await services().workflows.mutateRecipe.run(
           auth.value,
           id,
           request.headers.get('if-match'),

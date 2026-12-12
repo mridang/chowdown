@@ -23,9 +23,9 @@ import {
   toCookIngredient,
   upsertMetadata,
 } from '@/domain/pure/cooklang';
+import { validImageUrls } from '@/domain/pure/recipe/media';
 import { authorEvidence, declaredAuthor, hasAuthor } from './author';
 import { scanHtml } from './import-html-scan';
-import { validImageUrls } from './media';
 import type { Attributes } from './import-html-scan';
 
 const DIET = /Diet$/u;

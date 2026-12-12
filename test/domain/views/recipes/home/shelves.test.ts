@@ -7,7 +7,7 @@ import {
   recentlyAdded,
   todaySeed,
 } from '@/domain/views/recipes/home/shelves';
-import type { CardRecipe } from '@/domain/recipe/card-data';
+import type { CardRecipe } from '@/domain/pure/recipe/card-data';
 
 function recipe(id: string, over: Partial<CardRecipe> = {}): CardRecipe {
   return {

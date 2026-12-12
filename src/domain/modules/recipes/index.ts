@@ -19,5 +19,11 @@ export { ImportRepository, RecipeRepository } from './repository';
 export { recipeImages, recipeImports, recipes } from './schema';
 export { IMPORT_RETENTION_DAYS, MAX_IMPORTS_PER_USER } from './imports';
 export { recipeDeleteStatements, staleRecipeIds } from './recipes';
-export type { ImportItem, RecipeImport, RecipeImportListing } from './model';
+export type {
+  ImportItem,
+  RecipeFile,
+  RecipeImport,
+  RecipeImportListing,
+} from './model';
+export type { RecipeFiles } from './ports';
 export type { Recipe, SyncRecipeRow, UnembeddedRecipe } from './recipes';

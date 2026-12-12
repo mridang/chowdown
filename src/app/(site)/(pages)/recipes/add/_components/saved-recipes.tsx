@@ -1,7 +1,7 @@
 import { RecipeCard, RecipeGrid } from '@/domain/views/recipes';
 import type { ReactElement } from 'react';
 
-import type { CardRecipe } from '@/domain/recipe/card-data';
+import type { CardRecipe } from '@/domain/pure/recipe/card-data';
 
 /**
  * The recipes the person just saved, as the same cards the collection shows,

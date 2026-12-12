@@ -16,8 +16,8 @@
 
 import { listAnd } from '@/domain/pure/format';
 import { removeMetadata, upsertMetadata } from '@/domain/pure/cooklang';
-import { validImageUrls, withImages } from './media';
-import { FACETS, canonicalValue, facet } from './taxonomy';
+import { validImageUrls, withImages } from '@/domain/pure/recipe/media';
+import { FACETS, canonicalValue, facet } from '@/domain/pure/recipe/taxonomy';
 
 /** The outcome of a patch: new source, or what was wrong with it. */
 export type PatchResult =

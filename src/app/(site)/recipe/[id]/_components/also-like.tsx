@@ -1,7 +1,7 @@
 import { RecipeCard, RecipeGrid } from '@/domain/views/recipes';
 import { Container, Heading } from '@/lib/ui';
 import type { ReactElement } from 'react';
-import type { CardRecipe } from '@/domain/recipe/card-data';
+import type { CardRecipe } from '@/domain/pure/recipe/card-data';
 
 /**
  * The "You might also like" row at the foot of the recipe page: similar recipes

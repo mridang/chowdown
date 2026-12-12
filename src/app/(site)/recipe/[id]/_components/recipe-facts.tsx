@@ -11,9 +11,9 @@ import {
 import { Difficulty, Fact } from '@/domain/views/recipes';
 
 import { duration, sentenceCase } from '@/domain/pure/util/text';
-import { firstTag } from '@/domain/recipe/first-tag';
+import { firstTag } from '@/domain/pure/recipe/first-tag';
 import type { ReactElement, ReactNode } from 'react';
-import type { RecipeTags } from '@/domain/recipe/tag-index';
+import type { RecipeTags } from '@/domain/pure/recipe/tags';
 
 /** One entry of the facts grid, ready to hand to `Fact`. */
 export interface FactItem {

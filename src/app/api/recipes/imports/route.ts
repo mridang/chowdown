@@ -37,8 +37,6 @@ import {
   MAX_IMPORT_UNITS,
   planImport,
 } from '@/domain/modules/recipes/import-blob';
-import { prepareImport } from '@/domain/recipe/prepare-import';
-import { runtime } from '@/lib/cloudflare';
 import { services } from '@/domain/services';
 import { DAILY_BUDGETS } from '@/domain/modules/budget';
 
@@ -109,7 +107,7 @@ const importsCollection = new ApiController<UidContext>({
       if (spent) {
         return spent;
       }
-      const items = await prepareImport(units, runtime.env());
+      const items = await services().workflows.prepareImport.run(units);
       const record = await services().recipes.imports.create(uid, items);
       return created(record, `/api/recipes/imports/${record.id}`);
     },

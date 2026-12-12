@@ -1,10 +1,10 @@
 'use client';
 
 import { createContext, useContext, useMemo, useState } from 'react';
-import { displayQuantity } from '@/domain/recipe/page-view';
+import { displayQuantity } from '@/domain/pure/recipe/page-view';
 import type { Dispatch, ReactElement, ReactNode, SetStateAction } from 'react';
 
-import type { UnitChoice } from '@/domain/recipe/page-view';
+import type { UnitChoice } from '@/domain/pure/recipe/page-view';
 
 /** What the controls on a recipe page share. */
 interface RecipeState {

@@ -4,7 +4,7 @@ import {
   RecipeRow,
   RecipeRows,
 } from '@/domain/views/recipes/recipes/recipe-row';
-import { toCardRecipe } from '@/domain/recipe/card-data';
+import { toCardRecipe } from '@/domain/pure/recipe/card-data';
 import { html } from '../../../../helpers/render';
 
 const H2_DAL_H2 = /<h2[^>]*>Dal<\/h2>/u;

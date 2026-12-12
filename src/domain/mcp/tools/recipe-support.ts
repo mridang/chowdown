@@ -23,7 +23,7 @@ import {
   plainTitle,
   rangeText,
 } from '@/domain/mcp/tool-text';
-import { resolveFile } from '@/domain/recipe/match';
+import { resolveFile } from '@/domain/mcp/match';
 import { recipeDisplayName } from '@/domain/pure/cooklang';
 import { countOf, foldText } from '@/domain/pure/format';
 import {

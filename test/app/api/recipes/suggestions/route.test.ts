@@ -46,9 +46,9 @@ const listRecipeFiles = jest.fn<
   (folder: string, token: string) => Promise<readonly DriveFile[]>
 >(async () => FILES);
 const recipesFolderFor = jest.fn(async () => 'folder-1');
-const embedText = jest.fn<(env: unknown, text: string) => Promise<number[]>>(
-  async () => [0.1, 0.2],
-);
+const embedQuery = jest.fn<(text: string) => Promise<number[]>>(async () => [
+  0.1, 0.2,
+]);
 const ensureEmbeddings = jest.fn(async () => [] as unknown[]);
 const topSimilar = jest.fn<
   (
@@ -59,19 +59,20 @@ const topSimilar = jest.fn<
   ) => readonly DriveFile[]
 >((_rows, _vector, files) => files.slice(0, 1));
 
-// eslint-disable-next-line tslop/no-module-mocking -- the Drive facade is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/facade/drive', () => ({
-  getUserAccessToken,
-  listRecipeFiles,
-  recipesFolderFor,
+// eslint-disable-next-line tslop/no-module-mocking -- the composition root is imported directly by the code under test, which has no parameter to take it instead
+jest.unstable_mockModule('@/domain/services', () => ({
+  services: () => ({
+    budget: { spend: async () => undefined },
+    drive: {
+      accessTokenFor: getUserAccessToken,
+      listRecipeFiles,
+      recipesFolderFor,
+    },
+    search: { ensureEmbeddings, embedQuery },
+  }),
 }));
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/recipe/embeddings is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/recipe/embeddings', () => ({
-  embedText,
-}));
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/recipe/similar is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/recipe/similar', () => ({
-  ensureEmbeddings,
+// eslint-disable-next-line tslop/no-module-mocking -- @/domain/pure/search/similar is imported directly by the code under test, which has no parameter to take it instead
+jest.unstable_mockModule('@/domain/pure/search/similar', () => ({
   topSimilar,
 }));
 
@@ -96,7 +97,7 @@ describe('GET /api/recipes/suggestions', () => {
     const res = await ask('q=soup');
     expect(res.status).toBe(401);
     expect(getUserAccessToken).not.toHaveBeenCalled();
-    expect(embedText).not.toHaveBeenCalled();
+    expect(embedQuery).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -105,7 +106,7 @@ describe('GET /api/recipes/suggestions', () => {
   ])('answers 400 when %s', async (_name, query) => {
     const res = await ask(query);
     expect(res.status).toBe(400);
-    expect(embedText).not.toHaveBeenCalled();
+    expect(embedQuery).not.toHaveBeenCalled();
   });
 
   it('answers 400 to a wish over 300 characters, before the model sees it', async () => {
@@ -115,7 +116,7 @@ describe('GET /api/recipes/suggestions', () => {
       detail: 'q must be at most 300 characters.',
     });
     expect(getUserAccessToken).not.toHaveBeenCalled();
-    expect(embedText).not.toHaveBeenCalled();
+    expect(embedQuery).not.toHaveBeenCalled();
   });
 
   it('accepts a wish of exactly 300 characters', async () => {
@@ -128,7 +129,7 @@ describe('GET /api/recipes/suggestions', () => {
     async (limit) => {
       const res = await ask(`q=soup&${limit}`);
       expect(res.status).toBe(400);
-      expect(embedText).not.toHaveBeenCalled();
+      expect(embedQuery).not.toHaveBeenCalled();
     },
   );
 
@@ -139,7 +140,7 @@ describe('GET /api/recipes/suggestions', () => {
     expect(await res.json()).toMatchObject({
       items: [{ id: 'f1', title: 'Lemon chicken' }],
     });
-    expect(embedText.mock.calls[0]?.[1]).toBe('something light with chicken');
+    expect(embedQuery.mock.calls[0]?.[0]).toBe('something light with chicken');
     expect(topSimilar.mock.calls[0]?.[3]).toBe(3);
     expect(listRecipeFiles).toHaveBeenCalledWith('folder-1', 'token');
   });
@@ -154,7 +155,7 @@ describe('GET /api/recipes/suggestions', () => {
   });
 
   it('answers 502 when Drive or the model fails, without their words', async () => {
-    embedText.mockRejectedValueOnce(new Error('AiError: 3040 for account 99'));
+    embedQuery.mockRejectedValueOnce(new Error('AiError: 3040 for account 99'));
     const res = await ask('q=soup');
     expect(res.status).toBe(502);
     expect(JSON.stringify(await res.json())).not.toMatch(AI_ERROR);

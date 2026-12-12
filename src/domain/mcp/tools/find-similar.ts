@@ -17,7 +17,7 @@ import {
   RECIPE_LIST_OUTPUT_SCHEMA,
   RECIPE_REFERENCE,
 } from '@/domain/mcp/tools/schemas';
-import { parseVector, topSimilar } from '@/domain/recipe/similar';
+import { parseVector, topSimilar } from '@/domain/pure/search/similar';
 import { errorResult, McpTool, READS } from '@/domain/mcp/kit';
 import type { ToolContent, ToolContext } from '@/domain/mcp/tool-context';
 import type {

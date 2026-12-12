@@ -15,7 +15,6 @@ import {
   setRecipesFolderId,
   setRefreshToken,
 } from '@/domain/modules/identity/users';
-import { ensureRecipesFolder } from '@/domain/facade/drive';
 import { getDatabase } from '@/domain/db/client';
 import { errorContext } from '@/utils/tracing';
 import { logError } from '@/utils/log';
@@ -109,7 +108,8 @@ export async function completeDriveConnect(
   // The fresh access token is used directly (no refresh round trip). The
   // folder comes first so a failure here leaves nothing half-connected.
   const recipesFolderId =
-    user.recipes_folder_id ?? (await ensureRecipesFolder(tokens.access_token));
+    user.recipes_folder_id ??
+    (await services().drive.ensureRecipesFolder(tokens.access_token));
   if (!user.recipes_folder_id) {
     await setRecipesFolderId(db, user.id, recipesFolderId);
   }

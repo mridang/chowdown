@@ -8,7 +8,7 @@
  * Drive are left as they are.
  */
 
-import { forgetAccessTokens, revokeDriveLogin } from '@/domain/facade/drive';
+import { services } from '@/domain/services';
 import { runtime } from '@/lib/cloudflare';
 import type { User } from '@/domain/modules/identity/users';
 
@@ -18,6 +18,7 @@ import type { User } from '@/domain/modules/identity/users';
  * that has already happened.
  */
 export function afterAccountDeleted(user: Readonly<User>): void {
-  forgetAccessTokens(user.id);
-  runtime.runInBackground(revokeDriveLogin(user));
+  const { drive } = services();
+  drive.forgetAccessTokens(user.id);
+  runtime.runInBackground(drive.revokeLogin(user));
 }

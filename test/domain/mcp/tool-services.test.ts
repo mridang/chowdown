@@ -8,7 +8,7 @@ import {
   guarded,
   planBackfill,
 } from '@/domain/mcp/tool-services';
-import type { EmbeddingRow } from '@/domain/db/embeddings';
+import type { EmbeddingRow } from '@/domain/modules/search';
 import type { DriveFile } from '@/domain/modules/drive/api';
 import type { FileOps } from '@/domain/mcp/tool-services';
 
