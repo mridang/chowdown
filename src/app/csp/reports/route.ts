@@ -9,8 +9,8 @@
 
 import { NextResponse } from 'next/server';
 
-import { readJsonBody } from '@/domain/http/api';
-import { summariseReports } from '@/domain/http';
+import { readJsonBody } from '@/domain/pure/http/api';
+import { summariseReports } from '@/domain/pure/http';
 
 /** The largest report body read: a few reports are a few hundred bytes each. */
 const MAX_REPORT_BYTES = 16_384;

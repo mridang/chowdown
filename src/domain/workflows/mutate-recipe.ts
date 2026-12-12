@@ -8,8 +8,8 @@
  * the edit, write it back and refresh the cache.
  */
 
-import { entityTag } from '@/domain/http/api';
-import { ifMatchSatisfiedForRecipe } from '@/domain/http/api/recipe-etag';
+import { entityTag } from '@/domain/pure/http/api';
+import { ifMatchSatisfiedForRecipe } from '@/domain/pure/http/api/recipe-etag';
 import type { DriveService } from '@/domain/modules/drive';
 import type { RecipeService } from '@/domain/modules/recipes';
 import type { User } from '@/domain/modules/identity/users';

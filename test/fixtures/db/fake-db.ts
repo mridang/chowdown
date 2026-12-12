@@ -1,4 +1,4 @@
-import { isObject } from '@/domain/http/api/json';
+import { isObject } from '@/domain/pure/http/api/json';
 import type { Database } from '@/domain/db/client';
 
 /** One call made on a fake query builder. */

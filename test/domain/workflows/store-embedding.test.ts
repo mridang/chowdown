@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { isObject } from '@/domain/http/api/json';
+import { isObject } from '@/domain/pure/http/api/json';
 import { StoreEmbedding } from '@/domain/workflows/store-embedding';
 import { fakeDb, firstArgOf } from '../../fixtures/db/fake-db';
 import {

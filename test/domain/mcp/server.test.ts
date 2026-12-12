@@ -9,7 +9,7 @@ import {
 } from '@modelcontextprotocol/core';
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { isObject } from '@/domain/http/api/json';
+import { isObject } from '@/domain/pure/http/api/json';
 import { SCENARIO_TOOLS } from '@/domain/mcp/scenarios';
 import {
   CACHE_HINTS,

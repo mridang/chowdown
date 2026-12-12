@@ -1,21 +1,21 @@
 /**
  * Pictures from other websites, served from our own address (see
- * `domain/images/cloudflare/address.ts` for why).
+ * `domain/pure/images/cloudflare/address.ts` for why).
  *
  *   GET /img?url=<picture address>&w=<width>.
  *
- * Who may ask, and for what, is each app's own rule (`domain/images/access.ts`),
+ * Who may ask, and for what, is each app's own rule (`app/img/access.ts`),
  * so it can't become a free image proxy for the web. Answers come from the
  * edge cache when they can, and a browser keeps them for a month.
  */
 
-import { authenticate, mayFetch, signatureValid } from '@/domain/images/access';
+import { authenticate, mayFetch, signatureValid } from '@/app/img/access';
 import {
   ImageService,
   imageCache,
   imagesBinding,
   runInBackground,
-} from '@/domain/images/cloudflare/server';
+} from '@/domain/pure/images/cloudflare/server';
 
 /**
  * `GET /img?url=…&w=…`: the picture at `url`, scaled to the nearest allowed

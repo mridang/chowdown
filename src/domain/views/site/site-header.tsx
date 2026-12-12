@@ -13,7 +13,7 @@ import { Logo } from './logo';
 import { MobileNav } from './mobile-nav';
 import { menuLinks, VISITOR_NAV } from './nav-links';
 import type { ReactElement } from 'react';
-import type { ShellUser } from '@/domain/auth/shell-user';
+import type { ShellUser } from '@/domain/views/site/shell-user';
 
 /**
  * What sits beside the account menu for someone signed in: the "Add recipe"

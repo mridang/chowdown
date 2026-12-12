@@ -7,7 +7,7 @@
  */
 
 import { services } from '@/domain/services';
-import { ApiController, page, problems } from '@/domain/http/api';
+import { ApiController, page, problems } from '@/domain/pure/http/api';
 import { liveUid } from '@/app/_api/auth';
 import { parseSimilar } from '@/domain/pure/search/similar';
 

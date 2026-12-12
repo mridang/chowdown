@@ -43,8 +43,8 @@ const left = (table: string, column = 'id') =>
 /** Each time the app tidied up after a deleted account: whose, and which users were left then. */
 const tidied: { id: number; users: string[] }[] = [];
 
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/account/app is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/account/app', () => ({
+// eslint-disable-next-line tslop/no-module-mocking -- @/app/api/users/self/after-deleted is imported directly by the code under test, which has no parameter to take it instead
+jest.unstable_mockModule('@/app/api/users/self/after-deleted', () => ({
   afterAccountDeleted: (user: Readonly<User>) => {
     tidied.push({ id: user.id, users: left('users') });
   },

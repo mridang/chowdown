@@ -7,7 +7,7 @@
  */
 
 import { compareCodeUnits } from '@/domain/pure/format';
-import type { CursorPosition } from '@/domain/http/api';
+import type { CursorPosition } from '@/domain/pure/http/api';
 
 /** Order two positions newest first, ties by id: "after" then means older. */
 export function compareNewestFirst(

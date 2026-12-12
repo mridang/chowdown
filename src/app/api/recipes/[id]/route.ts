@@ -16,7 +16,7 @@ import { services } from '@/domain/services';
 
 import { requireLiveUid, requireUser } from '@/app/_api/auth';
 import { driveFailure } from '@/app/_api/drive-failure';
-import { problems, readJson, readJsonObject } from '@/domain/http/api';
+import { problems, readJson, readJsonObject } from '@/domain/pure/http/api';
 import { settleMutation } from '@/app/_api/mutation-response';
 import {
   MAX_RECIPE_BODY_BYTES,
@@ -24,7 +24,7 @@ import {
 } from '@/app/_api/recipe-input';
 import { sendRecipe } from '@/app/_api/recipe-response';
 import { applyRecipePatch } from '@/domain/modules/recipes/recipe-patch';
-import type { IdContext } from '@/domain/http/api';
+import type { IdContext } from '@/domain/pure/http/api';
 import type { MutateOutcome } from '@/domain/workflows';
 
 /** Turn a mutation outcome into the response to send: a refusal, or the recipe as it now stands. */

@@ -8,7 +8,7 @@
  *
  * Each network method returns a {@link Result} and never throws for an HTTP or
  * decode error; translating a failure into an exception (and the messages the
- * auth-failure checks parse) is the domain's job — see `@/domain/auth`.
+ * auth-failure checks parse) is the domain's job — see `src/app/_auth`.
  *
  * Signing in asks for identity only (`openid`, `email`, `profile`), which is
  * non-sensitive and needs no Google security assessment. An app that wants more

@@ -15,7 +15,11 @@
 
 import { requireLiveUid, requireUser } from '@/app/_api/auth';
 import { driveFailure } from '@/app/_api/drive-failure';
-import { ApiController, problems, readJsonObject } from '@/domain/http/api';
+import {
+  ApiController,
+  problems,
+  readJsonObject,
+} from '@/domain/pure/http/api';
 import { MAX_RECIPE_BODY_BYTES, parseNewRecipe } from '@/app/_api/recipe-input';
 import { listRecipes } from '@/app/_api/recipe-list';
 import { sendRecipe } from '@/app/_api/recipe-response';

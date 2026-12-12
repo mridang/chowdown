@@ -14,7 +14,7 @@ import {
   ALLOWED_HOSTS,
   ALLOWED_WIDTHS,
   DEFAULT_WIDTH,
-} from '@/domain/images/cloudflare/site';
+} from '@/domain/pure/images/cloudflare/site';
 
 const PUBLIC_MAX_AGE = /^public, max-age=\d+, s-maxage=\d+, immutable$/u;
 
@@ -30,8 +30,8 @@ const rules: AccessRules = {
   allowed: true,
 };
 
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/images/access is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/images/access', () => ({
+// eslint-disable-next-line tslop/no-module-mocking -- @/app/img/access is imported directly by the code under test, which has no parameter to take it instead
+jest.unstable_mockModule('@/app/img/access', () => ({
   authenticate: async () => rules.refusal,
   signatureFor: () => undefined,
   signatureValid: () => rules.signed,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { entityTag } from '@/domain/http/api';
+import { entityTag } from '@/domain/pure/http/api';
 import { MutateRecipe } from '@/domain/workflows/mutate-recipe';
 import { aRecipe } from '../../fixtures/recipe';
 import { aUser } from '../../fixtures/user';

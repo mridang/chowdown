@@ -16,7 +16,7 @@
 import { services } from '@/domain/services';
 import { isSameOriginPost } from '@/domain/modules/identity';
 import { appOrigins } from '@/lib/cloudflare';
-import { problems } from '@/domain/http/api';
+import { problems } from '@/domain/pure/http/api';
 import type { User } from '@/domain/modules/identity/users';
 
 /** Methods that never change data and so need no origin check. */

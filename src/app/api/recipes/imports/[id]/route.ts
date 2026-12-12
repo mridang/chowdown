@@ -8,9 +8,9 @@
 import { NextResponse } from 'next/server';
 
 import { requireLiveUid } from '@/app/_api/auth';
-import { problems } from '@/domain/http/api';
+import { problems } from '@/domain/pure/http/api';
 import { services } from '@/domain/services';
-import type { IdContext } from '@/domain/http/api';
+import type { IdContext } from '@/domain/pure/http/api';
 
 /**
  * `GET /api/recipes/imports/:id`: the import with all its drafts. Answers 200,

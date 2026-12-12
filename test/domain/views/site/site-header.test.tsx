@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { SiteHeader } from '@/domain/views/site/site-header';
 import { htmlAt } from '../../../helpers/render';
-import type { ShellUser } from '@/domain/auth/shell-user';
+import type { ShellUser } from '@/domain/views/site/shell-user';
 
 const CLASS_MAX_MD =
   /<a [^>]*class="[^"]*max-md:hidden[^"]*"[^>]*>.*Add recipe/u;

@@ -12,7 +12,7 @@ jest.unstable_mockModule('@/lib/cloudflare', () => ({
 }));
 
 // eslint-disable-next-line tslop/no-module-mocking -- @/lib/core/health is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/health', () => ({
+jest.unstable_mockModule('@/app/health/app-health', () => ({
   appHealth: async () => app.health,
 }));
 

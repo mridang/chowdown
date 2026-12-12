@@ -19,7 +19,7 @@ import {
   page,
   problems,
   readJsonObject,
-} from '@/domain/http/api';
+} from '@/domain/pure/http/api';
 import { settleMutation } from '@/app/_api/mutation-response';
 import { noteResource, parseNoteInput } from '@/app/_api/note-resource';
 import { appendNote, extractNotes } from '@/domain/pure/cooklang';

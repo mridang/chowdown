@@ -4,9 +4,9 @@ import { Dashboard } from '@/domain/views/recipes';
 import { HomeLanding } from '@/domain/views/landing';
 import { PageSkeleton } from '@/domain/views/site';
 
-import { getShellUser } from '@/domain/auth/shell-user';
+import { getShellUser } from '@/app/_auth/shell-user';
 import { services } from '@/domain/services';
-import type { ShellUser } from '@/domain/auth/shell-user';
+import type { ShellUser } from '@/domain/views/site';
 import type { ReactElement } from 'react';
 import type { Metadata } from 'next';
 

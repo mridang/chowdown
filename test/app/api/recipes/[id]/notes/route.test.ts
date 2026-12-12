@@ -7,7 +7,7 @@ import {
   jest,
 } from '@jest/globals';
 
-import { entityTag } from '@/domain/http/api';
+import { entityTag } from '@/domain/pure/http/api';
 import { fakeHeaders } from '../../../../../domain/modules/identity/auth-test-kit';
 import {
   addRecipe,

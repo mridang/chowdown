@@ -4,7 +4,7 @@
  * What the OAuth server shares with the rest of the app: the discovery and
  * protected-resource documents, the scopes an assistant may ask for, how a
  * connected app is described, and the CORS and bearer helpers. The OAuth
- * protocol itself is Better Auth's (see `@/domain/auth/better-auth`).
+ * protocol itself is Better Auth's (see `@/app/_auth/better-auth`).
  */
 export {
   bearerToken,

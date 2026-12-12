@@ -37,7 +37,7 @@ src/domain/
   modules/<word>/   one folder per subject (model, schema, repository, service, ports, index)
   workflows/        one file per action that changes state in two or more modules
   views/<feature>/  React views, each folder with a barrel
-  pure/             libraries with no state and no tables that modules may import
+  pure/             libraries with no state and no tables that modules may import (http, images, crypto, formats)
   db/               the Drizzle client and the combined schema
   services.ts       the composition root
 ```
@@ -46,5 +46,6 @@ src/domain/
 - A module reads and writes only its own tables. A read that joins tables of two modules cannot change without a schema change, so it lives in a workflow as a documented read model.
 - A workflow has a verb-phrase name, takes module services as arguments, holds no state and no rules, and imports no repository, schema or database client. The exception is the read-model workflows (`read-recipe-page`, `account-eraser`, `forget-recipe`, `store-embedding`, `prune-embeddings`, `prune-orphan-embeddings`), whose SQL spans tables of several modules in one atomic batch. Only `src/app` and other workflows import a workflow.
 - Entry points (routes, pages, the MCP endpoint) get services from `services()` in `@/domain/services`. Nothing in `src/domain/modules` or `src/domain/workflows` imports `@/app`.
+- Nothing else sits directly under `src/domain` besides `modules/`, `workflows/`, `views/`, `pure/`, `db/`, `mcp/` and `services.ts`. HTTP glue that reads the request or the session (the sign-in and Drive callbacks, the shell user, the `/img` access check, the account-deleted tidy-up, `app-health.ts`) lives next to its route in `src/app` (`_auth/` for the shared auth glue), and `worker-extras.ts` sits beside `src/worker.ts`.
 - Views are not part of a module. They may import module barrels and workflow types. Modules and workflows never import a view. A few views import brand and font files from `@/app`: that is a listed exception.
 - Services and repositories are classes with constructor injection and `readonly` fields. Platform behaviour sits behind an interface. Tests pass small real implementations of a port, never mocks.

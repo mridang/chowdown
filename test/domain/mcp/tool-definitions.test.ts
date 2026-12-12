@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import Ajv2020 from 'ajv/dist/2020.js';
 
-import { isObject } from '@/domain/http/api/json';
+import { isObject } from '@/domain/pure/http/api/json';
 import { validateJson, unsupportedKeywords } from '@/domain/mcp/kit';
 import { MAX_BODY_BYTES } from '@/domain/mcp/request-limits';
 import {

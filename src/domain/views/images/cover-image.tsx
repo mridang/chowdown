@@ -7,7 +7,7 @@ import {
   imageSrc,
   imageSrcSet,
   isProxyableUrl,
-} from '@/domain/images/cloudflare';
+} from '@/domain/pure/images/cloudflare';
 import type { ReactNode } from 'react';
 
 /** The widths a cover is offered in when the caller names none. */

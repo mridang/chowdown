@@ -9,11 +9,11 @@
 import { services } from '@/domain/services';
 import { recipeToJsonLd } from '@/domain/pure/recipe/schema-org';
 import { parseRecipe } from '@/domain/pure/cooklang';
-import { entityTag, ifNoneMatchHit, problems } from '@/domain/http/api';
-import { representationTag } from '@/domain/http/api/recipe-etag';
+import { entityTag, ifNoneMatchHit, problems } from '@/domain/pure/http/api';
+import { representationTag } from '@/domain/pure/http/api/recipe-etag';
 import { recipeResource } from '@/app/_api/recipe-resource';
 import { appOrigins } from '@/lib/cloudflare';
-import type { RecipeRepresentation } from '@/domain/http/api/recipe-etag';
+import type { RecipeRepresentation } from '@/domain/pure/http/api/recipe-etag';
 
 /** The media type of a recipe's Cooklang source. */
 export const COOKLANG_TYPE = 'text/x-cooklang';

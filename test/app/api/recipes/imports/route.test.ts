@@ -27,7 +27,7 @@ const session: SessionState = { uid: 7 };
 
 // The sign-in gate has its own tests (test/lib/api/auth.test.ts); here it just
 // says who is calling, in the shape the routes read.
-const { problems } = await import('@/domain/http/api');
+const { problems } = await import('@/domain/pure/http/api');
 // eslint-disable-next-line tslop/no-module-mocking -- @/app/_api/auth is imported directly by the code under test, which has no parameter to take it instead
 jest.unstable_mockModule('@/app/_api/auth', () => ({
   requireLiveUid: async () =>

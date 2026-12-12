@@ -13,7 +13,7 @@
 
 import { NextResponse } from 'next/server';
 
-import { afterAccountDeleted } from '@/domain/account/app';
+import { afterAccountDeleted } from '@/app/api/users/self/after-deleted';
 import { requireUser } from '@/app/_api/auth';
 import { userSelf } from '@/app/_api/users';
 import { SESSION_COOKIE } from '@/domain/modules/identity/app';
@@ -26,7 +26,7 @@ export const { GET, PATCH } = userSelf.handlers();
 /**
  * `DELETE /api/users/self`: delete the signed-in person's account. Everything
  * the app keeps about them goes at once, their session is ended, and then the
- * app tidies up whatever it holds elsewhere (`domain/account/app.ts`). Answers
+ * app tidies up whatever it holds elsewhere (`after-deleted.ts`). Answers
  * 204, 401 when nobody is signed in, 403 from another site.
  */
 export async function DELETE(request: Request): Promise<Response> {

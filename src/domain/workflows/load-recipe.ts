@@ -14,7 +14,7 @@
  */
 
 import { ENDED_SESSION_PATH } from '@/domain/modules/identity/app';
-import { entityTag } from '@/domain/http/api';
+import { entityTag } from '@/domain/pure/http/api';
 import {
   DriveNotConnectedError,
   isDriveConnected,

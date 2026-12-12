@@ -16,7 +16,12 @@
 
 import { requireUser } from '@/app/_api/auth';
 import { driveFailure } from '@/app/_api/drive-failure';
-import { ApiController, page, parseLimit, problems } from '@/domain/http/api';
+import {
+  ApiController,
+  page,
+  parseLimit,
+  problems,
+} from '@/domain/pure/http/api';
 import { budgetRefusal } from '@/app/_api/daily-budget';
 import { recipeDisplayName } from '@/domain/pure/cooklang';
 import { topSimilar } from '@/domain/pure/search/similar';

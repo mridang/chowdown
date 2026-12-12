@@ -68,3 +68,5 @@ export { SiteShell } from './shell';
 export { ThemeScript } from './theme-script';
 export { ToggleLink } from './toggle-link';
 export { useFocusOnChange } from './use-focus-on-change';
+export { firstNameOf } from '@/domain/views/site/shell-user';
+export type { ShellUser } from '@/domain/views/site/shell-user';

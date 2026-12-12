@@ -31,7 +31,7 @@ import {
 import type { Collection } from '@/domain/workflows';
 import type { CardRecipe } from '@/domain/pure/recipe/card-data';
 import type { RawParams } from '../recipes/search-query';
-import type { ShellUser } from '@/domain/auth/shell-user';
+import type { ShellUser } from '@/domain/views/site/shell-user';
 import type { NavLink } from '@/domain/views/site';
 import type { ReactElement } from 'react';
 

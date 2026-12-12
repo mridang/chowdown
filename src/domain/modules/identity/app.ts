@@ -8,11 +8,7 @@
  * paths around it.
  */
 
-/**
- * The cookie the old, self-signed session used. Better Auth never sets it, so
- * it is only cleared: a browser still holding one is signed out cleanly.
- */
-export const SESSION_COOKIE = 'chowdown_session';
+export { SESSION_COOKIE } from '@/domain/pure/http/extras';
 
 /** Name of the short-lived cookie holding the OAuth `state` value of a Drive round trip. */
 export const STATE_COOKIE = 'chowdown_oauth_state';

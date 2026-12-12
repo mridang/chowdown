@@ -11,7 +11,7 @@ import { NextResponse } from 'next/server';
 import { services } from '@/domain/services';
 
 import { requireLiveUid } from '@/app/_api/auth';
-import { problems } from '@/domain/http/api';
+import { problems } from '@/domain/pure/http/api';
 import { recipeSummary } from '@/app/_api/recipe-resource';
 import { isDriveFileId } from '@/domain/modules/drive/api';
 

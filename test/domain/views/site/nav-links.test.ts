@@ -6,7 +6,7 @@ import {
   menuLinks,
   VISITOR_NAV,
 } from '@/domain/views/site/nav-links';
-import type { ShellUser } from '@/domain/auth/shell-user';
+import type { ShellUser } from '@/domain/views/site/shell-user';
 
 const ADA: ShellUser = {
   firstName: 'Ada',

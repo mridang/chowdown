@@ -6,7 +6,7 @@
  */
 
 import { services } from '@/domain/services';
-import { problems } from '@/domain/http/api';
+import { problems } from '@/domain/pure/http/api';
 import { countOf } from '@/domain/pure/format';
 import type { BudgetService } from '@/domain/modules/budget';
 import type { RateLimit } from '@/utils/limit';

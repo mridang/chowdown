@@ -11,7 +11,7 @@ import {
   jest,
 } from '@jest/globals';
 
-import { isObject } from '@/domain/http/api/json';
+import { isObject } from '@/domain/pure/http/api/json';
 import { createRecipeImport } from '@/domain/modules/recipes/imports';
 import { getDatabase } from '@/domain/db/client';
 import { SCOPE_READ } from '@/domain/mcp/app';

@@ -13,7 +13,7 @@ import {
   setUserUnits,
   upsertUser,
 } from '@/domain/modules/identity/users';
-import { isObject } from '@/domain/http/api/json';
+import { isObject } from '@/domain/pure/http/api/json';
 import { fakeDb, firstArgOf } from '../../../fixtures/db/fake-db';
 import { APP_MIGRATIONS } from '../../../fixtures/db/migrations';
 import { sqliteDatabase } from '../../../fixtures/db/sqlite-db';
