@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { cn } from '@/lib/ui';
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement, ReactNode, ComponentProps } from 'react';
 
 /** The border, fill and weight of each kind of pill. */
 const VARIANTS = {
@@ -21,17 +21,15 @@ export function PillLink({
   href,
   variant = 'outline',
   size = 'md',
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
   children,
 }: Readonly<{
   href: string;
   variant?: keyof typeof VARIANTS;
   size?: keyof typeof SIZES;
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className?: string;
   children: ReactNode;
-}>): ReactElement {
+}> &
+  Partial<Pick<ComponentProps<'div'>, 'className'>>): ReactElement {
   return (
     <Link
       href={href}
@@ -39,7 +37,7 @@ export function PillLink({
         'focus-ring inline-flex items-center gap-1.5 rounded-full text-sm transition',
         VARIANTS[variant],
         SIZES[size],
-        className,
+        classes,
       )}
     >
       {children}

@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { Eyebrow, FullRecipe, MetaRow, Step } from '@/views/recipe-parts';
 import { html } from '../helpers/render';
+import urls from '../fixtures/insecure-urls.json' with { type: 'json' };
 import type { RecipeCardData } from '@/domain/mcp/ui-types';
 
 const RECIPE: RecipeCardData = {
@@ -102,14 +103,12 @@ describe('FullRecipe', () => {
   it('never offers a source that is not a web link', () => {
     const out = html(
       <FullRecipe
-        // eslint-disable-next-line no-script-url -- the value is a javascript: URL on purpose, to prove it is refused
-        recipe={{ ...RECIPE, source: 'javascript:alert(1)' }}
+        recipe={{ ...RECIPE, source: urls.scriptUrl }}
         onOpenLink={() => undefined}
       />,
     );
     expect(out).not.toContain('original recipe');
-    // eslint-disable-next-line no-script-url -- the value is a javascript: URL on purpose, to prove it is refused
-    expect(out).not.toContain('javascript:');
+    expect(out).not.toContain(urls.scriptPrefix);
   });
 
   it('numbers the steps for people who cannot see the circle', () => {

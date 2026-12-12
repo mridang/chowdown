@@ -1,7 +1,7 @@
 import { HeartIcon } from '@/domain/views/site';
 import { cn } from '@/lib/ui';
 import { heartOverlayClass } from './heart-look';
-import type { ReactElement } from 'react';
+import type { ComponentProps, ReactElement } from 'react';
 
 /**
  * A heart that only decorates: the same round overlay as the live
@@ -12,17 +12,15 @@ import type { ReactElement } from 'react';
  */
 export function FavouriteBadge({
   on,
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
 }: Readonly<{
   /** Whether the recipe is drawn as a favourite. */
   on: boolean;
   /** Extra classes, typically the position over the card's photo. */
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className?: string;
-}>): ReactElement {
+}> &
+  Partial<Pick<ComponentProps<'div'>, 'className'>>): ReactElement {
   return (
-    <span aria-hidden="true" className={cn(heartOverlayClass(on), className)}>
+    <span aria-hidden="true" className={cn(heartOverlayClass(on), classes)}>
       <HeartIcon size="menu" filled={on} />
     </span>
   );

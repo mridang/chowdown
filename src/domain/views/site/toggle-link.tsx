@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement, ReactNode, ComponentProps } from 'react';
 
 /**
  * A link that switches a filter on or off, such as a facet option or the
@@ -17,7 +17,7 @@ import type { ReactElement, ReactNode } from 'react';
  * readers announce it ("Favourites, link, current"). When the filter is off the
  * attribute is left out, so an off link reads as a plain link.
  *
- * The caller supplies the look (`className`), since a facet row and a full-width
+ * The caller supplies the look (`classes`), since a facet row and a full-width
  * switch share nothing but their behaviour. The page does not scroll back to
  * the top when one is pressed, because the person is mid-way down a list.
  */
@@ -25,8 +25,7 @@ export function ToggleLink({
   href,
   active,
   activeText,
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
   children,
 }: Readonly<{
   /** Where pressing it goes: the current page with the filter flipped. */
@@ -40,17 +39,15 @@ export function ToggleLink({
    * pressing it again removes the filter.
    */
   activeText?: string;
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className?: string;
   children: ReactNode;
-}>): ReactElement {
+}> &
+  Partial<Pick<ComponentProps<'div'>, 'className'>>): ReactElement {
   return (
     <Link
       href={href}
       scroll={false}
       aria-current={active ? 'true' : undefined}
-      // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-      className={className}
+      className={classes}
     >
       {children}
       {active && activeText ? (

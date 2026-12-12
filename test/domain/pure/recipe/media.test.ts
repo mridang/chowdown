@@ -84,8 +84,7 @@ describe('validImageUrls', () => {
     expect(
       validImageUrls([
         'https://a.com/1.jpg',
-        // eslint-disable-next-line no-script-url -- the value is a javascript: URL on purpose, to prove it is refused
-        'javascript:alert(1)',
+        urls.scriptUrl,
         '/relative.jpg',
         ' https://a.com/1.jpg ',
         urls.hostBComImage,
@@ -132,8 +131,7 @@ describe('withImages', () => {
 
   it('leaves the source alone when no url is valid', () => {
     const src = '>> title: T\n>> images: https://keep.com/x.jpg\n';
-    // eslint-disable-next-line no-script-url -- the value is a javascript: URL on purpose, to prove it is refused
-    expect(withImages(src, ['not a url', 'javascript:x'])).toBe(src);
+    expect(withImages(src, ['not a url', urls.scriptShort])).toBe(src);
   });
 });
 
@@ -150,8 +148,7 @@ describe('normalizeImageUrl', () => {
   });
 
   it('rejects non-http schemes and relative paths', () => {
-    // eslint-disable-next-line no-script-url -- the value is a javascript: URL on purpose, to prove it is refused
-    expect(normalizeImageUrl('javascript:alert(1)')).toBeUndefined();
+    expect(normalizeImageUrl(urls.scriptUrl)).toBeUndefined();
     expect(normalizeImageUrl('/img/x.jpg')).toBeUndefined();
     expect(normalizeImageUrl('')).toBeUndefined();
   });

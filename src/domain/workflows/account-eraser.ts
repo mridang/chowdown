@@ -9,7 +9,7 @@
  * delete their recipes).
  *
  * This is a listed exception to "a module reads and writes only its own
- * tables": the delete spans the tables of five modules and must stay one
+ * tables": the delete spans the tables of several modules and must stay one
  * `db.batch` to be atomic, so it lives here, next to the combined schema, and
  * the `deleteAccount` workflow reaches it through its `AccountEraser` port.
  */

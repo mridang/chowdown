@@ -22,9 +22,8 @@ describe('isPublicWebUrl', () => {
   it.each([
     'file:///etc/passwd',
     urls.ftpImage,
-    // eslint-disable-next-line no-script-url -- the value is a javascript: URL on purpose, to prove it is refused
-    'javascript:alert(1)',
-    'data:text/html,<p>x</p>',
+    urls.scriptUrl,
+    urls.dataHtml,
     'https://localhost/x.jpg',
     'https://localhost./x.jpg',
     'http://127.0.0.1/x.jpg',

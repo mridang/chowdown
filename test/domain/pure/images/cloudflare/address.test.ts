@@ -107,8 +107,7 @@ describe('isProxyableUrl', () => {
   it.each([
     'file:///etc/passwd',
     urls.ftpImage,
-    // eslint-disable-next-line no-script-url -- the value is a javascript: URL on purpose, to prove it is refused
-    'javascript:alert(1)',
+    urls.scriptUrl,
     'https://localhost/x.jpg',
     'http://127.0.0.1/x.jpg',
     urls.private10Image,

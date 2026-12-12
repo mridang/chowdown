@@ -43,8 +43,7 @@ export {
 } from '@/domain/pure/http/reporting';
 export type { CspSurface } from '@/domain/pure/http/csp';
 export {
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- re-export of the public name from csp.ts
-  newNonce,
+  createNonce,
   buildCsp,
   cspSurfaceFor,
   nonceOf,

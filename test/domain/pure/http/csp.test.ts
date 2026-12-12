@@ -4,8 +4,7 @@ import {
   buildCsp,
   cspSurfaceFor,
   forwardedHeaders,
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- newNonce is an exported name of the module's public surface, so it is not renamed
-  newNonce,
+  createNonce,
   nonceOf,
   EXTRA_DIRECTIVES,
   EXTRA_IMG_SOURCES,
@@ -13,12 +12,12 @@ import {
 
 const IS_BASE64_OF_16_PATTERN = /^[A-Za-z0-9+/]+=*$/u;
 
-describe('newNonce', () => {
+describe('createNonce', () => {
   it('is base64 of 16 bytes, and different every time', () => {
-    const a = newNonce();
+    const a = createNonce();
     expect(Buffer.from(a, 'base64')).toHaveLength(16);
     expect(a).toMatch(IS_BASE64_OF_16_PATTERN);
-    expect(newNonce()).not.toBe(a);
+    expect(createNonce()).not.toBe(a);
   });
 });
 

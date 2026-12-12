@@ -37,12 +37,13 @@ src/domain/
   modules/<word>/   one folder per subject (model, schema, repository, service, ports, index)
   workflows/        one file per action that changes state in two or more modules
   views/<feature>/  React views, each folder with a barrel
-  pure/             libraries with no state and no tables that modules may import (http, images, crypto, formats)
+  pure/             libraries with no state and no tables that modules may import (http, images, crypto, formats, signin)
   db/               the Drizzle client and the combined schema
   services.ts       the composition root
 ```
 
-- A module imports only its own files, `@/lib`, `@/utils` and `@/domain/pure`. It never imports another module, a workflow, a view, the database client, `services.ts` or `@/app`. What it needs from another subject is a port: a small interface in its own `ports.ts`, passed to its constructor and satisfied in `services.ts`. ESLint enforces this, and the list of modules is `MODULES` in `eslint.config.mjs`.
+- The `session` module owns the Better Auth sign-in tables (`user`, `session`, `account`, `verification` and `jwks`) and ends a person's sessions. `identity` keeps the app's own profile table and no longer holds sign-in tables. The stateless sign-in helpers (the cross-site guard, the sign-in flow state and the auth server factory) live in `src/domain/pure/signin`, not in a module, because they hold no state and no tables.
+- A module imports only its own files, `@/lib`, `@/utils` and `@/domain/pure`. It never imports another module, a workflow, a view, the database client, `services.ts` or `@/app`. What it needs from another subject is a port: a small interface in its own `ports.ts`, passed to its constructor and satisfied in `services.ts`. ESLint enforces this, and the list of modules is `MODULES` in `eslint.config.mjs` (eight today: budget, drive, favourites, identity, oauth, recipes, search and session).
 - A module reads and writes only its own tables. A read that joins tables of two modules cannot change without a schema change, so it lives in a workflow as a documented read model.
 - A workflow has a verb-phrase name, takes module services as arguments, holds no state and no rules, and imports no repository, schema or database client. The exception is the read-model workflows (`read-recipe-page`, `account-eraser`, `forget-recipe`, `store-embedding`, `prune-embeddings`, `prune-orphan-embeddings`), whose SQL spans tables of several modules in one atomic batch. Only `src/app` and other workflows import a workflow.
 - Entry points (routes, pages, the MCP endpoint) get services from `services()` in `@/domain/services`. Nothing in `src/domain/modules` or `src/domain/workflows` imports `@/app`.

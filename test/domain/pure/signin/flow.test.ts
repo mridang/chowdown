@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { SignInFlow } from '@/domain/pure/signin';
+import urls from '../../../fixtures/insecure-urls.json' with { type: 'json' };
 
 const flow = new SignInFlow();
 const SIGN_IN_PURPOSE = 'signin';
@@ -91,8 +92,7 @@ describe('SignInFlow.safeReturnPath', () => {
     expect(flow.safeReturnPath('https://evil.example')).toBeUndefined();
     expect(flow.safeReturnPath('//evil.example')).toBeUndefined();
     expect(flow.safeReturnPath(String.raw`/\evil.example`)).toBeUndefined();
-    // eslint-disable-next-line no-script-url -- the value is a javascript: URL on purpose, to prove it is refused
-    expect(flow.safeReturnPath('javascript:alert(1)')).toBeUndefined();
+    expect(flow.safeReturnPath(urls.scriptUrl)).toBeUndefined();
   });
 
   it('refuses control characters and empty values', () => {

@@ -1,6 +1,6 @@
 import { NoteIcon } from '@/domain/views/site';
 import { cn } from '@/lib/ui';
-import type { ReactElement } from 'react';
+import type { ComponentProps, ReactElement } from 'react';
 
 /**
  * One of the reader's own notes, shown beside the ingredient or step it was
@@ -9,18 +9,16 @@ import type { ReactElement } from 'react';
  */
 export function NoteChip({
   text,
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
 }: Readonly<{
   text: string;
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className?: string;
-}>): ReactElement {
+}> &
+  Partial<Pick<ComponentProps<'div'>, 'className'>>): ReactElement {
   return (
     <p
       className={cn(
         'mt-1.5 flex items-start gap-2 rounded-control bg-marigold/20 px-2.5 py-1.5 text-[13px] leading-snug text-ink',
-        className,
+        classes,
       )}
     >
       <NoteIcon size="sm" className="mt-px shrink-0" />

@@ -22,8 +22,7 @@ const NONCE_OF_PATTERN = /'nonce-([^']+)'/u;
  *
  * @returns the nonce
  */
-// eslint-disable-next-line unicorn/no-keyword-prefix -- newNonce is an exported name of the module's public surface, so it is not renamed
-export function newNonce(): string {
+export function createNonce(): string {
   return base64.encode(crypto.getRandomValues(new Uint8Array(16)));
 }
 

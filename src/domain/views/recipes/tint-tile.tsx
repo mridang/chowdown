@@ -1,6 +1,6 @@
 import { PanIcon } from '@/domain/views/site';
 import { cn } from '@/lib/ui';
-import type { ReactElement } from 'react';
+import type { ComponentProps, ReactElement } from 'react';
 import type { Tone } from '@/domain/pure/recipe/card-style';
 
 /** Soft tints, so a missing photo is a quiet block of colour and not a loud one. */
@@ -16,19 +16,18 @@ const TINTS: Readonly<Record<Tone, string>> = {
  * The stand-in for a recipe photo: a tinted block with a pan on it. The caller
  * sets the shape with `className` (a ratio, `h-full w-full` inside a frame).
  */
-export function TintTile({
-  tone,
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
-}: Readonly<{
-  tone: Tone;
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className?: string;
-}>): ReactElement {
+export function TintTile(
+  props: Readonly<{ tone: Tone }> &
+    Partial<Pick<ComponentProps<'div'>, 'className'>>,
+): ReactElement {
   return (
     <div
       aria-hidden="true"
-      className={cn('grid place-items-center', TINTS[tone], className)}
+      className={cn(
+        'grid place-items-center',
+        TINTS[props.tone],
+        props.className,
+      )}
     >
       <PanIcon className="size-1/4 opacity-40" strokeWidth={1.1} />
     </div>

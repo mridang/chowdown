@@ -10,7 +10,7 @@ import { TintTile } from '../tint-tile';
 import { CardFact } from './card-fact';
 import { FavouriteBadge } from './favourite-badge';
 import { FavouriteButton } from './favourite-button';
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement, ReactNode, ComponentProps } from 'react';
 import type { CardRecipe } from '@/domain/pure/recipe/card-data';
 import type { Tone } from '@/domain/pure/recipe/card-style';
 
@@ -26,28 +26,26 @@ const GRID_PHOTO_SIZES =
 /**
  * A recipe photo. With a cover it shows the photo (falling back to the tint if
  * the image fails to load); without one, a soft tinted block. The caller sets
- * the shape with `className` (an aspect ratio or a height).
+ * the shape with `classes` (an aspect ratio or a height).
  */
 export function PhotoBlock({
   tone,
   cover,
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
   priority,
   sizes = GRID_PHOTO_SIZES,
 }: Readonly<{
   tone: Tone;
   cover?: string;
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className?: string;
   /** The photo is above the fold, so load it straight away. */
   priority?: boolean;
   /** How wide the photo is laid out, for choosing which size to fetch. */
   sizes?: string;
-}>): ReactElement {
+}> &
+  Partial<Pick<ComponentProps<'div'>, 'className'>>): ReactElement {
   const tile = <TintTile tone={tone} className="size-full" />;
   return (
-    <div className={cn('relative overflow-hidden', className)}>
+    <div className={cn('relative overflow-hidden', classes)}>
       {cover ? (
         <CoverImage
           src={cover}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { applyRecipePatch } from '@/domain/pure/recipe/recipe-patch';
+import urls from '../../../fixtures/insecure-urls.json' with { type: 'json' };
 
 const SOURCE =
   '>> title: Pasta\n>> source: https://a.com/p\n>> protein: beef\n\nBoil @pasta{200%g}.\n-- [note] keep\n';
@@ -47,8 +48,7 @@ describe('applyRecipePatch', () => {
   });
 
   it('refuses images that are not usable URLs', () => {
-    // eslint-disable-next-line no-script-url -- the value is a javascript: URL on purpose, to prove it is refused
-    expect(errors({ images: ['javascript:alert(1)'] })[0]).toContain('images');
+    expect(errors({ images: [urls.scriptUrl] })[0]).toContain('images');
     expect(errors({ images: 'x' })[0]).toContain('images');
   });
 

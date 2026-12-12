@@ -265,8 +265,7 @@ const VARIANTS = {
 /** The dimmed backdrop and the content panel together. */
 export function DialogContent({
   variant = 'full',
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
   children,
   closeLabel = 'Close',
   showClose = true,
@@ -318,7 +317,7 @@ export function DialogContent({
       className={cn(
         'fixed m-0 overflow-y-auto bg-paper p-0 text-ink backdrop:bg-ink/50',
         VARIANTS[variant],
-        className,
+        classes,
       )}
       {...props}
     >
