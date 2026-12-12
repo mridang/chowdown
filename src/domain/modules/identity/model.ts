@@ -9,7 +9,6 @@
  */
 
 import { SCOPE_READ, SCOPE_WRITE } from '@/domain/pure/oauth/connected-apps';
-import type { NextResponse } from 'next/server';
 import type {
   OAuthClientMetadata,
   OAuthInstance,
@@ -158,10 +157,26 @@ export interface SignedIn {
   readonly user: User;
 }
 
-/** Success carries the caller; failure carries the response to send back. */
+/**
+ * Why a request is turned away: the status to answer with and the fields of the
+ * RFC 9457 problem document that explains it. It is plain data so the domain
+ * does not build web responses; the route that receives it does.
+ */
+export interface Refusal {
+  /** 401 when nobody is signed in, 403 for a request from another site. */
+  readonly status: 401 | 403;
+  /** The problem type, a path under `/problems`. */
+  readonly type: string;
+  /** The short title. */
+  readonly title: string;
+  /** The explanation for the caller. */
+  readonly detail: string;
+}
+
+/** Success carries the caller; failure carries the refusal to send back. */
 export type Caller =
   | { readonly ok: true; readonly user: User }
-  | { readonly ok: false; readonly response: NextResponse };
+  | { readonly ok: false; readonly refusal: Refusal };
 
 /** What a Google round trip needs remembered. */
 export interface FlowStart {

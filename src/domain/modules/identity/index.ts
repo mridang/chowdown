@@ -57,6 +57,7 @@ export {
   type FlowStart,
   type MetadataFetch,
   type ProfileInput,
+  type Refusal,
   type SessionPayload,
   type SignedIn,
   type StateCheck,

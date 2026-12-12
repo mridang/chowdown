@@ -7,6 +7,7 @@
 
 import { NextResponse } from 'next/server';
 import { services } from '@/domain/services';
+import { AuthResponses } from '@/app/_auth/responses';
 
 import {
   RequestGuard,
@@ -25,7 +26,7 @@ import {
 export async function DELETE(request: Request): Promise<NextResponse> {
   const refused = new RequestGuard().crossSiteRefusal(request);
   if (refused) {
-    return refused;
+    return new AuthResponses().refusal(refused);
   }
   const response = new NextResponse(null, {
     status: 204,

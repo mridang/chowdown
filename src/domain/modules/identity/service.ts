@@ -9,8 +9,6 @@
  * keep state between calls, so the helpers can be built wherever they are used.
  */
 
-import { NextResponse } from 'next/server';
-
 import { OAuth } from '@/lib/oauth';
 import { appOrigins } from '@/lib/cloudflare';
 import { isPublicWebUrl } from '@/utils/url';
@@ -22,9 +20,6 @@ import {
   MAX_METADATA_BYTES,
   METADATA_TIMEOUT_MS,
   OAUTH_SCOPES,
-  RETURN_COOKIE,
-  STATE_COOKIE,
-  STATE_TTL_SECONDS,
   USER_FIELDS,
 } from './model';
 import {
@@ -45,8 +40,8 @@ import type {
   AppAuth,
   AppAuthOptions,
   Caller,
-  FlowStart,
   MetadataFetch,
+  Refusal,
   SessionPayload,
   SignedIn,
   StateCheck,
@@ -187,28 +182,28 @@ export class IdentityService {
   async requireSignedIn(request: Request): Promise<Caller> {
     const refused = this.guard.crossSiteRefusal(request);
     if (refused) {
-      return { ok: false, response: refused };
+      return { ok: false, refusal: refused };
     }
     const person = await this.getCurrentUser();
     return person
       ? { ok: true, user: person }
       : {
           ok: false,
-          response: this.guard.refusal(
-            401,
-            '/problems/unauthorized',
-            'Unauthorized',
-            'Sign in first.',
-          ),
+          refusal: {
+            status: 401,
+            type: '/problems/unauthorized',
+            title: 'Unauthorized',
+            detail: 'Sign in first.',
+          },
         };
   }
 }
 
 /**
- * Cross-site request forgery checks and the refusals they send. The session
+ * Cross-site request forgery checks and the refusals they describe. The session
  * cookie is `SameSite=Lax`, which already keeps it off cross-site POSTs; this
- * is a second layer that refuses a request made from another site. Refusals
- * are RFC 9457 problem documents.
+ * is a second layer that refuses a request made from another site. A refusal
+ * is plain data; the route turns it into an RFC 9457 problem response.
  */
 export class RequestGuard {
   /**
@@ -232,32 +227,6 @@ export class RequestGuard {
   }
 
   /**
-   * A problem response with the fixed shape every refusal here has.
-   *
-   * @param status - 401 or 403
-   * @param type - the problem type
-   * @param title - the short title
-   * @param detail - the explanation for the caller
-   */
-  refusal(
-    status: 401 | 403,
-    type: string,
-    title: string,
-    detail: string,
-  ): NextResponse {
-    return NextResponse.json(
-      { type, title, status, detail },
-      {
-        status,
-        headers: {
-          'Content-Type': 'application/problem+json',
-          'Cache-Control': 'no-store',
-        },
-      },
-    );
-  }
-
-  /**
    * The refusal for a request made from another site, or undefined when it
    * came from our own pages. Signing someone out from another site is a
    * nuisance attack, so it is checked before anything about who is signed in
@@ -265,21 +234,21 @@ export class RequestGuard {
    *
    * @param request - the request being served
    */
-  crossSiteRefusal(request: Request): NextResponse | undefined {
+  crossSiteRefusal(request: Request): Refusal | undefined {
     return this.isSameOriginPost(request.headers, appOrigins.of(request))
       ? undefined
-      : this.refusal(
-          403,
-          '/problems/forbidden',
-          'Forbidden',
-          'Cross-site requests are not allowed.',
-        );
+      : {
+          status: 403,
+          type: '/problems/forbidden',
+          title: 'Forbidden',
+          detail: 'Cross-site requests are not allowed.',
+        };
   }
 }
 
 /**
- * A Google round trip from this app's side: the one-time `state` value, the
- * return path and the two short-lived cookies that carry them. The `state` is
+ * A Google round trip from this app's side: the one-time `state` value and the
+ * return path. The `state` is
  * the CSRF check (the callback only proceeds when the value Google hands back
  * matches the one kept in a cookie) and says which ask the trip was for, so all
  * asks can share one registered callback address.
@@ -350,47 +319,6 @@ export class SignInFlow {
       return { ok: true, purpose };
     }
     return { ok: false, claimed: purpose };
-  }
-
-  /**
-   * Remember a round trip on `response`: the `state` for the callback to
-   * check, and where to land after. Without a `returnTo`, an older one is
-   * cleared, so an abandoned earlier attempt cannot send them somewhere stale.
-   *
-   * @param response - the redirect to Google
-   * @param start - what the trip needs remembered
-   */
-  startCookies(
-    response: NextResponse,
-    { state, returnTo, secure }: FlowStart,
-  ): void {
-    const options = {
-      httpOnly: true,
-      secure,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: STATE_TTL_SECONDS,
-    } as const;
-    response.cookies.set(STATE_COOKIE, state, options);
-    if (returnTo) {
-      response.cookies.set(RETURN_COOKIE, returnTo, options);
-    } else {
-      response.cookies.delete(RETURN_COOKIE);
-    }
-  }
-
-  /**
-   * Send the browser on to `path` on this site, with both one-time cookies
-   * cleared.
-   *
-   * @param origin - the site's origin
-   * @param path - where to land
-   */
-  finish(origin: string, path: string): NextResponse {
-    const response = NextResponse.redirect(`${origin}${path}`);
-    response.cookies.delete(RETURN_COOKIE);
-    response.cookies.delete(STATE_COOKIE);
-    return response;
   }
 
   /**
