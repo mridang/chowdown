@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { UserRepository } from '@/domain/modules/identity';
+import { SessionRepository } from '@/domain/modules/session';
 import {
   ConnectionRepository,
   SCOPE_READ,
@@ -18,7 +18,7 @@ quietSecurityLogs();
 function repo(db: Database): ConnectionRepository {
   return new ConnectionRepository(db, {
     authUserIdsOf: async (appUserId) =>
-      new UserRepository(db).authUserIdsOf(appUserId),
+      new SessionRepository(db).authUserIdsOf(appUserId),
   });
 }
 
