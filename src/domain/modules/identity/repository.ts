@@ -1,16 +1,15 @@
 /**
  * @packageDocumentation
  *
- * Everything the identity module reads and writes: the `users` table and the
- * Better Auth sessions of the people who use the app. The repository takes the
+ * Everything the identity module reads and writes: the `users` table. The repository takes the
  * database in its constructor; nothing here decides anything, it only asks the
  * database.
  */
 
-import { and, eq, inArray, isNull, lte, or, sql } from 'drizzle-orm';
+import { and, eq, isNull, lte, or, sql } from 'drizzle-orm';
 
 import { BACKFILL_LEASE_MS, SYNC_INTERVAL_MS } from './model';
-import { session, user, users } from './schema';
+import { users } from './schema';
 import type { ProfileInput, UpsertUserInput, User } from './model';
 import type { Database } from '@/lib/cloudflare';
 
@@ -24,8 +23,7 @@ const stamp = (): string => new Date().toISOString();
  * It holds identity, the sealed Drive refresh token (present only once Drive is
  * connected), the id of the app-managed Recipes folder, the session epoch that
  * makes "sign out everywhere" work, and the two leases that keep the Drive
- * sync and the embeddings backfill to one runner at a time. It also ends the
- * Better Auth sessions of a person.
+ * sync and the embeddings backfill to one runner at a time.
  */
 export class UserRepository {
   /** @param db - the database */
@@ -293,43 +291,5 @@ export class UserRepository {
       )
       .run();
     return result.meta.changes > 0;
-  }
-
-  /**
-   * Delete every Better Auth session of the app user with this id, by
-   * following the link from the sign-in user to the users row. A session is a
-   * row Better Auth keeps, so this signs the person out on every device.
-   *
-   * @param appUserId - the id of the app's own user
-   */
-  async endAllSessions(appUserId: number): Promise<void> {
-    const linked = await this.db
-      .select({ id: user.id })
-      .from(user)
-      .where(eq(user.appUserId, appUserId));
-    if (linked.length > 0) {
-      await this.db.delete(session).where(
-        inArray(
-          session.userId,
-          linked.map((row) => row.id),
-        ),
-      );
-    }
-  }
-
-  /**
-   * The ids Better Auth gave a person, found through the link on the sign-in
-   * user. Every OAuth row carries one of them as its `user_id`. A person has
-   * one in practice, but the link is not unique, so every match is returned.
-   *
-   * @param appUserId - the id of the app's own user
-   * @returns the sign-in user ids, empty when the person has never signed in
-   */
-  async authUserIdsOf(appUserId: number): Promise<readonly string[]> {
-    const linked = await this.db
-      .select({ id: user.id })
-      .from(user)
-      .where(eq(user.appUserId, appUserId));
-    return linked.map((row) => row.id);
   }
 }

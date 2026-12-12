@@ -37,11 +37,9 @@ import {
   FavouriteService,
 } from '@/domain/modules/favourites';
 import { createKeyedQueue } from '@/domain/pure/async';
-import {
-  AppAuthFactory,
-  IdentityService,
-  UserRepository,
-} from '@/domain/modules/identity';
+import { IdentityService, UserRepository } from '@/domain/modules/identity';
+import { SessionRepository, SessionService } from '@/domain/modules/session';
+import { AppAuthFactory } from '@/domain/pure/signin';
 import { ConnectionRepository } from '@/domain/modules/oauth';
 import {
   ImportRepository,
@@ -103,6 +101,7 @@ export interface Services {
   readonly identity: IdentityService;
   readonly recipes: RecipeService;
   readonly search: SearchService;
+  readonly session: SessionService;
   readonly workflows: Workflows;
 }
 
@@ -143,10 +142,10 @@ class RequestServices implements Services {
     auth: () => {
       const env = runtime.env();
       const database = getDatabase();
-      return new AppAuthFactory(
-        new UserRepository(database),
-        oauthTables,
-      ).create({
+      return new AppAuthFactory(new UserRepository(database), {
+        ...this.session.tables,
+        ...oauthTables,
+      }).create({
         database,
         secret: env.SESSION_SECRET,
         google: {
@@ -163,10 +162,13 @@ class RequestServices implements Services {
 
   get connections(): ConnectionRepository {
     const owners: ConnectionOwners = {
-      authUserIdsOf: async (appUserId) =>
-        this.identity.users.authUserIdsOf(appUserId),
+      authUserIdsOf: async (appUserId) => this.session.authUserIdsOf(appUserId),
     };
     return new ConnectionRepository(getDatabase(), owners);
+  }
+
+  get session(): SessionService {
+    return new SessionService(new SessionRepository(getDatabase()));
   }
 
   get identity(): IdentityService {

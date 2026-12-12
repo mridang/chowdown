@@ -28,7 +28,7 @@ export async function DELETE(request: Request): Promise<NextResponse> {
   if (!caller.ok) {
     return new AuthResponses().refusal(caller.refusal);
   }
-  await services().identity.users.endAllSessions(caller.user.id);
+  await services().session.endAll(caller.user.id);
   await services().identity.users.bumpSessionEpoch(caller.user.id);
   const response = new NextResponse(null, { status: 204 });
   response.cookies.delete(SESSION_COOKIE);

@@ -20,12 +20,8 @@
  * ```
  */
 
-export {
-  AppAuthFactory,
-  IdentityService,
-  RequestGuard,
-  SignInFlow,
-} from './service';
+export { IdentityService } from './service';
+export { AppAuthFactory, RequestGuard, SignInFlow } from '@/domain/pure/signin';
 export { UserRepository } from './repository';
 export {
   AUTH_BASE_PATH,

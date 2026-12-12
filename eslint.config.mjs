@@ -12,6 +12,7 @@ const MODULES = [
   'oauth',
   'recipes',
   'search',
+  'session',
 ];
 
 export default [

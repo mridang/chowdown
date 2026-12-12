@@ -278,15 +278,4 @@ describe('UserRepository on the app database', () => {
     expect(await users.getSessionEpoch(3)).toBe(3);
     expect(await users.getSessionEpoch(99)).toBeUndefined();
   });
-
-  it('finds the sign-in ids of a person, and nothing for one who never signed in', async () => {
-    insertUser(world.raw, { id: 3, email: 'ada@b.com' });
-    world.raw
-      .prepare(
-        'INSERT INTO user (id, name, email, email_verified, image, created_at, updated_at, app_user_id) VALUES (?, ?, ?, 1, NULL, 1, 1, ?)',
-      )
-      .run('auth-3', 'Ada', 'ada@b.com', 3);
-    expect(await users.authUserIdsOf(3)).toEqual(['auth-3']);
-    expect(await users.authUserIdsOf(99)).toEqual([]);
-  });
 });

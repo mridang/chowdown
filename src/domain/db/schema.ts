@@ -5,14 +5,14 @@
  * stay authoritative; this file mirrors them so Drizzle can type the queries.
  */
 
+export { users } from '@/domain/modules/identity/schema';
 export {
   account,
   jwks,
   session,
   user,
-  users,
   verification,
-} from '@/domain/modules/identity/schema';
+} from '@/domain/modules/session/schema';
 export { favourites } from '@/domain/modules/favourites/schema';
 export { embeddings } from '@/domain/modules/search/schema';
 export {
