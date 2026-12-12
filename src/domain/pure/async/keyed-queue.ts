@@ -24,11 +24,14 @@ export interface KeyedQueue {
   readonly run: (key: string, job: () => Promise<void>) => Promise<void>;
 }
 
-/** Make an empty queue. */
+/**
+ * Make an empty queue. Each key has its own chain of jobs. The chain for a key
+ * is dropped as soon as its last job settles, so a queue holds no memory for
+ * keys that are idle. A job that throws rejects the promise its caller received,
+ * and the jobs queued after it still run.
+ */
 export function createKeyedQueue(): KeyedQueue {
-  /** The latest job scheduled for each key, as a promise that never rejects. */
   const tails = new Map<string, Promise<void>>();
-  /** Jobs that are scheduled but have not started, by key. */
   const waiting = new Map<string, Promise<void>>();
   return {
     // eslint-disable-next-line @typescript-eslint/promise-function-async -- callers rely on a second request for a waiting key getting back the very same promise, which an async function would replace with a new one
@@ -48,7 +51,6 @@ export function createKeyedQueue(): KeyedQueue {
       waiting.set(key, next);
       // eslint-disable-next-line functional/immutable-data -- the queue is two maps updated in place by design
       tails.set(key, settled);
-      // Forget a key once nothing newer has been queued behind this job.
       const forget = (): void => {
         if (tails.get(key) === settled) {
           // eslint-disable-next-line functional/immutable-data -- the queue is two maps updated in place by design

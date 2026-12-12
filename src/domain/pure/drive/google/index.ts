@@ -1,8 +1,8 @@
 /**
  * @packageDocumentation
  *
- * Public surface of the Google OAuth client package: the
- * {@link GoogleOAuthClient} and its request/response models.
+ * The entry point of the Google OAuth client. It exports the
+ * {@link GoogleOAuthClient}, the sign-in scopes, and the request and response models.
  */
 
 export {

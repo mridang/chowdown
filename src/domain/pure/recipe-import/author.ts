@@ -130,7 +130,12 @@ function isOneOf(
   return typesOf(node).some((type) => types.includes(type));
 }
 
-/** Everything `html` says about its author, read in linear time. */
+/**
+ * Everything `html` says about its author, read in linear time.
+ *
+ * @param html - The page's HTML, as fetched.
+ * @returns The raw evidence. Nothing in it is judged yet.
+ */
 export function authorEvidence(html: string): AuthorEvidence {
   const scan = scanHtml(html);
   const nodes = scan.jsonLd
@@ -233,9 +238,11 @@ function trimEdges(text: string, leading: RegExp, trailing: RegExp): string {
  * anything that is plainly not a person or a blog's name (a date, "2 COMMENTS",
  * "admin", a web address, an initial). Names written all in lower case, or all
  * in capitals but long, are given capitals.
+ *
+ * @param raw - The name as the page wrote it, before any cleaning.
+ * @returns The cleaned name, or `undefined` when it cannot be a name.
  */
 export function cleanAuthorName(raw: string): string | undefined {
-  // An @handle or an email address is a way to reach someone, not their name.
   if (raw.includes('@')) {
     return undefined;
   }
@@ -244,7 +251,6 @@ export function cleanAuthorName(raw: string): string | undefined {
       .replaceAll(/\s+/gu, ' ')
       .trim()
       .replace(NAME_PREFIX, '')
-      // "Jane Cook | Some Blog" and "Jane Cook - Some Blog" are the name and a site.
       .replace(SPACE_OR_HYPHEN_SPACE_ANY, ''),
     SPACE_COMMA_SEMICOLON_COLON,
     SPACE_COMMA_SEMICOLON_COLON_ANY,
@@ -253,7 +259,6 @@ export function cleanAuthorName(raw: string): string | undefined {
   const lengthOk =
     stripped.length >= 2 && stripped.length <= 60 && words.length <= 5;
   const noJunk = !HTTPS_WWW.test(stripped) && !NOT_A_NAME.test(stripped);
-  // An initial or two is no name ("H. I").
   const hasName =
     words.some((word) => ESC_L_2.test(word)) &&
     words.some((word) => ESC_L.test(word));
@@ -261,7 +266,7 @@ export function cleanAuthorName(raw: string): string | undefined {
   return wellFormed ? withCapitals(stripped) : undefined;
 }
 
-/** Capitalise a name that was typed in lower case; leave anything else as it is. */
+/** Capitalise a name that was typed in lower case. Leave anything else as it is. */
 function withCapitals(name: string): string {
   const shouted = name === name.toUpperCase() && name.length > 4;
   return name === name.toLowerCase() || shouted
@@ -275,7 +280,12 @@ function withCapitals(name: string): string {
     : name;
 }
 
-/** Whether a name looks like a person's (or a blog named like a person), not a web address. */
+/**
+ * Whether a name looks like a person's (or a blog named like a person), not a web address.
+ *
+ * @param name - A name that has already been cleaned by {@link cleanAuthorName}.
+ * @returns `true` when the name has no domain-like ending and at most five words.
+ */
 export function looksLikeAPerson(name: string): boolean {
   return !DOT_A_HYPHEN_Z_END.test(name) && name.split(' ').length <= 5;
 }
@@ -357,7 +367,10 @@ function jsonSpanOf(text: string): string {
   return start !== -1 && end > start ? text.slice(start, end + 1) : '';
 }
 
-/** The `author` of the model's reply, which may arrive as text or as already-parsed JSON. */
+/**
+ * The `author` of the model's reply. The reply arrives either as text holding
+ * JSON or as JSON that is already parsed.
+ */
 function answerOf(reply: unknown): string | undefined {
   const response =
     typeof reply === 'object' && reply !== null && 'response' in reply
@@ -381,6 +394,10 @@ function safeParse(text: string): unknown {
  * answer is used only if it is a clean name that looks like a person's and
  * appears in what the model was shown. Undefined when the model has no answer,
  * fails, or answers with something it was not given.
+ *
+ * @param evidence - What the page says, from {@link authorEvidence}.
+ * @param env - The Workers AI binding that runs the model.
+ * @returns The checked author name, or `undefined`.
  */
 export async function askForAuthor(
   evidence: Readonly<AuthorEvidence>,
@@ -411,6 +428,10 @@ export async function askForAuthor(
 /**
  * Who wrote the recipe on `html`: what the page declares, else what the model
  * reads out of it. Undefined when neither can say.
+ *
+ * @param html - The page's HTML, as fetched.
+ * @param env - The Workers AI binding, used only when the page declares no author.
+ * @returns The author's name, or `undefined`.
  */
 export async function findAuthor(
   html: string,
@@ -420,10 +441,14 @@ export async function findAuthor(
   return declaredAuthor(evidence) ?? (await askForAuthor(evidence, env));
 }
 
-/** The author a recipe's Cooklang source names (`>> author:` or `>> by:`), if it names one. */
+/**
+ * The author a recipe's Cooklang source names (`>> author:` or `>> by:`), if it names one.
+ *
+ * @param cook - The recipe's Cooklang source.
+ * @returns The trimmed name, or `undefined` when the source names none.
+ */
 export function authorFromSource(cook: string): string | undefined {
   const name = START_GT_SPACE_STAR_COLON.exec(cook)?.[1];
-  // The name stops before any trailing spaces and tabs.
   return name === undefined ? undefined : trimEdges(name, PATTERN_2, TAB);
 }
 
@@ -436,6 +461,11 @@ export function hasAuthor(cook: string): boolean {
  * `cook` with the author of the page it came from, found by {@link findAuthor},
  * when it has none. Returned unchanged when it already names an author or none
  * can be found, so it is always safe to call.
+ *
+ * @param cook - The recipe's Cooklang source.
+ * @param html - The page the recipe came from.
+ * @param env - The Workers AI binding, passed on to {@link findAuthor}.
+ * @returns The source, with an author line added when one was found.
  */
 export async function withAuthor(
   cook: string,

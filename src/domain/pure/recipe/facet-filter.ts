@@ -5,9 +5,9 @@
  * (which filters) and unit tests. Filters come from the URL query string, so
  * the filtered list is server-rendered and shareable/bookmarkable.
  *
- * Semantics: AND across facets, OR within a facet (the usual e-commerce facet
- * behaviour) — e.g. `protein=chicken,beef & cuisine=Indian` means
- * "(chicken OR beef) AND Indian". The free-text `q` matches the recipe name
+ * Semantics: AND across facets and OR within a facet, which is the usual
+ * e-commerce facet behaviour. For example, `protein=chicken,beef & cuisine=Indian`
+ * means "(chicken OR beef) AND Indian". The free-text `q` matches the recipe name
  * and any tag value.
  */
 
@@ -50,7 +50,12 @@ function parameterValues(
     .filter(Boolean);
 }
 
-/** Read the free-text query and selected facet values from the query string. */
+/**
+ * Read the free-text query and selected facet values from the query string.
+ *
+ * @param params - The URL's query parameters, already awaited.
+ * @returns The filter state that the parameters describe.
+ */
 export function parseFilters(params: SearchParams): FilterState {
   const q = typeof params['q'] === 'string' ? params['q'].trim() : '';
   const selected = Object.fromEntries(
@@ -77,7 +82,13 @@ export interface FilterableRecipe {
   readonly tags: RecipeTags;
 }
 
-/** Whether a recipe passes the filter state (AND across facets, OR within). */
+/**
+ * Whether a recipe passes the filter state (AND across facets, OR within).
+ *
+ * @param recipe - The recipe to test.
+ * @param state - The filters the user has set.
+ * @returns `true` when the recipe passes every filter.
+ */
 export function matchesFilters(
   recipe: Readonly<FilterableRecipe>,
   state: Readonly<FilterState>,
@@ -86,9 +97,6 @@ export function matchesFilters(
     return false;
   }
   if (state.q) {
-    // Accent- and case-insensitive: "creme" finds "Crème brûlée". The name and
-    // site match anywhere; tag values match from the start of a word, so
-    // "vegetarian" does not pull in "Non-vegetarian".
     const q = foldText(state.q);
     const inName = foldText(
       `${recipe.display} ${recipe.domain ?? ''}`,
@@ -159,8 +167,12 @@ export interface FacetView {
 
 /**
  * Build the sidebar view: one entry per closed facet that has at least one
- * tagged value, each value stamped with its count and whether it's active.
- * The open `keywords` facet is excluded — it's free-form, not a good facet UI.
+ * tagged value, each value stamped with its count and whether it is active.
+ * The open `keywords` facet is excluded because it is free-form and makes a poor facet.
+ *
+ * @param counts - The per-facet value counts from {@link facetCounts}.
+ * @param state - The filters the user has set.
+ * @returns The facets to show, in taxonomy order.
  */
 export function buildFacetView(
   counts: FacetCounts,
@@ -169,7 +181,7 @@ export function buildFacetView(
   return FACETS.flatMap((f): readonly FacetView[] => {
     const allowed = f.values;
     if (allowed === null) {
-      return []; // skip open keywords facet
+      return [];
     }
     const entries = Object.entries(counts[f.key] ?? {});
     if (entries.length === 0) {
@@ -201,6 +213,10 @@ export function buildFacetView(
  * first. A site the user has already selected stays listed even if it has
  * fewer recipes, so it can always be switched off. Null when there is nothing
  * worth offering.
+ *
+ * @param recipes - The recipes on the page, with their source sites.
+ * @param state - The filters the user has set.
+ * @returns The Source facet, or `null`.
  */
 export function buildDomainFacet(
   recipes: readonly Readonly<FilterableRecipe>[],

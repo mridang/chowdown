@@ -117,9 +117,6 @@ export function MoreMenu({
   const menuRoot = useRef<HTMLDivElement>(null);
   const deleteWasOpen = useRef(false);
 
-  // When the delete dialog closes, give focus back to the menu button. This is
-  // an effect, not part of the close handler, so it runs after the dialog has
-  // finished closing (the page behind a modal is inert and cannot take focus).
   useEffect(() => {
     if (deleteWasOpen.current && !confirmingDelete) {
       focusMoreActionsButton(menuRoot.current);
@@ -130,7 +127,6 @@ export function MoreMenu({
 
   return (
     <>
-      {/* `contents` keeps this wrapper out of the layout; it only gives the ref. */}
       <div ref={menuRoot} className="contents">
         <Popover
           label={MORE_ACTIONS_LABEL}
@@ -140,7 +136,6 @@ export function MoreMenu({
         >
           <button
             type="button"
-            // Let the menu finish closing so it isn't in the printed page.
             onClick={() => setTimeout(() => globalThis.print(), 150)}
             className={POPOVER_ITEM}
           >

@@ -18,7 +18,7 @@ export type RecipeTags = Readonly<Record<string, readonly string[]>>;
 /**
  * The `[facetKey, canonicalValue]` pairs written in a recipe's metadata, in
  * the order they appear. Unknown and derived facets and out-of-vocabulary
- * values are left out; a multi-valued line is split on commas.
+ * values are left out. A multi-valued line is split on commas.
  */
 function facetPairs(
   metadata: ParsedRecipe['metadata'],
@@ -41,8 +41,11 @@ function facetPairs(
 
 /**
  * Pull the curated facet tags out of a parsed recipe's metadata, canonicalised
- * to the vocabulary. Multi-valued facets are comma-split; unknown facet keys
+ * to the vocabulary. Multi-valued facets are comma-split. Unknown facet keys
  * and out-of-vocabulary values are dropped.
+ *
+ * @param recipe - The parsed recipe.
+ * @returns The tags, plus `diet_type` when the ingredients allow one.
  */
 export function extractFacetTags(recipe: Readonly<ParsedRecipe>): RecipeTags {
   const byFacet = Object.groupBy(facetPairs(recipe.metadata), ([key]) => key);
@@ -60,12 +63,16 @@ export function extractFacetTags(recipe: Readonly<ParsedRecipe>): RecipeTags {
 }
 
 /**
- * A cached recipe row's tags as they should be read today: worked out from its
+ * A cached recipe row's tags, as they are read today: worked out from its
  * source, exactly as indexing does, so the vocabulary and the eating-style
- * rules are always current and a corrupt or out-of-date `tags` column can't
+ * rules are always current and a corrupt or out-of-date `tags` column cannot
  * leak through. The stored column is only a cache for the sync. Always use this
- * rather than parsing `row.tags`; pass the already-parsed recipe when you have
- * it to save a second parse.
+ * rather than parsing `row.tags`. Pass the already-parsed recipe when you have
+ * it, to save a second parse.
+ *
+ * @param row - The cached row's source and name.
+ * @param parsed - The recipe, when the caller has already parsed it.
+ * @returns The recipe's tags.
  */
 export function rowTags(
   row: Readonly<{ source: string; name: string }>,
@@ -87,7 +94,12 @@ function isRecipeTags(value: unknown): value is RecipeTags {
   );
 }
 
-/** Safely parse a stored tags JSON string back into {@link RecipeTags}. */
+/**
+ * Safely parse a stored tags JSON string back into {@link RecipeTags}.
+ *
+ * @param json - The stored JSON text, or `null` when nothing is stored.
+ * @returns The tags, or `null` when the text is missing or malformed.
+ */
 export function parseStoredTags(json: string | null): RecipeTags | null {
   if (!json) {
     return null;

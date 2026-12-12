@@ -49,8 +49,6 @@ function beepAt(context: BeepContext, at: number): void {
   const oscillator = context.createOscillator();
   const gain = context.createGain();
   oscillator.frequency.setValueAtTime(BEEP_PITCH, at);
-  // Fade in and out over a few milliseconds: a tone that starts and stops
-  // abruptly clicks.
   gain.gain.setValueAtTime(SILENT, at);
   gain.gain.exponentialRampToValueAtTime(BEEP_LEVEL, at + 0.02);
   gain.gain.exponentialRampToValueAtTime(SILENT, at + BEEP_LENGTH);
@@ -82,8 +80,6 @@ export function createAlarm(
     return undefined;
   }
   const context = new Context();
-  // Created from a gesture it should already be running; resume covers a
-  // browser that starts it suspended.
   void context.resume().catch(() => undefined);
   return {
     ring: () => {

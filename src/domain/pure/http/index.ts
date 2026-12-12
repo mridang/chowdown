@@ -1,10 +1,11 @@
 /**
  * @packageDocumentation
  *
- * The HTTP framework/platform layer: the Worker request pipeline (serve), the
- * edge cache and rate limits, the Content-Security-Policy and its reports, the
- * security/cache response headers, the client address, and the per-app surface
- * these read.
+ * The public surface of the shared HTTP layer. It groups the Worker request
+ * pipeline (`serve`), the edge cache and rate limits, the Content Security Policy
+ * and its reports, the security and cache headers, the client address, and the
+ * per-app page lists these read. Import from this barrel rather than from the
+ * individual files, so a file can move without touching its callers.
  */
 export type { ServeEnv, ServeApp, ServeDeps } from '@/domain/pure/http/serve';
 export { serverTiming, serve } from '@/domain/pure/http/serve';

@@ -160,7 +160,7 @@ export function AccountMenu({
           Delete account
         </button>
       </Popover>
-      {/* Outside the popover: the menu unmounts its items the moment one is chosen. */}
+
       <DeleteAccountDialog
         open={confirmingDelete}
         onOpenChange={setConfirmingDelete}

@@ -26,16 +26,13 @@ export {
   RequestGuard,
   SignInFlow,
 } from './service';
-export { ConnectionRepository, UserRepository } from './repository';
+export { UserRepository } from './repository';
 export {
   AUTH_BASE_PATH,
   BACKFILL_LEASE_MS,
   ENDED_SESSION_PATH,
-  EXPIRED_ROW_GRACE_SECONDS,
   EXTRA_PURPOSES,
   GOOGLE_CALLBACK_PATH,
-  IDLE_CONSENT_SECONDS,
-  IDLE_COUNTER_SECONDS,
   LANDING_PATH,
   MAX_METADATA_BYTES,
   METADATA_TIMEOUT_MS,
@@ -47,21 +44,20 @@ export {
   STATE_COOKIE,
   STATE_TTL_SECONDS,
   SYNC_INTERVAL_MS,
-  UNUSED_CLIENT_KEEP_SECONDS,
   USER_FIELDS,
   type AppAuth,
   type AppAuthOptions,
+  type AuthTables,
   type Caller,
-  type ConnectedApp,
   type ExtraClaims,
   type FlowStart,
   type MetadataFetch,
   type ProfileInput,
+  type Refusal,
   type SessionPayload,
   type SignedIn,
   type StateCheck,
-  type Sweeps,
   type UpsertUserInput,
   type User,
 } from './model';
-export type { ConnectionNaming, RequestPlatform } from './ports';
+export type { RequestPlatform } from './ports';

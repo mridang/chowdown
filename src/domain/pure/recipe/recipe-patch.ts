@@ -2,13 +2,13 @@
  * @packageDocumentation
  *
  * Applying a JSON Merge Patch (RFC 7396) to a recipe's Cooklang source. Only a
- * few fields of a recipe are meant to be edited this way; everything else the
+ * few fields of a recipe are meant to be edited this way. Everything else the
  * API shows (ingredients, steps, the favourite flag…) is derived or has its own
  * resource, so a patch that mentions it is refused rather than half-applied.
  *
  *   title   string                  the recipe's title
- *   images  string[] | null         cover first; null removes them all
- *   tags    { facet: string[] | null }   per facet; null removes the facet
+ *   images  string[] | null         cover first. Null removes them all
+ *   tags    { facet: string[] | null }   per facet. Null removes the facet
  *
  * The edit is text surgery on the metadata lines, so the method, notes and
  * cooking log are never touched.
@@ -24,7 +24,7 @@ export type PatchResult =
   | { readonly ok: true; readonly source: string }
   | { readonly ok: false; readonly errors: readonly string[] };
 
-/** The fields a patch may mention. */
+/** The fields that a patch can mention. */
 const EDITABLE = ['title', 'images', 'tags'] as const;
 
 /** The source so far and the complaints collected while editing it. */
@@ -48,7 +48,7 @@ function isStringArray(value: unknown): value is readonly string[] {
   return Array.isArray(value) && value.every((v) => typeof v === 'string');
 }
 
-/** Set the title, or complain that it isn't a usable one. */
+/** Set the title, or complain that it is not a usable one. */
 function patchTitle(state: PatchState, title: unknown): PatchState {
   if (typeof title !== 'string' || !title.trim()) {
     return failed(state, 'title: must be a non-empty string.');
@@ -61,7 +61,7 @@ function patchTitle(state: PatchState, title: unknown): PatchState {
   );
 }
 
-/** Replace or remove the images, or complain that the list isn't usable. */
+/** Replace or remove the images, or complain that the list is not usable. */
 function patchImages(state: PatchState, images: unknown): PatchState {
   if (images === null) {
     return edited(state, removeMetadata(state.source, 'images'));
@@ -134,7 +134,7 @@ function patchFacet(state: PatchState, key: string, raw: unknown): PatchState {
   );
 }
 
-/** Apply each facet in the `tags` object in turn, or complain it isn't one. */
+/** Apply each facet in the `tags` object in turn, or complain it is not one. */
 function patchTags(state: PatchState, tags: unknown): PatchState {
   if (typeof tags !== 'object' || tags === null || Array.isArray(tags)) {
     return failed(state, 'tags: must be an object of facet → values.');
@@ -145,7 +145,14 @@ function patchTags(state: PatchState, tags: unknown): PatchState {
   );
 }
 
-/** Apply a merge patch to a recipe's source. */
+/**
+ * Apply a merge patch to a recipe's source. Every problem in the patch is
+ * collected, and the source is returned only when there are none.
+ *
+ * @param source - The recipe's Cooklang source.
+ * @param patch - The JSON Merge Patch to apply.
+ * @returns The new source, or the list of errors.
+ */
 export function applyRecipePatch(
   source: string,
   patch: Readonly<Record<string, unknown>>,

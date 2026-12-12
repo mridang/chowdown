@@ -1,7 +1,10 @@
 /**
  * @packageDocumentation
  *
- * Public surface of the domain/cooklang feature.
+ * The public entry point of the Cooklang feature. It groups the raw-text
+ * helpers that edit `.cook` files, the parser that turns a recipe into a
+ * render-ready shape, the ingredient-line reader, and the unit conversions.
+ * Import from here rather than from the individual files.
  */
 export {
   appendCookingLog,

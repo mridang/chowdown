@@ -80,8 +80,7 @@ export class LogCookingTool extends McpTool<
     const ctx = await services.openDrive(user);
     return withRecipe(ctx, args['recipe'], 'recipe', 'write', async (file) => {
       const note = textArg(args['note']).trim();
-      // The schema refuses a blank note; this keeps an empty line out of the
-      // user's file even if a schema is ever loosened.
+      // Keeps a blank line out of the file even if the schema is ever loosened.
       if (!note) {
         return errorResult('What should the cooking-log entry say?');
       }

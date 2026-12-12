@@ -1,24 +1,25 @@
 /**
  * @packageDocumentation
  *
- * Small HTTP helpers shared by the OAuth and MCP route handlers: CORS (browser
- * based assistants call these endpoints cross-origin), JSON bodies that must
- * not be cached, and reading the bearer token. They hold no state and know
- * nothing about the app, so they sit with the other HTTP libraries.
+ * Small HTTP helpers shared by the OAuth and MCP route handlers: CORS, JSON bodies
+ * that must not be cached, and reading the bearer token. Browser-based assistants
+ * call these endpoints from other origins, so the helpers answer with CORS headers.
+ * They hold no state and know nothing about the app, which is why they sit with the
+ * other HTTP libraries.
  */
 
 /** An `Authorization: Bearer <token>` header, capturing the token. */
 const BEARER_HEADER = /^Bearer\s+(\S+)$/iu;
 
 /**
- * CORS for endpoints a browser-based client may call. The MCP headers are
- * spelled as the spec writes them (names are case-insensitive to a browser).
- * `Mcp-Session-Id` and `Last-Event-ID` are for clients of the older revisions,
- * which may send them even though this server keeps no sessions or streams;
- * `traceparent`, `tracestate` and `baggage` carry OpenTelemetry trace context.
- * `DELETE` is listed so such a client's attempt to end a session gets our plain
- * 405 instead of a CORS failure. `Retry-After` is exposed so a page can back
- * off when it is rate limited.
+ * The CORS headers for endpoints a browser-based client can call. The MCP headers
+ * are spelled as the spec writes them, because browsers compare header names
+ * without regard to case. `Mcp-Session-Id` and `Last-Event-ID` are for clients of
+ * the older protocol revisions, which can send them even though this server keeps
+ * no sessions or streams. `traceparent`, `tracestate` and `baggage` carry
+ * OpenTelemetry trace context. `DELETE` is listed so that a client trying to end a
+ * session gets our plain 405 and not a CORS failure. `Retry-After` is exposed so a
+ * page can back off when it is rate limited.
  */
 // eslint-disable-next-line tslop/no-known-value-widening -- callers index these headers by name, which the literal type does not allow
 export const CORS_HEADERS: Readonly<Record<string, string>> = {
@@ -53,7 +54,8 @@ export function preflight(): Response {
 /**
  * The same answer with the CORS headers added. Better Auth answers the token,
  * revoke and registration endpoints without them, so a browser-based assistant
- * could not read the reply. The status, body and other headers pass through.
+ * cannot read the reply. Any CORS header the answer already carries is replaced.
+ * The status, body and other headers pass through unchanged.
  *
  * @param answer - the answer to open to browsers
  * @returns a new response carrying the CORS headers
@@ -71,13 +73,13 @@ export function withCors(answer: Response): Response {
 }
 
 /**
- * A JSON response that must never be cached or stored. RFC 6749 section 5.1
- * asks for both `Cache-Control: no-store` and `Pragma: no-cache` on token
- * responses (the second is for HTTP/1.0 caches), so every response carries both.
+ * A JSON response that must never be cached or stored. RFC 6749 section 5.1 asks
+ * for both `Cache-Control: no-store` and `Pragma: no-cache` on token responses. The
+ * `Pragma` header is for HTTP/1.0 caches, so every response carries both.
  *
  * @param body - the JSON body
- * @param status - the status code
- * @param extra - headers to add
+ * @param status - the status code, 200 by default
+ * @param extra - headers added last, so they override the defaults of the same name
  * @returns the response
  */
 export function noStoreJson(
@@ -97,10 +99,10 @@ export function noStoreJson(
 }
 
 /**
- * The token from an `Authorization: Bearer ...` header, if present.
+ * The token from an `Authorization: Bearer ...` header.
  *
  * @param request - the request
- * @returns the token, or undefined
+ * @returns the token, or undefined when the header is missing or is not a bearer header
  */
 export function bearerToken(request: Request): string | undefined {
   const header = request.headers.get('authorization') ?? '';

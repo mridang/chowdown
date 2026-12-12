@@ -8,6 +8,7 @@
  * rather than leaking details.
  */
 
+import { AuthResponses } from '@/app/_auth/responses';
 import { GoogleOAuthClient } from '@/domain/pure/drive/google';
 import {
   EXTRA_PURPOSES,
@@ -23,6 +24,7 @@ import { OTHER_FLOWS } from '@/app/_auth/hooks';
 import type { NextRequest, NextResponse } from 'next/server';
 
 const flow = new SignInFlow();
+const responses = new AuthResponses();
 
 /** The purpose label a Drive round trip carries at the front of its `state`. */
 const DRIVE_PURPOSE = 'drive';
@@ -71,7 +73,7 @@ export async function finishDriveReturn(
       purpose: DRIVE_PURPOSE,
       oauthError,
     });
-    return flow.finish(origin, failure(oauthError ? 'denied' : 'error'));
+    return responses.finish(origin, failure(oauthError ? 'denied' : 'error'));
   }
   if (!env.GOOGLE_OAUTH_CLIENT_ID || !env.GOOGLE_OAUTH_CLIENT_SECRET) {
     await errorContext.set({ 'auth.failure': 'not_configured' });
@@ -79,7 +81,7 @@ export async function finishDriveReturn(
       event: 'auth.callback.not_configured',
       missing: ['GOOGLE_OAUTH_CLIENT_ID'],
     });
-    return flow.finish(origin, failure('error'));
+    return responses.finish(origin, failure('error'));
   }
   const context = {
     request,
@@ -103,7 +105,7 @@ export async function finishDriveReturn(
         event: 'auth.callback.failed',
         error: `token exchange: http ${tokens.status}`,
       });
-      return flow.finish(origin, failure('error'));
+      return responses.finish(origin, failure('error'));
     }
     await errorContext.set({ 'auth.step': 'userinfo' });
     const info = await client.getUserInfo(tokens.value.access_token);
@@ -113,7 +115,7 @@ export async function finishDriveReturn(
         event: 'auth.callback.failed',
         error: `userinfo: http ${info.status}`,
       });
-      return flow.finish(origin, failure('error'));
+      return responses.finish(origin, failure('error'));
     }
     await errorContext.set({ 'auth.step': 'finish' });
     const done = await OTHER_FLOWS[DRIVE_PURPOSE].complete(
@@ -132,6 +134,6 @@ export async function finishDriveReturn(
           ? `${error.name}: ${error.message}`
           : String(error),
     });
-    return flow.finish(origin, failure('error'));
+    return responses.finish(origin, failure('error'));
   }
 }

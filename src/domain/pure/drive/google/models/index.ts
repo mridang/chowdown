@@ -1,9 +1,10 @@
 /**
  * @packageDocumentation
  *
- * The Google OAuth request/response models: one Zod schema and its inferred
- * type per file. The schemas carry any per-field quirks so the client stays a
- * thin map of endpoint to typed result.
+ * The Google OAuth request and response models. Each file holds one Zod schema
+ * and its inferred type, and this barrel re-exports all of them. Any per-field
+ * quirk belongs in its schema, which keeps the client a thin map from endpoint to
+ * typed result.
  */
 
 export type { ExchangeCodeRequest } from '@/domain/pure/drive/google/models/exchange-code-request';

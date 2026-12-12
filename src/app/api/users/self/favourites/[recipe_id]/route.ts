@@ -66,7 +66,6 @@ export async function PUT(
     return auth.response;
   }
   const { recipe_id: id } = await params;
-  // Only the user's own recipes can be favourited.
   if (!(await ownsRecipe(auth.value, id))) {
     return problems.notFound('recipe');
   }
@@ -89,8 +88,6 @@ export async function DELETE(
   }
   const { recipe_id: id } = await params;
   const owned = await ownsRecipe(auth.value, id);
-  // A heart can outlive its recipe (deleted in Drive). Removing it is always
-  // fine and touches no file, so it still succeeds.
   await (owned
     ? services().favourites.setAndTag(auth.value, id, false)
     : services().favourites.set(auth.value, id, false));

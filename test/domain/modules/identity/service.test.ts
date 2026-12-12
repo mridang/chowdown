@@ -6,18 +6,24 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { NextResponse } from 'next/server';
 
 import {
   AppAuthFactory,
   MAX_METADATA_BYTES,
-  RETURN_COOKIE,
   RequestGuard,
   SIGN_IN_PURPOSE,
-  STATE_COOKIE,
   SignInFlow,
   UserRepository,
 } from '@/domain/modules/identity';
+import {
+  oauthAccessToken,
+  oauthClient,
+  oauthClientAssertion,
+  oauthClientResource,
+  oauthConsent,
+  oauthRefreshToken,
+  oauthResource,
+} from '@/domain/db/schema';
 import { installFakeTracing } from '../../../fixtures/observability/fake-tracing';
 import { APP_MIGRATIONS } from '../../../fixtures/db/migrations';
 import { sqliteDatabase } from '../../../fixtures/db/sqlite-db';
@@ -38,9 +44,19 @@ const { services } = await import('@/domain/services');
 const flow = new SignInFlow();
 const guard = new RequestGuard();
 
+const oauthTables = {
+  oauthClient,
+  oauthResource,
+  oauthClientResource,
+  oauthRefreshToken,
+  oauthAccessToken,
+  oauthConsent,
+  oauthClientAssertion,
+};
+
 /** The factory over a database, as the composition root builds it. */
 const factoryOver = (db: Database) =>
-  new AppAuthFactory(new UserRepository(db));
+  new AppAuthFactory(new UserRepository(db), oauthTables);
 const factory = () => factoryOver(sqliteDatabase().db);
 
 const getCurrentUser = async () => services().identity.getCurrentUser();
@@ -60,16 +76,14 @@ describe('RequestGuard.crossSiteRefusal', () => {
     expect(guard.crossSiteRefusal(appRequest('DELETE', '/x'))).toBeUndefined();
   });
 
-  it('refuses one from another site with a 403 problem document', async () => {
-    const res = guard.crossSiteRefusal(
-      appRequest('DELETE', '/x', {
-        headers: { 'sec-fetch-site': 'cross-site' },
-      }),
-    );
-    expect(res?.status).toBe(403);
-    expect(res?.headers.get('content-type')).toBe('application/problem+json');
-    expect(res?.headers.get('cache-control')).toBe('no-store');
-    expect(await res?.json()).toEqual({
+  it('refuses one from another site with a 403 refusal', () => {
+    expect(
+      guard.crossSiteRefusal(
+        appRequest('DELETE', '/x', {
+          headers: { 'sec-fetch-site': 'cross-site' },
+        }),
+      ),
+    ).toEqual({
       type: '/problems/forbidden',
       title: 'Forbidden',
       status: 403,
@@ -126,62 +140,6 @@ describe('RequestGuard.isSameOriginPost', () => {
       ),
     ).toBe(false);
     expect(guard.isSameOriginPost(headers({}), ORIGIN)).toBe(true);
-  });
-});
-const start = (returnTo: string | undefined, secure = true) => {
-  const response = NextResponse.next();
-  flow.startCookies(response, { state: 'signin.abc', returnTo, secure });
-  return response;
-};
-
-describe('SignInFlow.startCookies', () => {
-  it('keeps the state in a short-lived, httpOnly, lax cookie', () => {
-    expect(start('/app').cookies.get(STATE_COOKIE)).toMatchObject({
-      value: 'signin.abc',
-      httpOnly: true,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 600,
-      secure: true,
-    });
-  });
-
-  it('remembers where to land afterwards with the same attributes', () => {
-    expect(start('/recipes/add').cookies.get(RETURN_COOKIE)).toMatchObject({
-      value: '/recipes/add',
-      httpOnly: true,
-      sameSite: 'lax',
-      maxAge: 600,
-    });
-  });
-
-  it('clears an earlier return path when there is none this time', () => {
-    const cookie = start(undefined).cookies.get(RETURN_COOKIE);
-    expect(cookie).toMatchObject({ value: '', expires: new Date(0) });
-  });
-
-  it('is not Secure over plain http (local development)', () => {
-    expect(start('/app', false).cookies.get(STATE_COOKIE)?.secure).toBe(false);
-  });
-});
-
-describe('SignInFlow.finish', () => {
-  it('redirects to the path on this site', () => {
-    const response = flow.finish('https://app.test', '/app');
-    expect(response.status).toBe(307);
-    expect(response.headers.get('location')).toBe('https://app.test/app');
-  });
-
-  it('clears both one-time cookies', () => {
-    const response = flow.finish('https://app.test', '/app');
-    expect(response.cookies.get(STATE_COOKIE)).toMatchObject({
-      value: '',
-      expires: new Date(0),
-    });
-    expect(response.cookies.get(RETURN_COOKIE)).toMatchObject({
-      value: '',
-      expires: new Date(0),
-    });
   });
 });
 /** A sample set of valid labels, as a caller would pass in (sign-in plus one extra). */
@@ -544,13 +502,11 @@ describe('with a signed-in world', () => {
         appRequest('DELETE', '/x'),
       );
       expect(caller.ok).toBe(false);
-      if (!caller.ok) {
-        expect(caller.response.status).toBe(401);
-        expect(await caller.response.json()).toMatchObject({
-          type: '/problems/unauthorized',
-          detail: 'Sign in first.',
-        });
-      }
+      expect(!caller.ok && caller.refusal).toMatchObject({
+        status: 401,
+        type: '/problems/unauthorized',
+        detail: 'Sign in first.',
+      });
     });
 
     it('answers 401 once the session has been ended', async () => {
@@ -569,7 +525,7 @@ describe('with a signed-in world', () => {
           headers: { 'sec-fetch-site': 'cross-site' },
         }),
       );
-      expect(!caller.ok && caller.response.status).toBe(403);
+      expect(!caller.ok && caller.refusal.status).toBe(403);
     });
   });
 

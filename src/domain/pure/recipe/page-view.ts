@@ -2,10 +2,10 @@
  * @packageDocumentation
  *
  * Small pure helpers for the recipe page, kept out of the components so they can
- * be unit-tested without a DOM: how many servings a recipe makes, which units
- * the switch starts on, which personal note belongs beside which ingredient or
- * step, the plain text of a step (for cook mode) and the metadata the facts grid
- * doesn't already show.
+ * be unit-tested without a DOM. They cover how many servings a recipe makes,
+ * which units the switch starts on, which personal note belongs beside which
+ * ingredient or step, the plain text of a step (for cook mode) and the metadata
+ * the facts grid does not already show.
  */
 
 import { facet } from '@/domain/pure/recipe/taxonomy';
@@ -20,16 +20,16 @@ import type { Note, StepToken, UnitSystem } from '@/domain/pure/cooklang';
 
 const DIGITS_PLUS = /\d+/u;
 
-/** What the servings stepper starts on when a recipe doesn't say. */
+/** What the servings stepper starts on when a recipe does not say. */
 export const DEFAULT_SERVINGS = 4;
 
-/** The largest serving count the stepper offers, so a typo can't run away. */
+/** The largest serving count the stepper offers, so a typo cannot run away. */
 export const MAX_SERVINGS = 99;
 
 /**
  * How many people a recipe says it feeds, read from its `>> servings:` (or
- * `serves:`) metadata, or undefined when it doesn't say. The first whole number
- * wins ("4", "4-6", "Serves 4 people"); a value without one counts as unsaid.
+ * `serves:`) metadata, or undefined when it does not say. The first whole number
+ * wins ("4", "4-6", "Serves 4 people"). A value without one counts as unsaid.
  * The facts grid uses this so it never shows a made-up serving count.
  */
 export function declaredServings(
@@ -48,7 +48,7 @@ export function declaredServings(
 
 /**
  * The number the servings stepper starts on: what the recipe says, or
- * {@link DEFAULT_SERVINGS} when it doesn't, so amounts can still be scaled.
+ * {@link DEFAULT_SERVINGS} when it does not, so amounts can still be scaled.
  */
 export function servingsOf(
   metadata: readonly (readonly [string, string])[],
@@ -62,16 +62,24 @@ export type UnitChoice = 'original' | UnitSystem;
 /**
  * Where the units switch starts: the user's saved preference when they have one,
  * otherwise the recipe as written.
+ *
+ * @param saved - The saved unit system, if the user has one.
+ * @returns The unit choice the switch starts on.
  */
 export function initialUnits(saved: string | null | undefined): UnitChoice {
   return saved && isUnitSystem(saved) ? saved : 'original';
 }
 
 /**
- * An amount as it should read once the visitor's servings and units are applied:
+ * An amount as the visitor sees it once their servings and units are applied:
  * scaled by `factor` (people now over people the recipe is written for), then
  * converted unless they asked for the recipe's own units. Amounts without a
  * number ("a pinch") come back as written.
+ *
+ * @param quantity - The amount as the recipe writes it.
+ * @param factor - The servings ratio: people now over people the recipe is for.
+ * @param units - The unit choice the visitor made.
+ * @returns The amount to show.
  */
 export function displayQuantity(
   quantity: string,
@@ -86,7 +94,7 @@ export function displayQuantity(
 
 /** A note as the page shows it in the Notes section. */
 export interface GeneralNote {
-  /** What it is attached to, when it didn't land beside an ingredient or step. */
+  /** What it is attached to, when it did not land beside an ingredient or step. */
   readonly label?: string;
   readonly text: string;
 }
@@ -97,7 +105,7 @@ export interface GroupedNotes {
   readonly byIngredient: readonly (readonly string[])[];
   /** Note texts per step, in the same order as the method. */
   readonly byStep: readonly (readonly string[])[];
-  /** Whole-recipe notes, plus any note whose target can't be found. */
+  /** Whole-recipe notes, plus any note whose target cannot be found. */
   readonly general: readonly GeneralNote[];
 }
 
@@ -121,7 +129,7 @@ function namesMatch(ingredient: string, target: string): boolean {
   );
 }
 
-/** Decide where one note goes; `lowered` are the lower-cased ingredient names. */
+/** Decide where one note goes. `lowered` are the lower-cased ingredient names. */
 function placeNote(
   note: Readonly<Note>,
   lowered: readonly string[],
@@ -152,8 +160,13 @@ function placeNote(
  * Sort personal notes to where they belong. An ingredient note lands on every
  * ingredient whose name matches loosely (exact, or one contains the other), so a
  * note on "lime" sits beside "lime juice". A note whose ingredient or step no
- * longer exists isn't dropped; it moves to the general list with a label, so
+ * longer exists is not dropped. It moves to the general list with a label, so
  * nothing the user wrote ever disappears.
+ *
+ * @param notes - The personal notes of the recipe.
+ * @param ingredientNames - The ingredient names, in list order.
+ * @param stepCount - How many steps the method has.
+ * @returns The notes sorted by ingredient, by step and into the general list.
  */
 export function groupNotes(
   notes: readonly Readonly<Note>[],
@@ -179,7 +192,12 @@ export function groupNotes(
   };
 }
 
-/** The words of a step as plain text, ingredient and timer names included. */
+/**
+ * The words of a step as plain text, ingredient and timer names included.
+ *
+ * @param tokens - The parsed tokens of one step.
+ * @returns The step's words with single spaces between them.
+ */
 export function stepText(tokens: readonly StepToken[]): string {
   return tokens
     .map((token) => {
@@ -216,6 +234,9 @@ const HANDLED_KEYS: ReadonlySet<string> = new Set([
  * The metadata left over once the facts grid, the source line and the photos
  * have taken theirs (an author, a yield, anything a user typed by hand), so no
  * line of a recipe's file is hidden from the page.
+ *
+ * @param metadata - The recipe's metadata as key and value pairs.
+ * @returns The pairs that the page still has to show.
  */
 export function extraMetadata(
   metadata: readonly (readonly [string, string])[],

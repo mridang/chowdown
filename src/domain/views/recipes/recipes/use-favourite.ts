@@ -30,7 +30,7 @@ export async function saveFavourite(
   next: boolean,
   send: Send = fetch,
 ): Promise<boolean> {
-  setFavouriteOverride(recipeId, next); // optimistic
+  setFavouriteOverride(recipeId, next);
   try {
     const res = await send(favouriteUrl(recipeId), {
       method: next ? 'PUT' : 'DELETE',
@@ -40,7 +40,7 @@ export async function saveFavourite(
     }
     return true;
   } catch {
-    setFavouriteOverride(recipeId, !next); // roll back
+    setFavouriteOverride(recipeId, !next);
     return false;
   }
 }

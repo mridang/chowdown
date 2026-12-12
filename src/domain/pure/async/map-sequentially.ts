@@ -13,6 +13,7 @@
  * throws, the later items are never started and the returned promise rejects.
  * @param items - The things to work through.
  * @param step - The async work for one item.
+ * @returns The results, one per item, in the order of `items`.
  */
 export async function mapSequentially<T, R>(
   items: readonly T[],

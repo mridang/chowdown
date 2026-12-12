@@ -36,7 +36,6 @@ export function DeleteAccountDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Move focus to Cancel (the safe choice) once the dialog is showing.
   useEffect(() => {
     if (open) {
       cancel.current?.focus();
@@ -48,8 +47,6 @@ export function DeleteAccountDialog({
     setError(null);
     const result = await deleteAccount();
     if (result.deleted) {
-      // A full load, not a client navigation: nothing cached about the
-      // signed-in person should survive their account.
       globalThis.location.assign('/');
       return;
     }

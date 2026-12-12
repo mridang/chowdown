@@ -1,10 +1,15 @@
 /**
  * @packageDocumentation
  *
- * The marker base every API request/response model extends, so the request and
- * response shapes of a service client are recognisable as one family and have a
- * home for any shared model logic. It is deliberately empty for now.
+ * The marker base every API request and response model extends. Extending it
+ * makes the shapes of a service client easy to recognise as one family, and
+ * gives shared model logic a place to live. The type holds nothing yet, on
+ * purpose.
  */
 
-/** Base for every API request/response model. @public */
+/**
+ * Base type for every API request and response model. It carries no members
+ * today, so any object type fits it.
+ * @public
+ */
 export type ApiModel = object;

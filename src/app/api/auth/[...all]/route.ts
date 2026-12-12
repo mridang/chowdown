@@ -22,9 +22,8 @@ export const dynamic = 'force-dynamic';
  */
 async function handle(request: Request): Promise<Response> {
   const answer = await services().identity.auth().handler(request);
-  new PurgeSchedule().sweepSometimes(
-    services().identity.connections.sweeps(),
-    (work) => runtime.runInBackground(work),
+  new PurgeSchedule().sweepSometimes(services().connections.sweeps(), (work) =>
+    runtime.runInBackground(work),
   );
   return answer;
 }

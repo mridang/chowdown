@@ -133,7 +133,6 @@ function spread(
     .toSorted(([a], [b]) => a - b)
     .map(([, list]) => list);
   const rounds = Math.max(0, ...queues.map((queue) => queue.length));
-  // Round 0 is every style's first recipe, round 1 every style's second, …
   return Array.from({ length: rounds }, (_, round) =>
     queues.flatMap((queue) => queue.slice(round, round + 1)),
   )
@@ -258,8 +257,6 @@ export function browseRecipes(
   const words = foldText(query).split(WHITESPACE_RUN).filter(Boolean);
   const favouritesOnly = args['favourites_only'] === true;
 
-  // Everything but the time limit, so the recipes a time limit left out for not
-  // stating a time can be counted.
   const fitsRest = (r: ScenarioRecipe): boolean =>
     BROWSE_FACETS.every(({ facet: key }) => hasAny(r, key, matching(key))) &&
     (!favouritesOnly || r.favourite) &&
@@ -283,7 +280,6 @@ export function browseRecipes(
     (asked.length > 0 ? ` for ${asked.join(', ')}` : '') +
     (also.length > 0 ? ` (${also.join(', ')})` : '');
 
-  // Recipes that don't say how long they take can't be matched to a time limit.
   const note = untimedNote(
     maxMinutes === undefined
       ? 0
@@ -298,9 +294,6 @@ export function browseRecipes(
       recipes: [],
     };
   }
-  // The round-robin order does not depend on how many are asked for, so taking
-  // the first `offset + limit` and dropping the first `offset` gives pages that
-  // follow one another without gaps or repeats.
   const offset = offsetArg(args['offset']);
   const shown = spread(hits, offset + limitArg(args['limit'])).slice(offset);
   if (shown.length === 0) {
@@ -437,7 +430,6 @@ export function recipesFromIngredients(
     };
   }
   if (reachable === 0) {
-    // Nothing is within reach, so show what comes closest rather than a dead end.
     const closest = closestMatches(matches, limit);
     if (closest.length === 0) {
       return {
@@ -516,7 +508,6 @@ export function filterOverview(
   const sections = FACETS.flatMap((f) => {
     const counted = tally(recipes, f.key);
     const classified = [...counted.values()].reduce((a, b) => a + b, 0);
-    // Recipes with no eating style are counted too, so the totals add up.
     const counts =
       f.key === 'diet_type' && classified < recipes.length
         ? new Map([...counted, ['Unclassified', recipes.length - classified]])
@@ -524,7 +515,6 @@ export function filterOverview(
     if (counts.size === 0) {
       return [];
     }
-    // Eating styles keep their usual order; the rest go most common first.
     const entries = [...counts].toSorted(([a, x], [b, y]) =>
       f.key === 'diet_type'
         ? dietPosition(a) - dietPosition(b)
@@ -585,10 +575,8 @@ async function loadRows(deps: ScenarioDeps): Promise<readonly Recipe[]> {
     return await deps.rows();
   } catch (error) {
     if (error instanceof DriveNotConnectedError) {
-      // Nothing to answer from, and the reason matters: say it.
       throw error;
     }
-    // Answer from what there is; an empty collection reads as empty.
     return rows;
   }
 }

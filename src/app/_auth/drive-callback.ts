@@ -8,13 +8,10 @@
  * app-managed "Recipes" folder exists.
  */
 
+import { AuthResponses } from '@/app/_auth/responses';
 import { services } from '@/domain/services';
 import { encryptSecret } from '@/domain/pure/crypto';
-import {
-  LANDING_PATH,
-  SIGN_IN_FAILED_PATH,
-  SignInFlow,
-} from '@/domain/modules/identity';
+import { LANDING_PATH, SIGN_IN_FAILED_PATH } from '@/domain/modules/identity';
 import { errorContext } from '@/utils/tracing';
 import { logError } from '@/utils/log';
 import { driveResultPath } from '@/domain/pure/drive/access';
@@ -25,7 +22,7 @@ import type {
 } from '@/domain/pure/drive/google';
 import type { NextResponse } from 'next/server';
 
-const flow = new SignInFlow();
+const responses = new AuthResponses();
 
 /** Where a Drive round trip stands: who is asking, and where it came from. */
 export interface DriveContext {
@@ -83,7 +80,7 @@ export async function completeDriveConnect(
   const user = signed ? await users.findById(signed.user.id) : undefined;
   if (!user) {
     await errorContext.set({ 'auth.failure': 'no_session' });
-    return flow.finish(origin, SIGN_IN_FAILED_PATH);
+    return responses.finish(origin, SIGN_IN_FAILED_PATH);
   }
   await errorContext.set({ 'user.id': user.id });
   const grant = checkDriveGrant({
@@ -99,10 +96,8 @@ export async function completeDriveConnect(
     if (grant.log) {
       logError({ event: 'auth.drive_grant_rejected', detail: grant.log });
     }
-    return flow.finish(origin, driveResultPath(grant.result));
+    return responses.finish(origin, driveResultPath(grant.result));
   }
-  // The fresh access token is used directly (no refresh round trip). The
-  // folder comes first so a failure here leaves nothing half-connected.
   const recipesFolderId =
     user.recipes_folder_id ??
     (await services().drive.ensureRecipesFolder(tokens.access_token));
@@ -113,5 +108,5 @@ export async function completeDriveConnect(
     user.id,
     await encryptSecret(grant.refreshToken, env.TOKEN_ENCRYPTION_KEY),
   );
-  return flow.finish(origin, returnTo ?? LANDING_PATH);
+  return responses.finish(origin, returnTo ?? LANDING_PATH);
 }

@@ -19,7 +19,7 @@ export function CookVisual({
           <p className="truncate text-xs font-semibold text-subtle">
             {recipe.title}
           </p>
-          {/* The progress bar, three quarters of the way through the steps. */}
+
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink/10">
             <div className="h-full w-3/4 rounded-full bg-flame" />
           </div>

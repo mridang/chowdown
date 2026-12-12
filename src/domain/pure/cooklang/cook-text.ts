@@ -1,3 +1,29 @@
+/**
+ * @packageDocumentation
+ *
+ * Raw-text helpers for the `.cook` files that chowdown writes to Drive. They
+ * work on the string alone and never round-trip through the Cooklang parser,
+ * because parsing and writing again would silently drop comments, metadata
+ * order and anything else the parser does not model. That would destroy the
+ * data these features add, such as the captured prompt and the cooking log.
+ * So every change here is additive text editing on the source the user owns.
+ *
+ * Two product concepts live here.
+ *
+ *   - Uncurated stubs. When the MCP `capture_idea` tool records a wish, such as
+ *     "I should figure out how to make paneer ki sabji", it creates a stub
+ *     `.cook` file. The stub's filename carries an `[uncurated]` marker, with
+ *     a flat structure and no special folder, and its body keeps the original
+ *     prompt verbatim. The app reads the marker to group these on an
+ *     "Uncurated" shelf.
+ *
+ *   - Cooking logs. When the MCP `log_cooking` tool records a real cook, such
+ *     as "made bolognese today, used 500 g pork and 1 L milk, turned out great",
+ *     it appends a dated line that the Cooklang parser reads as a comment. The
+ *     recipe gathers the user's real-world notes over time and its method stays
+ *     the same.
+ */
+
 import { compareText } from '@/domain/pure/format';
 
 const LINE_BREAK_2 = /\r?\n/u;
@@ -7,34 +33,9 @@ const COOK = /\.cook$/iu;
 const START_DOT_PLUS = /^\.+/u;
 
 /**
- * @packageDocumentation
- *
- * Raw-text helpers for the `.cook` files chowdown writes to Drive. These are
- * deliberately string-only and never round-trip through the Cooklang parser:
- * parsing and re-serialising would silently drop comments, metadata ordering
- * and anything the parser doesn't model, which would destroy exactly the data
- * the write features add (the captured prompt, the cooking log). So every
- * mutation here is additive text surgery on the source the user owns.
- *
- * Two product concepts live here:
- *
- *   - **Uncurated stubs** — when the MCP `capture_idea` tool records a wish
- *     ("I should figure out how to make paneer ki sabji"), we create a stub
- *     `.cook` whose *filename* carries an `[uncurated]` marker (flat structure,
- *     no special folder) and whose body preserves the original prompt verbatim.
- *     The app UI reads the marker to group these onto an "Uncurated" shelf.
- *
- *   - **Cooking logs** — when the MCP `log_cooking` tool records a real cook
- *     ("made bolognese today, used 500 g pork and 1 L milk, turned out great"),
- *     we append a dated line the Cooklang parser treats as a comment, so the
- *     recipe accrues the user's real-world notes over time without changing the
- *     method itself.
- */
-
-/**
- * Filename marker that flags an uncurated stub. Kept as a bracketed suffix
- * before the extension so it reads naturally in Drive ("paneer ki sabji
- * [uncurated].cook") and is trivial to detect and strip.
+ * Filename marker that flags an uncurated stub. It is a bracketed suffix before
+ * the extension, so the name reads naturally in Drive ("paneer ki sabji
+ * [uncurated].cook") and is easy to detect and strip.
  */
 export const UNCURATED_MARKER = '[uncurated]';
 
@@ -57,24 +58,32 @@ export function sanitiseName(name: string): string {
     .trim();
 }
 
-/** Build the filename for an uncurated stub, e.g. `paneer ki sabji [uncurated].cook`. */
+/**
+ * Build the filename for an uncurated stub, such as `paneer ki sabji [uncurated].cook`.
+ * An empty name becomes `untitled`, so the file always has a name.
+ * @param name - The dish name, as the user or the model gave it.
+ */
 export function uncuratedFilename(name: string): string {
   const clean = sanitiseName(name) || 'untitled';
   return `${clean} ${UNCURATED_MARKER}.cook`;
 }
 
-/** True if a filename is an uncurated stub (case-insensitive, extension optional). */
+/**
+ * Whether a filename marks an uncurated stub. The check ignores case and does
+ * not need the `.cook` extension.
+ * @param filename - The file name, with or without its extension.
+ */
 export function isUncurated(filename: string): boolean {
   return filename.toLowerCase().includes(UNCURATED_MARKER);
 }
 
-/** The marker a bookmarked recipe carries until it has been reviewed. */
+/** Matches the uncurated marker anywhere in a name, ignoring case. */
 const UNCURATED_PATTERN = /\[uncurated\]/iu;
 
 /**
  * Human-facing recipe name from a filename: drop the `.cook` extension and the
- * uncurated marker, then tidy whitespace. `pancakes.cook` -> `pancakes`;
- * `paneer ki sabji [uncurated].cook` -> `paneer ki sabji`.
+ * uncurated marker, then tidy whitespace. `pancakes.cook` becomes `pancakes`,
+ * and `paneer ki sabji [uncurated].cook` becomes `paneer ki sabji`.
  */
 export function recipeDisplayName(filename: string): string {
   return filename
@@ -93,10 +102,12 @@ function asComment(text: string): string {
 }
 
 /**
- * Build the body of an uncurated stub. The original prompt is preserved
- * verbatim as a comment so nothing the user said is lost, and a `draft` (e.g.
- * A recipe the calling assistant generated) is included as the method when
- * provided; otherwise a gentle placeholder stands in until the user curates it.
+ * Build the body of an uncurated stub. The original prompt is kept verbatim as
+ * a comment, so nothing the user said is lost. A draft method, such as a recipe
+ * the calling assistant generated, becomes the method when one is given.
+ * Otherwise a short placeholder stands in until the user curates the recipe.
+ * @param input - The dish name, the prompt, an optional draft method, and the
+ * date to record. The date defaults to now.
  */
 export function buildStubSource(
   input: Readonly<{
@@ -122,7 +133,7 @@ export function buildStubSource(
   return `${lines.join('\n')}\n`;
 }
 
-/** What ends a line for `.` in a regular expression. */
+/** The characters that end a line. They are the ones a `.` in a pattern will not cross. */
 const LINE_BREAK = /[\n\r\u2028\u2029]/u;
 
 /**
@@ -158,14 +169,16 @@ function flattenLineBreaks(text: string): string {
 }
 
 /**
- * Insert or update `>> key: value` metadata lines, non-destructively. An
- * existing line for a key (case-insensitive) is rewritten in place; new keys
- * are inserted just after the last metadata line at the top of the file, so the
- * metadata block stays together and the method below is untouched. Like the
- * rest of this module, it's text surgery — it never round-trips through the
- * parser, so comments, ordering and the cooking log all survive.
+ * Insert or update `>> key: value` metadata lines, without touching the rest of
+ * the file. An existing line for a key (case-insensitive) is rewritten in place.
+ * The first such line is the one rewritten, and any later repeats are dropped,
+ * so a stale duplicate cannot hide the value just set. New keys are inserted
+ * just after the last metadata line at the top of the file, so the metadata
+ * block stays together and the method below is untouched. Like the rest of this
+ * module, it is text editing that never round-trips through the parser, so
+ * comments, ordering and the cooking log all survive.
  * @param source - The `.cook` source.
- * @param pairs - `[key, value]` metadata to set (one line each).
+ * @param pairs - `[key, value]` metadata to set, one line each.
  */
 export function upsertMetadata(
   source: string,
@@ -176,17 +189,13 @@ export function upsertMetadata(
     pairs.map(([k, v]) => [k.trim().toLowerCase(), { k: k.trim(), v }]),
   );
 
-  // For each line, the lower-cased key it sets if it is a metadata line for
-  // one of the keys we were given.
   const keyOfLine = lines.map((line) => {
     const parts = metadataParts(line);
     const key =
       parts?.value === undefined ? undefined : parts.key.trim().toLowerCase();
     return key !== undefined && byLowerKey.has(key) ? key : undefined;
   });
-  // The first line for a key is the one rewritten; later repeats are dropped,
-  // so a stale duplicate cannot shadow the value just set. Reversing means the
-  // first index is the one the Map keeps.
+  // Reversed, because a Map keeps the last value set for a key.
   const firstLineOfKey = new Map(
     keyOfLine
       .flatMap((key, index) =>
@@ -195,7 +204,6 @@ export function upsertMetadata(
       .toReversed(),
   );
 
-  // Rewrite the first metadata line for each key in place, and drop its repeats.
   const rewritten = lines.flatMap((line, index) => {
     const key = keyOfLine[index];
     const entry = key === undefined ? undefined : byLowerKey.get(key);
@@ -207,7 +215,6 @@ export function upsertMetadata(
       : [];
   });
 
-  // Insert the keys that weren't already present.
   const toInsert = pairs
     .values()
     .filter(([k]) => !firstLineOfKey.has(k.trim().toLowerCase()))
@@ -223,7 +230,7 @@ export function upsertMetadata(
 
 /**
  * The index of the last `>>` metadata line in the block at the top of the file
- * (blank lines allowed between them), or -1 if the file doesn't start with
+ * (blank lines allowed between them), or -1 if the file does not start with
  * one. The block ends at the first line that is neither metadata nor blank.
  */
 function lastMetadataLine(lines: readonly string[]): number {
@@ -236,7 +243,7 @@ function lastMetadataLine(lines: readonly string[]): number {
 
 /**
  * Remove every `>> key: …` metadata line for `key` (case-insensitive), leaving
- * the rest of the file untouched. A no-op if the key isn't present.
+ * the rest of the file untouched. It does nothing if the key is not present.
  */
 export function removeMetadata(source: string, key: string): string {
   const target = key.trim().toLowerCase();
@@ -249,14 +256,14 @@ export function removeMetadata(source: string, key: string): string {
     .join('\n');
 }
 
-/** Metadata values that mean "no value" — a model's way of saying it doesn't know. */
+/** Metadata values that mean there is no value, such as the placeholder a model writes when it does not know. */
 const EMPTY_VALUE =
   /^(unknown|n\/a|na|none|null|undefined|-+|tbd|not specified)?$/iu;
 
 /**
  * Drop `>> key: value` metadata lines whose value is blank or a placeholder
  * like "unknown". The conversion model sometimes emits `>> servings: ` or
- * `>> time: unknown` for things the page never said; those would show up as
+ * `>> time: unknown` for things the page never said. Those would show up as
  * junk on the recipe card, so remove them. Only the metadata lines are touched.
  */
 export function removeEmptyMetadata(source: string): string {
@@ -279,7 +286,7 @@ export function sourceUrlOf(source: string): string | undefined {
 
 /**
  * The site a web address belongs to: its lower-case host without `www.`.
- * Returns undefined for anything that isn't an http(s) address, so a stray
+ * Returns undefined for anything that is not an http(s) address, so a stray
  * `>> source: my gran` never becomes a "site".
  */
 export function domainOf(url: string): string | undefined {
@@ -305,11 +312,13 @@ const TRACKING_PARAM =
   /^(utm\w*|fbclid|gclid|mc_\w+|ref|ref_src|igshid|si|feature|spm|cid)$/iu;
 
 /**
- * Normalise a URL for "is this the same page?" comparison: lower-case host
- * without `www.`, no fragment, no trailing slash, and no *tracking* parameters.
- * Parameters that identify the page are kept — `watch?v=abc` and `watch?v=xyz`
- * are different videos — and sorted so their order doesn't matter. Returns the
- * trimmed input unchanged if it isn't a parseable URL.
+ * Normalise a URL for comparison, to answer whether two links point to the same
+ * page. The result has a lower-case host without `www.`, no fragment, no
+ * trailing slash and no tracking parameters. Parameters that identify the page
+ * are kept, because `watch?v=abc` and `watch?v=xyz` are different videos. The
+ * kept parameters are sorted, so their order does not matter. The trimmed input
+ * comes back unchanged when it is not a parseable URL.
+ * @param url - The link to normalise.
  */
 export function normalizeSourceUrl(url: string): string {
   try {
@@ -328,19 +337,22 @@ export function normalizeSourceUrl(url: string): string {
 
 /**
  * A personal annotation attached to a recipe. Notes are additive and never
- * touch the original method: they're stored as Cooklang comment lines so the
- * recipe the user imported stays verbatim, while their own amendments ("use 3
- * avocados", "marinate overnight") accrue alongside it.
+ * touch the original method. They are stored as Cooklang comment lines, so the
+ * recipe the user imported stays verbatim, while their own amendments (such as
+ * "use 3 avocados" or "marinate overnight") collect alongside it.
  *
- *   - `scope: 'ingredient'` — shown next to the matching ingredient (`key` is
- *     the ingredient name).
- *   - `scope: 'step'` — shown next to the step (`key` is the 1-based number).
- *   - `scope: 'general'` — a free note shown in a Notes section.
+ *   - `scope: 'ingredient'` is shown next to the matching ingredient, and `key`
+ *     is the ingredient name.
+ *   - `scope: 'step'` is shown next to a step, and `key` is the 1-based step
+ *     number.
+ *   - `scope: 'general'` is a free note shown in a Notes section.
  */
 export interface Note {
+  /** Which part of the recipe the note belongs to. */
   readonly scope: 'general' | 'ingredient' | 'step';
-  /** Ingredient name or step number; empty for a general note. */
+  /** The ingredient name or step number. It is empty for a general note. */
   readonly key: string;
+  /** The note itself, as one line of plain text. */
   readonly text: string;
 }
 
@@ -357,12 +369,15 @@ export function appendNote(source: string, note: Readonly<Note>): string {
   return `${base}${noteLine(note)}\n`;
 }
 
-/** Extract all personal notes from a recipe's source, in file order. */
+/**
+ * Extract all personal notes from a recipe's source, in file order. A note is
+ * one line. A line separator inside its text, such as U+2028, rejects the note.
+ * @param source - The `.cook` source.
+ */
 export function extractNotes(source: string): readonly Note[] {
   return source.split(LINE_BREAK_2).flatMap((line): readonly Note[] => {
     const m = NOTE_LINE.exec(line);
     const text = (m?.[3] ?? '').trimStart();
-    // The text after the marker is one line: a stray line break ends the match.
     if (!m || LINE_BREAK.test(text)) {
       return [];
     }
@@ -373,18 +388,21 @@ export function extractNotes(source: string): readonly Note[] {
 
 /**
  * A note's ingredient key as it can be written: one line, with no `]`, since it
- * sits inside `[...]`. May come out empty (a key of only brackets), which can't
- * be written at all.
+ * sits inside `[...]`. It can come out empty, when the key is made of brackets
+ * only, and an empty key cannot be written at all.
  */
 export function flatNoteKey(key: string): string {
   return key.replaceAll(/[\]\s]+/gu, ' ').trim();
 }
 
-/** The text of one note as a comment line (the format {@link appendNote} writes). */
+/**
+ * The text of one note as a comment line, in the format {@link appendNote}
+ * writes. The key is cleaned first, because a `]` or a line break in it would
+ * end the marker early or start a line of its own.
+ * @param note - The note to write.
+ */
 function noteLine(note: Readonly<Note>): string {
   const flat = flattenLineBreaks(note.text).trim();
-  // A line break or a `]` in the key would end the marker early or start a
-  // line of its own.
   const key = flatNoteKey(note.key);
   const target = note.scope === 'general' ? '' : ` ${note.scope}:${key}`;
   return `-- [note${target}] ${flat}`;
@@ -432,7 +450,9 @@ function noteLineIndex(
 
 /** A single dated cooking-log entry parsed back out of a `.cook` file. */
 export interface CookingLogEntry {
+  /** The day of the cook, as an ISO date in UTC (`YYYY-MM-DD`). */
   readonly date: string;
+  /** What the user recorded about the cook, as one line of text. */
   readonly note: string;
 }
 

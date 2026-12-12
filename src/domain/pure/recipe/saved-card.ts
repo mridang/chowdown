@@ -27,7 +27,12 @@ function tagValues(tags: unknown, key: string): readonly string[] {
     : [];
 }
 
-/** The card for a recipe resource, or nothing when the answer is not one. */
+/**
+ * The card for a recipe resource, or nothing when the answer is not one.
+ *
+ * @param body - The parsed JSON body of the answer, not yet trusted.
+ * @returns The card, or `undefined` when the body lacks an id or a title.
+ */
 export function savedCard(body: unknown): CardRecipe | undefined {
   if (!isObject(body)) {
     return undefined;

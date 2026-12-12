@@ -1,3 +1,20 @@
+/**
+ * @packageDocumentation
+ *
+ * Reads one ingredient as people write it, such as "2 garlic cloves, minced",
+ * "100g pancetta", "1/4 cup / 65 ml lime juice" or "Lamb stew meat, 1000 g". It
+ * splits the line into the three parts Cooklang keeps apart: a quantity, a unit
+ * and a name. Recipe sites and notes apps each have their own habits, and an
+ * import that gets them wrong leaves numbers in the names and nothing in the
+ * quantity column. So the reading is forgiving on purpose, and the same reading
+ * repairs ingredients that were stored badly before it existed (see
+ * `cooklang.ts`).
+ *
+ * Every export is a pure function over one short line. Lines are cut to
+ * {@link MAX_LINE} characters first. Every pattern is anchored and has no nested
+ * repetition, so no input can make the reading slow.
+ */
+
 const START_COLON_HEAPING_OR_HEAPED =
   /^(?:(?:heaping|heaped|level|rounded|scant|generous)\s+)?([a-z]+)\.?(?:\s+of)?(?:\s+|$)/iu;
 const COMMA_SPACE = /,\s/u;
@@ -13,33 +30,20 @@ const START_N0_DIGITS = /^0\d/u;
 const TRAILING_DOT = /\.$/u;
 const SPACE_COMMA_SEMICOLON_COLON = /[\s,;:]/u;
 const START_HYPHEN_STAR_SPACE_PLUS = /^[-•*·\s]+/u;
-/**
- * @packageDocumentation
- *
- * Reading one ingredient as people write it ("2 garlic cloves, minced",
- * "100g pancetta", "1/4 cup / 65 ml lime juice", "Lamb stew meat, 1000 g") and
- * turning it into the three parts Cooklang keeps apart: a quantity, a unit and
- * a name. Recipe sites and notes apps each have their own habits, and an
- * import that gets them wrong shows as an ingredients list full of numbers in
- * the names and nothing in the quantity column, so the reading is deliberately
- * forgiving, and the same reading repairs ingredients that were stored badly
- * before it existed (see `cooklang.ts`).
- *
- * Everything here is a pure function over one short line. Lines are cut to
- * {@link MAX_LINE} characters first and every pattern is anchored and has no
- * nested repetition, so no input can make the reading slow.
- */
 
-/** A parsed ingredient. The quantity is text because it may be "1 1/2", "8-12" or "to taste". */
+/** A parsed ingredient. The quantity is text, because it can be "1 1/2", "8-12" or "to taste". */
 export interface ParsedIngredientLine {
+  /** The amount as written, such as `2`, `1 1/2`, `8-12` or `to taste`. Absent when the line has none. */
   readonly quantity?: string;
+  /** The unit in its usual spelling, such as `g` or `tbsp`. Absent for a plain count. */
   readonly unit?: string;
+  /** The ingredient name with the amount, unit and notes taken out. */
   readonly name: string;
   /** What the line said about preparation or alternatives ("minced", "10.5 oz"), if anything. */
   readonly note?: string;
 }
 
-/** The longest line read; anything longer is a paragraph, not an ingredient. */
+/** The longest line read. Anything longer is a paragraph, not an ingredient. */
 const MAX_LINE = 300;
 
 /** The vulgar fractions (and their ASCII spelling) that appear in recipes. */
@@ -163,7 +167,7 @@ const MEASURE_ADJECTIVES =
 const FREE_QUANTITY =
   /^(?:to taste|as needed|as required|a pinch|pinch|a dash|dash|a handful|handful|a few|few|some|a little|for serving|for garnish|optional)$/iu;
 
-/** How a preparation word may be softened: "finely chopped". */
+/** How a preparation word can be softened, as in "finely chopped". */
 const PREPARATION_ADVERBS =
   '(?:very |finely |roughly |thinly |coarsely |freshly |lightly |well )';
 
@@ -325,10 +329,16 @@ interface LeadingQuantity {
  * `100g pancetta`, `1 1/2 cups flour`, `8-12 tortillas`, `1-inch piece of ginger`.
  * An alternative measure after a slash (`1/4 cup / 65 ml`) is read past and left
  * out. Returns undefined when `text` does not start with a number.
+ *
+ * A unit can be glued to the number (`100g`) or hyphenated to it (`1-inch`).
+ * With no unit after the number, nothing is consumed. A number followed by a
+ * letter that is not a unit, such as `7up` or `2x4`, is a name with a digit in
+ * it and not an amount. A leading run of zeros, such as `00 flour`, is a grade
+ * of flour and not an amount either.
+ * @param text - The line, or the part of it that follows the name.
  */
 function leadingQuantity(text: string): LeadingQuantity | undefined {
   const match = QUANTITY.exec(text);
-  // "00 flour" and "0000 flour" are grades of flour, not amounts.
   if (!match || START_N0_DIGITS.test(match[1] ?? '')) {
     return undefined;
   }
@@ -338,16 +348,13 @@ function leadingQuantity(text: string): LeadingQuantity | undefined {
   const afterNumber = described
     ? afterQuantity.slice(described[0].length)
     : afterQuantity;
-  // A unit may be glued to the number (`100g`) or hyphenated to it (`1-inch`).
   const attached = ZA_3.exec(afterNumber);
   const spaced = ZA_2.exec(afterNumber);
-  // No unit following the number means nothing is consumed.
   const picked = [attached, spaced].find(
     (found) => found?.[1] && UNITS.has(unitKey(found[1])),
   );
   const unit = picked?.[1];
   const rest = afterNumber.slice(picked?.[0].length ?? 0);
-  // "7up" and "2x4" are names with a digit in them, not an amount and a word.
   if (!unit && ZA.test(afterNumber)) {
     return undefined;
   }
@@ -370,7 +377,10 @@ function withoutAlternativeMeasure(text: string): string {
 /**
  * Whether `phrase` is the amount in a "Name, amount" ingredient: a number with
  * an optional unit and a word or two (`1000 g`, `2 cloves`, `1/2 spoonful`,
- * `a 1" piece`), or one of the stock phrases (`to taste`).
+ * `a 1" piece`), or one of the stock phrases (`to taste`). A number followed by
+ * at most three words is kept whole as the amount, so `1 small stick` stays
+ * intact.
+ * @param phrase - The text after the comma, or a bracketed note.
  */
 function amountPhrase(phrase: string): LeadingQuantity | undefined {
   const text = phrase.trim();
@@ -383,7 +393,6 @@ function amountPhrase(phrase: string): LeadingQuantity | undefined {
     if (leftover === '') {
       return read;
     }
-    // "1 small stick": a number then a few words; keep all of it as the amount.
     return leftover.split(' ').length <= 3
       ? { quantity: text, rest: '' }
       : undefined;
@@ -451,10 +460,11 @@ interface NameAndNote {
 /**
  * Split `name, rest` into the name and a preparation note, when `rest` reads
  * like one ("diced", "finely chopped", "to taste"). A comma inside a name
- * ("boneless, skinless chicken breasts") is left alone.
+ * ("boneless, skinless chicken breasts") is left alone. A comma with a space
+ * before it always sets the note apart, as in "mozzarella , chilled".
+ * @param text - The name and any note, with the quantity already removed.
  */
 function splitPreparation(text: string): NameAndNote {
-  // A comma with a space before it is how a note is set apart: "mozzarella , chilled".
   const spaced = text.search(SPACE_COMMA);
   if (spaced > 0) {
     return { name: text.slice(0, spaced), note: text.slice(spaced + 1).trim() };
@@ -476,9 +486,9 @@ const LOOSE_AMOUNT =
 /**
  * Parse one ingredient line into a quantity, unit, name and note.
  *
- * The quantity may come first (`2 garlic cloves, minced`, `100g pancetta`,
+ * The quantity can come first (`2 garlic cloves, minced`, `100g pancetta`,
  * `1/4 cup / 65 ml lime juice`, `½ tbsp ginger`) or last (`Garlic, 2 cloves`,
- * `Lamb stew meat, 1000 g`, `Salt, to taste`); a quantity in brackets at the
+ * `Lamb stew meat, 1000 g`, `Salt, to taste`). A quantity in brackets at the
  * front (`(2 tbsp) ghee`) counts when there is none outside them. Anything
  * else in brackets, and preparation after a comma, becomes the note. A line with
  * no quantity at all keeps everything as its name ("fresh basil").
@@ -495,7 +505,6 @@ export function parseIngredientLine(raw: string): ParsedIngredientLine {
   }
   const { text, notes } = withoutParentheses(original);
   const front = leadingQuantity(text);
-  // A measure in brackets stands in for a missing quantity: "(2 tbsp) ghee".
   const bracketed =
     front === undefined
       ? notes
@@ -519,7 +528,6 @@ export function parseIngredientLine(raw: string): ParsedIngredientLine {
     };
   }
 
-  // Quantity last: "Name, amount".
   const lastComma = text.lastIndexOf(',');
   if (lastComma > 0) {
     const amount = amountPhrase(text.slice(lastComma + 1));
@@ -552,7 +560,8 @@ export function parseIngredientLine(raw: string): ParsedIngredientLine {
 
 /**
  * A unit word at the very start of `text`, and what follows it: "tsp of tomato
- * paste" gives unit `tsp` and "tomato paste"; "heaping tsp of salt" too.
+ * paste" gives unit `tsp` and "tomato paste", and "heaping tsp of salt" works
+ * the same way.
  * Undefined when `text` does not start with one. Used to repair an ingredient
  * whose number was split from its unit.
  */

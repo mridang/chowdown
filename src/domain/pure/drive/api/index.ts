@@ -1,8 +1,8 @@
 /**
  * @packageDocumentation
  *
- * Public surface of the Google Drive client package: the {@link DriveClient},
- * the {@link isDriveFileId} guard, and the Drive models.
+ * The entry point of the Google Drive API client. It exports the
+ * {@link DriveClient}, the {@link isDriveFileId} guard, and the Drive file models.
  */
 
 export { DriveClient, isDriveFileId } from '@/domain/pure/drive/api/client';

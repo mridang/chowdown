@@ -51,10 +51,7 @@ export function IngredientsPanel({
 }>): ReactElement {
   const { people, setPeople, units, setUnits, quantity } = useRecipeState();
   const [done, setDone] = useState<ReadonlySet<number>>(new Set());
-  // Unique per panel: cook mode and print can render a second one on the page.
   const servingsLabelId = useId();
-  // Only reserve a column for amounts when some ingredient has one, so a recipe
-  // that writes them into the name doesn't get a blank gap.
   const hasAmounts = ingredients.some((ingredient) => ingredient.quantity);
 
   const toggle = (index: number) =>

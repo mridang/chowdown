@@ -62,8 +62,6 @@ export function FavouriteButton({
       }}
       disabled={busy}
       aria-pressed={on}
-      // The labelled button's visible text is its name; the overlay has only an
-      // icon, so it needs an explicit one.
       aria-label={variant === 'overlay' ? label : undefined}
       className={cn(
         HEART_BUTTON_BASE,

@@ -32,29 +32,24 @@ const FORMATS: readonly {
   readonly value: (groups: Readonly<Record<string, string>>) => number;
 }[] = [
   {
-    // 1½
     pattern: /^(?<whole>\d+)\s?(?<fraction>[¼½¾⅓⅔])$/u,
     value: ({ whole = '0', fraction = '' }) =>
       Number(whole) + (UNICODE_FRACTIONS.get(fraction) ?? 0),
   },
   {
-    // ½
     pattern: /^(?<fraction>[¼½¾⅓⅔])$/u,
     value: ({ fraction = '' }) => UNICODE_FRACTIONS.get(fraction) ?? 0,
   },
   {
-    // 1 1/2
     pattern: /^(?<whole>\d+)\s+(?<top>\d+)\/(?<bottom>\d+)$/u,
     value: ({ whole = '0', top = '0', bottom = '0' }) =>
       Number(whole) + Number(top) / Number(bottom),
   },
   {
-    // 1/2
     pattern: /^(?<top>\d+)\/(?<bottom>\d+)$/u,
     value: ({ top = '0', bottom = '0' }) => Number(top) / Number(bottom),
   },
   {
-    // 1.5 or 1,5
     pattern: /^(?<plain>\d+(?:[.,]\d+)?)$/u,
     value: ({ plain = '0' }) => Number(plain.replace(',', '.')),
   },

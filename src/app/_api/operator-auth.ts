@@ -18,7 +18,6 @@ export function operatorRefusal(
   env: Pick<CloudflareEnv, 'CRON_SECRET'>,
 ): Response | undefined {
   if (isOperator(request.headers.get('authorization'), env.CRON_SECRET)) {
-    // Not awaited: this is called from a synchronous guard.
     void errorContext.set({ 'auth.method': 'operator' });
     return undefined;
   }

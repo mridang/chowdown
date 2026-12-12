@@ -8,13 +8,6 @@
 export {
   account,
   jwks,
-  oauthAccessToken,
-  oauthClient,
-  oauthClientAssertion,
-  oauthClientResource,
-  oauthConsent,
-  oauthRefreshToken,
-  oauthResource,
   session,
   user,
   users,
@@ -28,9 +21,16 @@ export {
   recipes,
 } from '@/domain/modules/recipes/schema';
 export {
+  oauthAccessToken,
   oauthAssertions,
+  oauthClient,
+  oauthClientAssertion,
+  oauthClientResource,
   oauthClients,
   oauthCodes,
+  oauthConsent,
   oauthGrants,
+  oauthRefreshToken,
+  oauthResource,
   oauthTokens,
 } from '@/domain/modules/oauth/schema';

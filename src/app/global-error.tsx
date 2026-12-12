@@ -56,7 +56,7 @@ export default function GlobalError({
             >
               Try again
             </button>
-            {/* A plain link: this page has no router to rely on. */}
+
             <a
               href="/"
               className={buttonClass({ variant: 'outline', size: 'lg' })}

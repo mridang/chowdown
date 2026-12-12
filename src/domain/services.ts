@@ -20,6 +20,15 @@ import { redirect } from 'next/navigation';
 import { runtime } from '@/lib/cloudflare';
 import { D1RateLimitStore } from '@/lib/cloudflare/database/rate-limits';
 import { getDatabase } from '@/domain/db/client';
+import {
+  oauthAccessToken,
+  oauthClient,
+  oauthClientAssertion,
+  oauthClientResource,
+  oauthConsent,
+  oauthRefreshToken,
+  oauthResource,
+} from '@/domain/db/schema';
 import { BudgetService } from '@/domain/modules/budget';
 import { AccessTokenCache, DriveService } from '@/domain/modules/drive';
 import { isDriveConnected } from '@/domain/pure/drive/access';
@@ -30,15 +39,10 @@ import {
 import { createKeyedQueue } from '@/domain/pure/async';
 import {
   AppAuthFactory,
-  ConnectionRepository,
   IdentityService,
   UserRepository,
 } from '@/domain/modules/identity';
-import {
-  ClientDescriber,
-  NEUTRAL_CLIENT_NAME,
-  SecurityLog,
-} from '@/domain/modules/oauth';
+import { ConnectionRepository } from '@/domain/modules/oauth';
 import {
   ImportRepository,
   RecipeRepository,
@@ -63,10 +67,8 @@ import {
   SyncDrive,
 } from '@/domain/workflows';
 import type { DriveAccounts, DriveSecrets } from '@/domain/modules/drive';
-import type {
-  ConnectionNaming,
-  RequestPlatform,
-} from '@/domain/modules/identity';
+import type { RequestPlatform } from '@/domain/modules/identity';
+import type { ConnectionOwners } from '@/domain/modules/oauth';
 
 /** Every workflow, built for the current request. */
 export interface Workflows {
@@ -95,6 +97,7 @@ export interface Workflows {
 /** Every module service and the workflows, built for the current request. */
 export interface Services {
   readonly budget: BudgetService;
+  readonly connections: ConnectionRepository;
   readonly drive: DriveService;
   readonly favourites: FavouriteService;
   readonly identity: IdentityService;
@@ -103,22 +106,15 @@ export interface Services {
   readonly workflows: Workflows;
 }
 
-/** How a connected app is named and its end recorded, from the oauth module. */
-const describer = new ClientDescriber();
-const securityLog = new SecurityLog();
-
-const connectionNaming: ConnectionNaming = {
-  domainOf: (clientId) => {
-    const identity = describer.identify({
-      clientId,
-      kind: clientId.startsWith('https://') ? 'cimd' : 'dcr',
-    });
-    return identity.kind === 'domain' ? identity.domain : null;
-  },
-  displayName: (raw) => describer.sanitiseName(raw, NEUTRAL_CLIENT_NAME),
-  revoked: (fields) => {
-    securityLog.record('oauth.grant_revoked', fields);
-  },
+/** The OAuth server's tables, which the oauth module owns and Better Auth reads. */
+const oauthTables = {
+  oauthClient,
+  oauthResource,
+  oauthClientResource,
+  oauthRefreshToken,
+  oauthAccessToken,
+  oauthConsent,
+  oauthClientAssertion,
 };
 
 /** Access tokens minted lately, shared by every request this isolate serves. */
@@ -147,7 +143,10 @@ class RequestServices implements Services {
     auth: () => {
       const env = runtime.env();
       const database = getDatabase();
-      return new AppAuthFactory(new UserRepository(database)).create({
+      return new AppAuthFactory(
+        new UserRepository(database),
+        oauthTables,
+      ).create({
         database,
         secret: env.SESSION_SECRET,
         google: {
@@ -162,13 +161,17 @@ class RequestServices implements Services {
     return new BudgetService(new D1RateLimitStore(getDatabase().$client));
   }
 
+  get connections(): ConnectionRepository {
+    const owners: ConnectionOwners = {
+      authUserIdsOf: async (appUserId) =>
+        this.identity.users.authUserIdsOf(appUserId),
+    };
+    return new ConnectionRepository(getDatabase(), owners);
+  }
+
   get identity(): IdentityService {
     const db = getDatabase();
-    return new IdentityService(
-      new UserRepository(db),
-      new ConnectionRepository(db, connectionNaming),
-      this.platform,
-    );
+    return new IdentityService(new UserRepository(db), this.platform);
   }
 
   get drive(): DriveService {

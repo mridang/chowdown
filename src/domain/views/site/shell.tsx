@@ -21,12 +21,7 @@ export function SiteShell({
     <>
       <SkipLink />
       <SiteHeader user={user} />
-      {/*
-        The content area is at least as tall as the screen below the header, so
-        the footer always starts below the fold. Pages swap a loading skeleton
-        for their real content, and the two differ in height: without this the
-        footer, which is huge, would jump up or down in view at every swap.
-      */}
+
       <main id="main" className={`${MAIN_MIN_HEIGHT_CLASS} flex-1`}>
         {children}
       </main>

@@ -128,8 +128,6 @@ function needsEmbedding(
   if (!cached) {
     return true;
   }
-  // Same rules as `ensureEmbeddings`: current when the stamps agree, and a
-  // vector made at write time (no stamp yet) only needs the stamp adopted.
   return !(
     cached.modified_time === (file.modifiedTime ?? null) ||
     (cached.modified_time === null && Boolean(file.modifiedTime))

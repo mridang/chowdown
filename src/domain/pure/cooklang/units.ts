@@ -6,11 +6,11 @@
  * imperial) regardless of how it was written. Conversion is done on our side
  * (not the model's) so it is consistent and predictable.
  *
- * It handles the common cooking units — mass (g/kg/oz/lb), volume
- * (ml/l/tsp/tbsp/cup/fl oz) and temperature (°C/°F) — converting through a base
- * unit (grams, millilitres, °C) and re-expressing in the target system with
- * sensible rounding. Unknown units and plain counts (e.g. "2 eggs") are left
- * untouched.
+ * It handles the common cooking units: mass (g, kg, oz, lb), volume (ml, l,
+ * tsp, tbsp, cup, fl oz) and temperature (°C, °F). It converts through a base
+ * unit (grams, millilitres or °C) and writes the result in the target system
+ * with sensible rounding. Unknown units and plain counts, such as "2 eggs", are
+ * left untouched.
  */
 
 import { formatQuantityNumber } from '@/domain/pure/format';
@@ -29,7 +29,11 @@ const START_DIGITS_ANY_COMMA_SLASH = /^[\d.,/]+/u;
 /** Supported measurement systems. */
 export type UnitSystem = 'metric' | 'us' | 'imperial';
 
-/** Narrow an arbitrary string to a {@link UnitSystem}. */
+/**
+ * Whether `value` names one of the supported systems. When it does, TypeScript
+ * narrows the value to {@link UnitSystem}.
+ * @param value - Any string, such as a value from a query parameter.
+ */
 export function isUnitSystem(value: string): value is UnitSystem {
   const systems: readonly string[] = ['metric', 'us', 'imperial'];
   return systems.includes(value);
@@ -147,7 +151,7 @@ function formatMass(grams: number, system: UnitSystem): string {
   return oz >= 16 ? `${roundTo(oz / 16, 0.05)} lb` : `${roundTo(oz, 0.1)} oz`;
 }
 
-/** The rounding step for each volume unit; any other unit rounds to halves. */
+/** The rounding step for each volume unit. Any other unit rounds to halves. */
 const ROUNDING_STEP = new Map<string, number>(
   Object.entries({
     ml: 1,
@@ -156,7 +160,13 @@ const ROUNDING_STEP = new Map<string, number>(
   }),
 );
 
-/** Format a volume given in millilitres for the target system. */
+/**
+ * Format a volume given in millilitres for the target system. It uses the
+ * largest unit the volume fills, and "cups" for more than one cup. A volume
+ * smaller than the smallest unit is written in that unit, rounded to halves.
+ * @param ml - The volume in millilitres.
+ * @param system - The system to write the result in.
+ */
 function formatVolume(ml: number, system: UnitSystem): string {
   const targets = VOL_TARGETS[system];
   const fitting = targets.find(([, size]) => ml >= size);
@@ -166,7 +176,6 @@ function formatVolume(ml: number, system: UnitSystem): string {
     const amount = roundTo(ml / size, step);
     return `${amount} ${unit === 'cup' && Number(amount) > 1 ? 'cups' : unit}`;
   }
-  // Smaller than every unit on offer: use the smallest one, in halves.
   const [smallestUnit, smallestSize] = targets.at(-1) ?? targets[0];
   return `${roundTo(ml / smallestSize, 0.5)} ${smallestUnit}`;
 }
@@ -177,13 +186,15 @@ const LINE_BREAK = /[\n\r\u2028\u2029]/u;
 /**
  * Convert a single quantity string (e.g. "200 g", "2 cups", "180 C") to the
  * target system. Returns the input unchanged when there is no number, no unit,
- * or the unit is not recognised (counts like "2" stay "2").
+ * or the unit is not recognised (counts like "2" stay "2"). The unit is the rest
+ * of one line, so a line break inside it means the text is not a quantity.
+ * @param quantity - The quantity as written, such as "200 g" or "2 cups".
+ * @param system - The system to convert into.
  */
 export function convertQuantity(quantity: string, system: UnitSystem): string {
   const text = quantity.trim();
   const number = START_DIGITS_ANY_COMMA_SLASH.exec(text)?.[0];
   const tail = text.slice(number?.length ?? 0);
-  // The unit is the rest of one line: a line break in it is not a quantity.
   if (number === undefined || LINE_BREAK.test(tail.trimStart())) {
     return quantity;
   }
@@ -289,9 +300,14 @@ const FRACTION_GLYPHS = new Map<string, number>(
   }),
 );
 
-/** The value of an amount like "1 1/2" or "3/4" or "2,5"; undefined if it isn't one. */
+/**
+ * The value of an amount like "1 1/2", "3/4", "½" or "2,5". A comma between
+ * groups of three digits is a thousands separator, so "1,000" is a thousand. A
+ * comma with fewer digits after it is a decimal point, so "2,5" is two and a
+ * half. Undefined if the text is not an amount.
+ * @param text - The amount alone, with no unit.
+ */
 function amountValue(text: string): number | undefined {
-  // "1,000" is a thousand; "2,5" is two and a half.
   if (START_DIGITS_COLON_COMMA_DIGITS.test(text)) {
     return Number(text.replaceAll(',', ''));
   }

@@ -132,7 +132,6 @@ export function syncModal(
   open: boolean,
 ): void {
   if (dialog.open === open) {
-    // Already in step with `open`: nothing to do.
     return;
   }
   const change = open ? () => dialog.showModal() : () => dialog.close();
@@ -220,8 +219,6 @@ export const LEAVE_MS = 250;
 function useMounted(open: boolean): boolean {
   const [leaving, setLeaving] = useState(false);
   const [wasOpen, setWasOpen] = useState(open);
-  // Noticing the change while rendering, rather than in an effect, means the
-  // content is never missing for even one frame between "closed" and "leaving".
   if (open !== wasOpen) {
     setWasOpen(open);
     setLeaving(!open);
@@ -288,14 +285,10 @@ export function DialogContent({
   } & Omit<ComponentProps<'dialog'>, 'open'>
 >): ReactElement {
   const { open, setOpen, titleId, descriptionId } = useDialog();
-  // Held on for a moment after closing so the fade-out has content to fade.
   const mounted = useMounted(open);
-  // Closed, nothing of the content is rendered, so there is nothing to point at.
   const described = mounted && hasDescription(children);
   const ref = useRef<HTMLDialogElement>(null);
 
-  // Keep the element in step with the state: showing it modally is what traps
-  // focus and inerts the page behind it.
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) {
@@ -304,8 +297,6 @@ export function DialogContent({
     syncModal(dialog, open);
   }, [open]);
 
-  // A click outside closes a dialog that can be dismissed. The browser does it
-  // itself under `closedby="any"`; this is only for the ones that cannot.
   useEffect((): (() => void) | undefined => {
     const dialog = ref.current;
     if (dialog && dismissable && !supportsLightDismiss(dialog)) {
@@ -323,9 +314,6 @@ export function DialogContent({
       aria-labelledby={titleId}
       aria-describedby={described ? descriptionId : undefined}
       {...closedBy(dismissable)}
-      // Escape or a click outside: the browser would close it itself; route it
-      // through our state so the two never disagree (and so a busy dialog can
-      // refuse).
       onCancel={cancelHandler(dismissable, () => setOpen(false))}
       className={cn(
         'fixed m-0 overflow-y-auto bg-paper p-0 text-ink backdrop:bg-ink/50',

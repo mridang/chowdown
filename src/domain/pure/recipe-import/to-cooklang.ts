@@ -4,7 +4,7 @@
  * Server-side conversion of arbitrary recipe content into Cooklang, kept under
  * our control rather than the calling assistant's. The import flow is: the
  * assistant fetches the page (dodging bot protection) and passes the raw text
- * or HTML; *we* turn it into Cooklang so the output format is consistent and
+ * or HTML. We turn it into Cooklang so the output format is consistent and
  * ours to govern.
  *
  * Two strategies, in order:
@@ -30,13 +30,13 @@ const IMAGES_2 = /^>>\s*images:/imu;
 const NEWLINE_SPACE_STAR_END = /\n?```\s*$/u;
 const Z_A = /^\s*```[a-zA-Z]*\s*\n?/u;
 
-/** The model used for conversion. Swappable; fp8-fast balances quality/latency. */
+/** The model used for conversion. Swappable. Fp8-fast balances quality/latency. */
 const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 
 /** Max characters of source content sent to the model (keeps within context). */
 const MAX_CONTENT = 12_000;
 
-/** Our Cooklang authoring rules — the single place the format is defined. */
+/** Our Cooklang authoring rules. This is the single place the format is defined. */
 const SYSTEM_PROMPT = `You convert recipes into Cooklang. Output ONLY valid Cooklang — no commentary, no explanations, no markdown code fences.
 
 Cooklang rules:
@@ -58,7 +58,7 @@ export type ConversionOptions = Readonly<{
 /** The ways converting content to Cooklang fails, in the fixed words import shows people. */
 export type ConversionFailure = 'not a recipe' | 'converter unavailable';
 
-/** Content that could not be converted, and which way it failed. */
+/** Content that the conversion did not finish, and the way it failed. */
 export class ConversionError extends Error {
   override readonly name = 'ConversionError';
 
@@ -68,7 +68,7 @@ export class ConversionError extends Error {
   }
 }
 
-/** The text of a page, or null if it can't be fetched (never throws). */
+/** The text of a page, or null if it cannot be fetched (never throws). */
 async function fetchPageOrNull(url: string): Promise<string | null> {
   try {
     return await fetchPage(url);
@@ -99,7 +99,7 @@ async function askModel(
   }
 }
 
-/** Strip accidental markdown code fences a model may wrap the output in. */
+/** Strip the markdown code fences that a model sometimes wraps its output in. */
 function stripFences(text: string): string {
   return text.replace(Z_A, '').replace(NEWLINE_SPACE_STAR_END, '').trim();
 }
@@ -115,16 +115,11 @@ export async function convertToCooklang(
   env: CloudflareEnv,
   opts: ConversionOptions = {},
 ): Promise<string> {
-  // 1. Deterministic: schema.org Recipe JSON-LD, if the HTML still carries it.
-  // Only trust it when it really holds a recipe: some sites ship JSON-LD with
-  // the metadata filled in but empty ingredient/instruction lists, and the real
-  // text lives in the page body — those must fall through to the model.
   const fromSchema = extractRecipeFromHtml(content, opts.sourceUrl);
   if (fromSchema && hasRecipeBody(fromSchema)) {
     return fromSchema;
   }
 
-  // 2. Controlled LLM conversion of whatever was passed.
   const userMessage = [
     opts.name ? `Recipe name: ${opts.name}` : '',
     opts.sourceUrl ? `Source URL: ${opts.sourceUrl}` : '',
@@ -154,12 +149,17 @@ export async function convertToCooklang(
  * lost the page's structured data (and so its images, times and author). When a
  * `sourceUrl` is given we make one best-effort server-side fetch of the page:
  *
- *   - if the page carries `Recipe` JSON-LD, that is the better source, so use it;
+ *   - if the page carries `Recipe` JSON-LD, that is the better source, so use it.
  *   - otherwise convert the assistant's content as usual and attach the page's
  *     `og:image` as the cover if the conversion produced no images.
  *
  * A failed fetch (bot protection, timeout, paywall) is silent: the import
  * proceeds with the assistant's content, just without the extras.
+ *
+ * @param content - The text or HTML the assistant passed in.
+ * @param env - Worker env, for the AI binding and the page fetch.
+ * @param opts - The source URL and name, when known.
+ * @returns The Cooklang source, with the author and cover added when found.
  */
 export async function convertImport(
   content: string,
@@ -173,8 +173,6 @@ export async function convertImport(
 
   const page = opts.sourceUrl ? await fetchPageOrNull(opts.sourceUrl) : null;
 
-  // The page's structured data wins only if it contains a recipe; a metadata-
-  // only record (empty ingredient/instruction lists) still donates its image.
   const fromPage = page ? extractRecipeFromHtml(page, opts.sourceUrl) : null;
   if (fromPage && hasRecipeBody(fromPage)) {
     return withAuthor(fromPage, page ?? '', env);
@@ -188,7 +186,6 @@ export async function convertImport(
     image && !IMAGES_2.test(cook)
       ? upsertMetadata(cook, [['images', image]])
       : cook;
-  // The assistant's text rarely says who wrote it; the page it came from does.
   return page ? withAuthor(covered, page, env) : covered;
 }
 
@@ -196,8 +193,11 @@ export async function convertImport(
  * Backfill a missing cover image. If the recipe has no `>> images:` but does
  * record a `>> source:` page, make one best-effort fetch of it and attach the
  * page's own recipe image (from JSON-LD) or its `og:image`. Returns the source
- * unchanged when it already has images, has no source, or the page can't be
- * fetched (bot protection, timeout) — so it is always safe to call.
+ * unchanged when it already has images, has no source, or the page cannot be
+ * fetched (bot protection, timeout). It is always safe to call.
+ *
+ * @param source - The recipe's Cooklang source.
+ * @returns The source with an images line added, or unchanged.
  */
 export async function addMissingCover(source: string): Promise<string> {
   if (IMAGES_2.test(source)) {
@@ -221,9 +221,12 @@ export async function addMissingCover(source: string): Promise<string> {
  * Whether converted Cooklang actually contains a recipe: at least one marked
  * ingredient, or at least two method steps that say something. The converter
  * answers "not a recipe" or an unreadable page (a video, a paywall, or content
- * the assistant could not fetch) with just a title and source — or with a lone
- * placeholder line like "Recipe content is unavailable." — and saving that would
- * leave an empty recipe in the user's Drive, so import refuses it.
+ * the assistant did not fetch) with just a title and source, or with a lone
+ * placeholder line like "Recipe content is unavailable." Saving that would leave
+ * an empty recipe in the user's Drive, so import refuses it.
+ *
+ * @param cook - The converted Cooklang source.
+ * @returns `true` when the source holds a recipe worth saving.
  */
 export function hasRecipeBody(cook: string): boolean {
   try {

@@ -122,7 +122,6 @@ export function parseQuery(params: RawParams): Query {
     favourites: first(params['fav']) === '1',
     sort: isSortKey(sort) ? sort : 'title',
     limit: Number.isInteger(limit) && limit >= PAGE_SIZE ? limit : PAGE_SIZE,
-    // A filter with no values is left out, so "nothing chosen" is a missing key.
     selected: Object.fromEntries(
       FACET_KEYS.values()
         .map((key) => [key, selectedValues(params, key)] as const)
@@ -215,7 +214,6 @@ export function matches(recipe: CardRecipe, query: Query): boolean {
   }
   return FACET_KEYS.every((key) => {
     const wanted = query.selected[key];
-    // A filter with nothing chosen lets everything through.
     return !wanted || wanted.length === 0 || matchesFacet(recipe, key, wanted);
   });
 }
@@ -242,7 +240,6 @@ function byNewest(a: CardRecipe, b: CardRecipe): number {
   const added = (r: CardRecipe) =>
     r.added === undefined ? -Infinity : Date.parse(r.added);
   const [x, y] = [added(a), added(b)];
-  // (-Infinity - -Infinity is NaN, so equal dates are compared explicitly.)
   return x === y ? 0 : y - x;
 }
 
@@ -419,8 +416,6 @@ export function buildFacets(
     .map((key) => {
       const chosen = query.selected[key] ?? [];
       const counted = countValues(recipes, key);
-      // A source site needs a few recipes to be worth offering, unless it is
-      // already switched on (so it can be switched off again).
       const offered =
         key === 'site'
           ? counted.filter(

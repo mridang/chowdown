@@ -31,8 +31,6 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: BACKGROUND_COLOR,
     theme_color: THEME_COLOR,
     categories: [...MANIFEST_CATEGORIES],
-    // Chromium on desktop: a second launch (a shortcut, a link) reuses the open
-    // window instead of stacking another.
     launch_handler: { client_mode: 'navigate-existing' },
     icons: [
       {
@@ -53,8 +51,6 @@ export default function manifest(): MetadataRoute.Manifest {
         type: 'image/png',
         purpose: 'maskable',
       },
-      // Android 13+ themed icons colour this one themselves: only its shape
-      // (the alpha channel) is used.
       {
         src: '/icons/icon-monochrome-512.png',
         sizes: '512x512',

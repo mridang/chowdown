@@ -1,4 +1,3 @@
-const WHITESPACE = /\s/u;
 /**
  * @packageDocumentation
  *
@@ -7,6 +6,8 @@ const WHITESPACE = /\s/u;
  * use them without pulling in the database and Drive code that builds cards
  * from cached rows.
  */
+
+const WHITESPACE = /\s/u;
 
 /** A soft colour a recipe without a photo wears instead. */
 export type Tone = 'flame' | 'marigold' | 'forest' | 'sand' | 'ink';
@@ -28,10 +29,8 @@ function firstUnit(char: string): number {
     : point;
 }
 
-/** A stable tone for a recipe, so its placeholder colour doesn't change. */
+/** A stable tone for a recipe, so its placeholder colour does not change. */
 export function toneFor(text: string): Tone {
-  // A small rolling hash over the characters; kept below 997 so it never
-  // outgrows a safe integer however long the text is.
   const hash = Array.from(text).reduce(
     (rolling, char) => (rolling * 31 + firstUnit(char)) % 997,
     0,
@@ -45,7 +44,6 @@ export function toneFor(text: string): Tone {
  * before the first separator.
  */
 export function cleanTitle(title: string): string {
-  // The first separator with whitespace on both sides ends the title.
   const separator = [...title.matchAll(/[|–—]/gu)].find(
     (found) =>
       WHITESPACE.test(title.charAt(found.index - 1)) &&
@@ -59,7 +57,7 @@ export function cleanTitle(title: string): string {
 /** The difficulties a tag can name, in order. */
 const LEVELS: readonly DifficultyLevel[] = ['Easy', 'Medium', 'Hard'];
 
-/** The difficulty a tag value names, or nothing if it isn't one of the three. */
+/** The difficulty a tag value names, or nothing if it is not one of the three. */
 export function levelOf(
   value: string | undefined,
 ): DifficultyLevel | undefined {

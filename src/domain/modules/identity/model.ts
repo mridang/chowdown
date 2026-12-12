@@ -9,7 +9,6 @@
  */
 
 import { SCOPE_READ, SCOPE_WRITE } from '@/domain/pure/oauth/connected-apps';
-import type { NextResponse } from 'next/server';
 import type {
   OAuthClientMetadata,
   OAuthInstance,
@@ -84,21 +83,6 @@ export const SYNC_INTERVAL_MS = 60_000;
 /** How long one request may hold the embeddings backfill (two minutes). */
 export const BACKFILL_LEASE_MS = 120_000;
 
-/** Seconds in a day. */
-const DAY = 24 * 60 * 60;
-
-/** How long an expired token or assertion is kept before the sweep removes it. */
-export const EXPIRED_ROW_GRACE_SECONDS = DAY;
-
-/** How long an approval may sit unused before it ends (its tokens with it). */
-export const IDLE_CONSENT_SECONDS = 180 * DAY;
-
-/** How long a client nobody approved is kept before the sweep removes it. */
-export const UNUSED_CLIENT_KEEP_SECONDS = 30 * DAY;
-
-/** How long a rate-limit counter must sit idle before the background sweep removes it. */
-export const IDLE_COUNTER_SECONDS = DAY;
-
 /** The extra columns of the sign-in user: the link to the app's own row. */
 export const USER_FIELDS = {
   appUserId: { type: 'number', required: false, input: false },
@@ -158,10 +142,26 @@ export interface SignedIn {
   readonly user: User;
 }
 
-/** Success carries the caller; failure carries the response to send back. */
+/**
+ * Why a request is turned away: the status to answer with and the fields of the
+ * RFC 9457 problem document that explains it. It is plain data so the domain
+ * does not build web responses; the route that receives it does.
+ */
+export interface Refusal {
+  /** 401 when nobody is signed in, 403 for a request from another site. */
+  readonly status: 401 | 403;
+  /** The problem type, a path under `/problems`. */
+  readonly type: string;
+  /** The short title. */
+  readonly title: string;
+  /** The explanation for the caller. */
+  readonly detail: string;
+}
+
+/** Success carries the caller; failure carries the refusal to send back. */
 export type Caller =
   | { readonly ok: true; readonly user: User }
-  | { readonly ok: false; readonly response: NextResponse };
+  | { readonly ok: false; readonly refusal: Refusal };
 
 /** What a Google round trip needs remembered. */
 export interface FlowStart {
@@ -196,38 +196,16 @@ export interface ProfileInput {
   readonly picture?: string;
 }
 
+/**
+ * The tables of the OAuth server, by the names Better Auth looks them up
+ * under. The oauth module owns them, so the composition root hands them over.
+ */
+export type AuthTables = Readonly<Record<string, object>>;
+
 /** What `upsert` saves for a Google account. */
 export interface UpsertUserInput extends ProfileInput {
   /** The stable Google subject, the key of the row. */
   readonly google_sub: string;
   /** The sealed Drive refresh token, only when Google sent a new one. */
   readonly refresh_token_enc?: string;
-}
-
-/** An approved application as the person sees it in the app. */
-export interface ConnectedApp {
-  /** The approval to pass to `revokeConnectedApp`. */
-  readonly grantId: string;
-  /** The app's name, cleaned for showing. */
-  readonly name: string;
-  /** The most the app may do: the union of the scopes of its approvals. */
-  readonly scope: readonly string[];
-  /** How many separate approvals of the app there are. */
-  readonly installs: number;
-  /** The domain that published the app, or null for an app that registered itself unverified. */
-  readonly domain: string | null;
-  /** The picture the app publishes for itself, or null when it has none. */
-  readonly logoUri: string | null;
-  /** When the person first connected the app. */
-  readonly connectedAt: string;
-  /** When the app last used its access, or null if it never has. */
-  readonly lastUsedAt: string | null;
-}
-
-/** The two sweeps a clean-up runs: stale OAuth rows, and idle rate-limit counters. */
-export interface Sweeps {
-  /** Delete stale OAuth rows. */
-  readonly purgeOAuth: () => Promise<void>;
-  /** Delete idle rate-limit counters. */
-  readonly purgeRateLimits: () => Promise<void>;
 }

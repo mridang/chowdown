@@ -12,6 +12,7 @@ import { NextResponse } from 'next/server';
 import { services } from '@/domain/services';
 
 import { GOOGLE_CALLBACK_PATH, SignInFlow } from '@/domain/modules/identity';
+import { AuthResponses } from '@/app/_auth/responses';
 import { isDriveConnected } from '@/domain/pure/drive/access';
 import { buildDriveAuthUrl } from '@/domain/pure/drive/oauth';
 import { runtime, appOrigins } from '@/lib/cloudflare';
@@ -19,6 +20,7 @@ import { errorContext } from '@/utils/tracing';
 import type { NextRequest } from 'next/server';
 
 const flow = new SignInFlow();
+const responses = new AuthResponses();
 
 /**
  * `GET /auth/drive`: connect Google Drive for the signed-in person.
@@ -65,6 +67,6 @@ export async function GET(request: NextRequest): Promise<Response> {
       loginHint: user.email,
     }),
   );
-  flow.startCookies(response, { state, returnTo, secure });
+  responses.startCookies(response, { state, returnTo, secure });
   return response;
 }

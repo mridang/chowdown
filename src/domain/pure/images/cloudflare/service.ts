@@ -7,8 +7,8 @@
  * hook and the app's access rules (`access.ts`) are passed in, so a test can
  * use small fakes.
  *
- * A picture is fully determined by its address and width, so the browser may
- * keep it for a month without asking again and the edge keeps its copy for a
+ * A picture is fully determined by its address and width, so the browser can
+ * keep it for a month without asking again, and the edge keeps its copy for a
  * week. Every answer carries the same headers, from the edge copy or not. A
  * request that cannot be served gets a problem document (RFC 9457), like the
  * rest of the API, that nobody caches.
@@ -26,24 +26,38 @@ import { fetchImage } from '@/domain/pure/images/cloudflare/proxy';
 import type { SafeFetcher } from '@/domain/pure/safe-fetch';
 import type { ImagesLike } from '@/domain/pure/images/cloudflare/proxy';
 
+/** The prefix that marks a weak entity tag, which the comparison ignores. */
 const START_W_SLASH = /^W\//u;
 
 /** The two cache operations the service uses. */
 export type ImageCache = Pick<Cache, 'match' | 'put'>;
 
-/** Who may have which picture; the rules differ from app to app. */
+/** Who is allowed to have which picture. The rules differ from app to app. */
 export interface ImageAccess {
   /**
-   * Asked first, of every request. A refusal is sent as it is; undefined lets
+   * Asked first, of every request. A refusal is sent as it is, and undefined lets
    * the request go on.
+   *
+   * @param request - the incoming request
+   * @returns the refusal to send, or undefined to go on
    */
   authenticate(request: Request): Promise<Response | undefined>;
-  /** Whether `signature` proves this server chose to show the picture at `url`. */
+  /**
+   * Whether `signature` proves this server chose to show the picture at `url`.
+   *
+   * @param url - the picture's address on its own site
+   * @param signature - the signature from the request, or null when there is none
+   * @returns true when the signature is valid
+   */
   signatureValid(url: string, signature: string | null): Promise<boolean>;
 
   /**
-   * Whether the caller may have the proxy fetch `url`. Asked only when the
-   * edge has no copy, since a copy costs nothing and is a public picture anyway.
+   * Whether the caller is allowed to have the proxy fetch `url`. Asked only when
+   * the edge has no copy, because a stored copy is public and costs nothing to
+   * send.
+   *
+   * @param url - the picture's address on its own site
+   * @returns true when the proxy is allowed to fetch the picture
    */
   mayFetch(url: string): Promise<boolean>;
 }
@@ -54,7 +68,7 @@ export interface ImageServiceDeps {
   readonly cache?: ImageCache;
   /** The Images binding, where the deployment has one. */
   readonly images?: ImagesLike;
-  /** Fetch the picture from its site; the real `fetch` when left out. */
+  /** Fetches the picture from its site. The real `fetch` is used when left out. */
   readonly fetcher?: SafeFetcher;
   /** The app's access rules. */
   readonly access: ImageAccess;
@@ -71,14 +85,27 @@ export const EDGE_SECONDS = 7 * 24 * 60 * 60;
 /** The longest address the proxy accepts. */
 const MAX_URL_LENGTH = 2048;
 
-/** The key a picture is kept under. It leaves out cookies, so everyone shares one copy. */
+/**
+ * The key a picture is kept under. It leaves out cookies, so everyone shares one
+ * copy. That is fine, because the picture is public.
+ *
+ * @param width - the width the picture is scaled to, in pixels
+ * @param url - the picture's address on its own site
+ * @returns the cache key, as a request
+ */
 export function imageCacheKey(width: number, url: string): Request {
   return new Request(
     `https://images.invalid/${width}/${encodeURIComponent(url)}`,
   );
 }
 
-/** A refusal: a problem document that no cache keeps. */
+/**
+ * A refusal, sent as a problem document that no cache keeps.
+ *
+ * @param status - 400 for a bad address, 403 when the app does not allow the request
+ * @param message - a sentence saying why
+ * @returns the refusal response
+ */
 export function refuse(status: 400 | 403, message: string): Response {
   const refusal =
     status === 400 ? problems.badRequest(message) : problems.forbidden(message);
@@ -91,6 +118,8 @@ export function refuse(status: 400 | 403, message: string): Response {
  * not a picture, too large): nothing, with a status that is not an error, so
  * the page shows its own fallback without the browser logging a failed request.
  * Kept for an hour so a dead picture is not asked for again on every page.
+ *
+ * @returns the empty 204 response
  */
 export function unavailable(): Response {
   return new Response(null, {
@@ -104,30 +133,43 @@ export function unavailable(): Response {
 
 /** A picture's bytes and what is known about them. */
 interface Picture {
+  /** The bytes of the picture. */
   readonly bytes: ArrayBuffer;
+  /** The media type of the picture. */
   readonly type: string;
   /** The validator of the bytes, quoted. */
   readonly etag: string;
 }
 
-/** The headers every picture we send carries. */
+/**
+ * The headers every picture we send carries. The address and width fully
+ * determine the picture, so the browser can keep it for good, and `s-maxage`
+ * gives any shared cache in front the same lifetime. The Content-Security-Policy
+ * seals the image, so that even if it were opened as a page it would run no
+ * script.
+ *
+ * @param type - the media type of the picture
+ * @param etag - the quoted entity tag of the picture
+ * @returns the headers to send with the picture
+ */
 export function imageHeaders(type: string, etag: string): Headers {
   return new Headers({
     'Content-Type': type,
     ETag: etag,
-    // The address and width fully determine the picture, so the browser can
-    // keep it for good; `s-maxage` is the same for any shared cache in front.
     'Cache-Control': `public, max-age=${BROWSER_SECONDS}, s-maxage=${EDGE_SECONDS}, immutable`,
     'Content-Disposition': 'inline',
-    // A sealed, script-free image: if one were ever opened as a page, it could
-    // do nothing.
     'Content-Security-Policy': "default-src 'none'; sandbox",
     'X-Content-Type-Options': 'nosniff',
     'Cross-Origin-Resource-Policy': 'same-site',
   });
 }
 
-/** The first 16 bytes of the SHA-256 of `bytes` as a quoted entity tag. */
+/**
+ * The first 16 bytes of the SHA-256 of `bytes`, as a quoted entity tag.
+ *
+ * @param bytes - the bytes to hash
+ * @returns the entity tag
+ */
 async function etagOf(bytes: ArrayBuffer): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   const hex = [...new Uint8Array(digest)]
@@ -137,7 +179,13 @@ async function etagOf(bytes: ArrayBuffer): Promise<string> {
   return `"${hex}"`;
 }
 
-/** Whether an `If-None-Match` header names `etag` (or everything). */
+/**
+ * Whether an `If-None-Match` header names `etag`, or names everything.
+ *
+ * @param ifNoneMatch - the header's value, or null when the request has none
+ * @param etag - the entity tag of the picture
+ * @returns true when the browser's copy is current
+ */
 function isCurrent(ifNoneMatch: string | null, etag: string): boolean {
   return (
     ifNoneMatch
@@ -147,7 +195,14 @@ function isCurrent(ifNoneMatch: string | null, etag: string): boolean {
   );
 }
 
-/** The answer to a request: the picture (200), or 304 when the browser's copy is current. */
+/**
+ * The answer to a request: the picture (200), or 304 when the browser's copy is
+ * current.
+ *
+ * @param request - the request being answered
+ * @param picture - the picture to send
+ * @returns the response
+ */
 function respond(request: Request, picture: Picture): Response {
   const headers = imageHeaders(picture.type, picture.etag);
   return isCurrent(request.headers.get('if-none-match'), picture.etag)
@@ -155,7 +210,13 @@ function respond(request: Request, picture: Picture): Response {
     : new Response(picture.bytes, { status: 200, headers });
 }
 
-/** What the edge keeps: the bytes with their type, validator and the edge's own time to live. */
+/**
+ * What the edge keeps: the bytes with their type, validator and the edge's own
+ * time to live.
+ *
+ * @param picture - the picture to store
+ * @returns the response to store in the cache
+ */
 function storedCopy(picture: Picture): Response {
   return new Response(picture.bytes, {
     headers: {
@@ -166,7 +227,12 @@ function storedCopy(picture: Picture): Response {
   });
 }
 
-/** The picture in a stored copy, or undefined when the copy is not one we made. */
+/**
+ * The picture in a stored copy, or undefined when the copy is not one we made.
+ *
+ * @param copy - the stored response
+ * @returns the picture, or undefined
+ */
 async function pictureFrom(copy: Response): Promise<Picture | undefined> {
   const type = copy.headers.get('content-type');
   const etag = copy.headers.get('etag');
@@ -176,12 +242,18 @@ async function pictureFrom(copy: Response): Promise<Picture | undefined> {
 }
 
 /**
- * The response for a request for a picture: `GET /img?url=<address>&w=<width>`
- * (and `&sig=` where the app signs its addresses). The picture (200, or 304
- * when the browser's copy is current), 400 for a missing or non-public
- * address, 403 when the app does not allow it, 404 when its site no longer has
- * it, 413 when it is too large, 415 when it is not a raster image and 502 when
- * its site fails.
+ * The response for a request for a picture: `GET /img?url=<address>&w=<width>`,
+ * and `&sig=` where the app signs its addresses. The picture is sent with 200,
+ * or 304 when the browser's copy is current. An address that is missing, too
+ * long or not public gets a 400, as does an address that leads somewhere the
+ * proxy refuses. A caller the app does not allow gets a 403. Any other failure
+ * belongs to the other site, so it is answered quietly with a 204 (see
+ * {@link unavailable}), whether the picture is gone, refused, not an image or too
+ * large.
+ *
+ * @param request - the incoming request
+ * @param deps - the cache, Images binding, fetcher, access rules and background hook
+ * @returns the response
  */
 export async function serveImage(
   request: Request,
@@ -204,7 +276,6 @@ export async function serveImage(
     return refuse(403, 'That image is not available through this site.');
   }
   const width = snapWidth(Number(params.get('w')) || DEFAULT_WIDTH);
-  // The edge cache is shared across people, which is fine: the picture is public.
   const key = imageCacheKey(width, url);
   const hit = await cache?.match(key);
   const kept = hit ? await pictureFrom(hit) : undefined;
@@ -220,8 +291,6 @@ export async function serveImage(
     userAgent: `${SITE_NAME.toLowerCase()}/1.0 (+${SITE_URL})`,
   });
   if (!result.ok) {
-    // An address that leads somewhere it should not is refused outright; any
-    // other failure is the other site's, and is answered quietly.
     return result.status === 400
       ? refuse(result.status, result.reason)
       : unavailable();

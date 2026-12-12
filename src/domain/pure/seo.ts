@@ -15,9 +15,11 @@ import {
 } from '@/domain/pure/site';
 
 /**
- * The landing page's structured data: the organisation, the site and the app.
+ * The landing page's structured data: the organization, the site and the app.
  * What is particular to the app (its schema.org category, what a visitor must
- * have, and its feature list) comes from `@/domain/site`.
+ * have, and its feature list) comes from `@/domain/pure/site`.
+ *
+ * @returns the JSON-LD graph, ready to be turned into text with {@link jsonLdText}
  */
 export function landingJsonLd() {
   return {
@@ -60,6 +62,9 @@ export function landingJsonLd() {
 /**
  * JSON-LD as text that is safe to put inside a `<script>` element: a `<` in the
  * data can never close the tag or open a comment.
+ *
+ * @param data - the structured data to write out
+ * @returns the JSON text, with every `<` escaped
  */
 export function jsonLdText(data: unknown): string {
   return JSON.stringify(data).replaceAll('<', String.raw`\u003c`);

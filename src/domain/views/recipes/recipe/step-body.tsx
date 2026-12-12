@@ -55,7 +55,6 @@ function TimerToken({
       type="button"
       onClick={() => timers.toggle({ id, step: stepIndex, label, durationMs })}
       className={cn(
-        // `min-h-11`: a 44px target, even in the smaller type of a long step.
         'focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 px-3 align-middle text-[0.8em] font-semibold whitespace-nowrap text-ember tabular-nums transition-colors',
         CHIP_STATES[view.state],
       )}

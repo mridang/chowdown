@@ -97,7 +97,6 @@ function cleaned(value: string): string {
     if (OTHER_LINE_BREAKS.has(char.codePointAt(0) ?? 0)) {
       return '\n';
     }
-    // Anything that is not text is dropped.
     return isText(char) ? char : '';
   })
     .join('')
@@ -161,7 +160,6 @@ export function sharedImportInput(params: ShareParams): string {
   }
   const words =
     title === '' || text.includes(title) ? text : `${title}\n\n${text}`;
-  // A title with nothing under it is the name of a page, not a recipe.
   return text === '' ? '' : capped(words, MAX_SHARED_CHARACTERS);
 }
 

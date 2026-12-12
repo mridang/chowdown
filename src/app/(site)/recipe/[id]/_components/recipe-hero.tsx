@@ -110,7 +110,6 @@ export function RecipeHero({
   favourite: boolean;
 }>): ReactElement {
   const eyebrow = heroEyebrow(cuisine, course);
-  // Where the author line goes: the name, when the recipe has one.
   const authorSlot = author ? <AuthorLine name={author} /> : null;
   const source = (
     <>

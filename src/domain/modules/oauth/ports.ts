@@ -2,8 +2,9 @@
  * @packageDocumentation
  *
  * What the OAuth module needs from outside, as small interfaces it declares
- * itself. The MCP endpoint, which owns the tools, hands an object that
- * satisfies them.
+ * itself. The composition root hands an object that satisfies each one: the
+ * MCP endpoint, which owns the tools, for the scopes, and the identity module,
+ * which owns the sign-in users, for the owners of a connection.
  */
 
 /** What the MCP endpoint knows about the scope each of its tools needs. */
@@ -14,4 +15,15 @@ export interface ToolScopes {
    * @param name - a tool name, which is untrusted
    */
   scopeOf(name: string): string | undefined;
+}
+
+/** Finds the sign-in user that an app user signs in as. */
+export interface ConnectionOwners {
+  /**
+   * The ids Better Auth gave the person, which every OAuth row carries as its
+   * `user_id`. Empty when the person has never signed in.
+   *
+   * @param appUserId - the app's own user id
+   */
+  authUserIdsOf(appUserId: number): Promise<readonly string[]>;
 }

@@ -11,6 +11,7 @@
 import { NextResponse } from 'next/server';
 import { services } from '@/domain/services';
 
+import { AuthResponses } from '@/app/_auth/responses';
 import { SESSION_COOKIE } from '@/domain/modules/identity';
 
 /**
@@ -25,7 +26,7 @@ import { SESSION_COOKIE } from '@/domain/modules/identity';
 export async function DELETE(request: Request): Promise<NextResponse> {
   const caller = await services().identity.requireSignedIn(request);
   if (!caller.ok) {
-    return caller.response;
+    return new AuthResponses().refusal(caller.refusal);
   }
   await services().identity.users.endAllSessions(caller.user.id);
   await services().identity.users.bumpSessionEpoch(caller.user.id);

@@ -227,7 +227,6 @@ function stringProblems(
   value: string,
   subject: string,
 ): readonly string[] {
-  // JSON Schema counts characters as code points, not UTF-16 units.
   const length = value.match(/./gsu)?.length ?? 0;
   return [
     ...(schema.minLength !== undefined && length < schema.minLength
@@ -439,7 +438,6 @@ export function unsupportedKeywords(schema: unknown): readonly string[] {
   return Object.entries(schema).flatMap(([key, sub]) => {
     const unknown =
       CHECKED_KEYWORDS.has(key) || ANNOTATION_KEYWORDS.has(key) ? [] : [key];
-    // Only these three hold further schemas; the rest hold plain values.
     if (key === 'properties' && isJsonObject(sub)) {
       return [
         ...unknown,

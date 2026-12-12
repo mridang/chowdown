@@ -35,7 +35,6 @@ export function HeroPhoto({
   className?: string;
 }>): ReactElement {
   const [index, setIndex] = useState(0);
-  // What a recipe without a photo (or with a broken one) shows instead.
   const tile = <TintTile tone={tone} className="size-full" />;
   const current = images[index];
   return (

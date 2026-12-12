@@ -81,8 +81,6 @@ export function fromTheShelf(
   if (from.length <= size) {
     return from;
   }
-  // Walk the pool from a seeded start, stepping by a stride that shares no
-  // factor with its length so the picks are spread out rather than adjacent.
   const stride = coprimeStride(
     Math.max(2, Math.floor(from.length / size)),
     from.length,

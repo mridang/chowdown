@@ -1,18 +1,18 @@
 /**
  * @packageDocumentation
  *
- * Server-side Google OAuth 2.0 client, built on {@link JsonClient}: build the
- * consent URL, trade a code or a refresh token for tokens, read who the person
- * is, and hand a token back for revocation. It runs on the Worker, so the
- * client secret never reaches a browser.
+ * Server-side Google OAuth 2.0 client, built on {@link JsonClient}. It builds the
+ * consent URL, trades an authorization code or a refresh token for tokens, reads
+ * the signed-in person's identity, and gives a token back to Google for
+ * revocation. It runs on the Worker, so the client secret never reaches a browser.
  *
- * Each network method returns a {@link Result} and never throws for an HTTP or
- * decode error; translating a failure into an exception (and the messages the
- * auth-failure checks parse) is the domain's job — see `src/app/_auth`.
+ * Every network method returns a {@link Result} and never throws for an HTTP or
+ * decode error. Turning a failure into an exception, and the messages the
+ * auth-failure checks parse, is the domain's job (see `src/app/_auth`).
  *
- * Signing in asks for identity only (`openid`, `email`, `profile`), which is
- * non-sensitive and needs no Google security assessment. An app that wants more
- * from Google builds its own request on {@link GoogleOAuthClient.authUrl} and
+ * Signing in asks only for identity (`openid`, `email`, `profile`). Those scopes
+ * are non-sensitive and need no Google security assessment. An app that asks for
+ * more builds its own request with {@link GoogleOAuthClient.authUrl} and
  * {@link GoogleOAuthClient.exchangeCode}.
  */
 
@@ -34,7 +34,11 @@ import type {
   TokenResponse,
 } from '@/domain/pure/drive/google/models';
 
-/** What signing in asks Google for: who the person is, nothing else. @public */
+/**
+ * What signing in asks Google for: who the person is, and nothing else. None of
+ * these scopes is sensitive, so the app needs no Google security assessment for
+ * them. @public
+ */
 export const SIGN_IN_SCOPES = ['openid', 'email', 'profile'] as const;
 
 /** Where people are sent to approve the request. */
@@ -55,37 +59,46 @@ function formPost(form: Readonly<Record<string, string>>): RequestInit {
   };
 }
 
-/** The client credentials a Google OAuth app is registered with. @public */
+/** The client id and client secret that a Google OAuth app is registered with. @public */
 export interface GoogleOAuthCredentials {
+  /** The OAuth client id Google issued for the app. */
   readonly clientId: string;
   /** Needed only for the token-endpoint exchanges, not for building a consent URL. */
   readonly clientSecret?: string;
 }
 
 /**
- * Server-side Google OAuth 2.0 client for one registered app. Build it with the
- * app's credentials (and, in tests, an injected `fetcher`) and use it to build
- * consent URLs, trade codes and refresh tokens for access tokens, read who the
- * person is, and revoke a token. The client secret stays on the server.
+ * Server-side Google OAuth 2.0 client for one registered app. It builds consent
+ * URLs, exchanges codes and refresh tokens for access tokens, reads who the
+ * person is, and revokes a token. The client secret stays on the server.
  */
 export class GoogleOAuthClient {
   readonly #credentials: GoogleOAuthCredentials;
   readonly #fetch: typeof fetch;
   readonly #http: JsonClient;
 
+  /**
+   * Create a client for one registered app. Each method passes an absolute
+   * endpoint as the request path, so the JSON client's base is empty.
+   *
+   * @param credentials - The app's client id, and its client secret for the token exchanges.
+   * @param fetcher - Replaces the global `fetch`, for tests.
+   */
   constructor(credentials: GoogleOAuthCredentials, fetcher?: typeof fetch) {
     this.#credentials = credentials;
     // Resolve the global fetch lazily so a test that swaps it still takes effect.
     this.#fetch = fetcher ?? (async (input, init) => fetch(input, init));
-    // Each method passes an absolute endpoint as the path, so the base is empty.
     this.#http = new JsonClient('', this.#fetch);
   }
 
   /**
-   * Build the Google consent URL to redirect the user to. `state` is the
-   * CSRF/one-time value the callback validates. `extra` adds query parameters
-   * for an ask that needs them (for example `access_type=offline`); signing in
-   * needs none.
+   * Build the Google consent URL that the person's browser is redirected to. The
+   * scopes are joined with spaces. `state` is the one-time value the callback
+   * checks, and `extra` adds query parameters for an ask that needs them, such as
+   * `access_type=offline`. Signing in needs none.
+   *
+   * @param params - The redirect URI, the state value, the scopes to ask for, and any extra query parameters.
+   * @returns The full consent URL.
    */
   authUrl(
     params: Readonly<{
@@ -106,7 +119,10 @@ export class GoogleOAuthClient {
     return `${AUTH_ENDPOINT}?${query}`;
   }
 
-  /** The configured client secret, or a clear error when one is needed but unset. */
+  /**
+   * Return the client secret. Throws when the app was built without one, since
+   * a token exchange cannot run without it.
+   */
   #secret(): string {
     const secret = this.#credentials.clientSecret;
     if (!secret) {
@@ -115,7 +131,14 @@ export class GoogleOAuthClient {
     return secret;
   }
 
-  /** Exchange an authorization code for access (and, if asked for, refresh) tokens. */
+  /**
+   * Exchange an authorization code for tokens. The access token is always
+   * returned. The refresh token is present only on a first consent, or when the
+   * request asked for `prompt=consent`.
+   *
+   * @param request - The code from the callback, and the redirect URI it was issued for.
+   * @returns The token answer, or a failed {@link Result} when Google refuses it.
+   */
   async exchangeCode(
     request: ExchangeCodeRequest,
   ): Promise<Result<TokenResponse>> {
@@ -135,8 +158,12 @@ export class GoogleOAuthClient {
   }
 
   /**
-   * Mint a fresh access token from a stored refresh token. Used per request
-   * (access tokens are short-lived) and by the headless MCP/sync paths.
+   * Mint a fresh access token from a stored refresh token. Access tokens are
+   * short-lived, so the app calls this for each request, and the headless MCP and
+   * sync paths call it as well.
+   *
+   * @param request - The stored refresh token.
+   * @returns The new access token and its lifetime, or a failed {@link Result} when Google refuses it.
    */
   async refreshAccessToken(
     request: RefreshTokenRequest,
@@ -155,7 +182,14 @@ export class GoogleOAuthClient {
     );
   }
 
-  /** Fetch the signed-in user's identity from the OpenID userinfo endpoint. */
+  /**
+   * Read the identity of the person behind an access token from the OpenID
+   * userinfo endpoint. Only `sub` is always present. The other fields depend on
+   * the scopes that were granted.
+   *
+   * @param accessToken - An access token whose grant includes `openid`.
+   * @returns The identity, or a failed {@link Result} when Google refuses the token.
+   */
   async getUserInfo(accessToken: string): Promise<Result<GoogleUserResponse>> {
     return this.#http.request(
       {
@@ -167,10 +201,14 @@ export class GoogleOAuthClient {
   }
 
   /**
-   * Give a token back to Google, ending chowdown's access on Google's side
-   * (revoking a refresh token revokes the access tokens minted from it). The
-   * endpoint answers with an empty body, so this is a direct fetch rather than
-   * a JSON-decoding {@link JsonClient} call.
+   * Give a token back to Google, which ends chowdown's access on Google's side.
+   * Revoking a refresh token also revokes every access token minted from it.
+   * Google answers with an empty body, so this method sends a direct fetch and
+   * returns the status and raw text itself rather than decoding JSON. It returns
+   * `ok: false` on a non-2xx answer and does not throw.
+   *
+   * @param request - The token to revoke, either a refresh token or an access token.
+   * @returns The revocation result, with the HTTP status and the raw body.
    */
   async revoke(
     request: RevokeTokenRequest,

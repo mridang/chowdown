@@ -267,8 +267,6 @@ export async function handleMcpPost(
   rate: RateLimitDeps = liveRateLimitDeps(),
 ): Promise<Response> {
   const cors = corsFor(request, origin);
-  // Refuse a body we could not read as messages, unless the junk has already
-  // used up the caller's allowance, in which case say so instead.
   const unreadable = async (refusal: ProtocolRefusal) =>
     refuse((await chargeRefusedBody(user, rate)) ?? refusal, cors);
   const body = await readJsonBody(request);
@@ -295,7 +293,6 @@ export async function handleMcpPost(
   const items: readonly unknown[] = Array.isArray(body.value)
     ? body.value
     : [body.value];
-  // A batch must be a sensible size (its messages run side by side).
   if (items.length === 0 || items.length > MAX_BATCH) {
     return unreadable(invalidRequest('Invalid Request'));
   }
@@ -304,7 +301,6 @@ export async function handleMcpPost(
   if (invalid) {
     return unreadable(isBatch ? withoutId(invalid.refusal) : invalid.refusal);
   }
-  // Replies to things a server asked are not ours to answer (we ask nothing).
   const messages = parsed.flatMap((p) => ('message' in p ? [p.message] : []));
   if (messages.length === 0) {
     return headerVersion(request.headers) === MODERN_VERSION

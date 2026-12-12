@@ -54,6 +54,6 @@ export async function mayFetch(
   }
   return (
     (await services().recipes.hasCover(uid, url)) ||
-    (await services().identity.connections.userHasConnectedLogo(uid, url))
+    (await services().connections.userHasConnectedLogo(uid, url))
   );
 }

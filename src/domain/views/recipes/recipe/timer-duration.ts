@@ -129,7 +129,6 @@ function totalOf(terms: readonly Term[]): number | null {
  * @param label - The timer's label as the recipe wrote it.
  */
 export function parseDurationMs(label: string): number | null {
-  // "1 hour - 1 hour 30 min" is a range between two durations; take the first.
   const lower = label.split(SPACED_RANGE)[0] ?? label;
   return totalOf(termsOf(lower)) ?? totalOf(termsOf(label));
 }

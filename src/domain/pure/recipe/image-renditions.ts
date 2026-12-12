@@ -15,7 +15,7 @@
  * smaller than a copy made from it.
  */
 
-/** What an address says about the photo it shows. */
+/** Orders query parameter names the same way on every call, so one photo always gets one address. */
 const collator = new Intl.Collator();
 
 interface Rendition {
@@ -50,7 +50,7 @@ function positive(value: string | null | undefined): number | undefined {
 
 /**
  * The pixels in a copy of the given width and height. Only one of them known
- * counts as a square of that side; neither known is the original.
+ * counts as a square of that side. Neither known is the original.
  */
 function pixelsOf(width?: number, height?: number): number {
   const across = width ?? height;
@@ -81,7 +81,6 @@ function renditionOf(url: string): Rendition {
       pixels: pixelsOf(width, height),
     };
   } catch {
-    // Not an address we can read: it is its own photo, of unknown size.
     return { url, photo: url, pixels: Infinity };
   }
 }
@@ -90,6 +89,9 @@ function renditionOf(url: string): Rendition {
  * One address per photo: of the copies of a photo, the biggest (the first one
  * if they tie). Photos stay in the order they first appeared, so a deliberate
  * order of different photos is kept and only the choice among copies changes.
+ *
+ * @param urls - Image addresses, possibly several copies of one photo.
+ * @returns One address for each distinct photo, in first-seen order.
  */
 export function bestRenditions(urls: readonly string[]): readonly string[] {
   const photos = Map.groupBy(

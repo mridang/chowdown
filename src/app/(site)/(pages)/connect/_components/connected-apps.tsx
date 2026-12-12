@@ -112,8 +112,6 @@ export function ConnectedApps(): ReactElement {
   const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => {
-    // Leaving the page cancels the request, and a cancelled request must not
-    // set state on a component that has gone.
     const controller = new AbortController();
     fetch('/api/users/self/connections?limit=100', {
       signal: controller.signal,

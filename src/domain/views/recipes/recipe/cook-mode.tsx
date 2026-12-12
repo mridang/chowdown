@@ -114,13 +114,9 @@ export function CookMode({
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
 
-  // Keep the screen from sleeping while cooking, where the browser allows it.
   useWakeLock(open);
-  // The timers live here, above the dialog, so they carry on while the cook
-  // moves between steps; they are cleared when cook mode closes.
   const timers = useStepTimers(title);
 
-  // Left and right arrows move between steps.
   useEffect((): (() => void) | undefined => {
     if (!open) {
       return undefined;
@@ -164,11 +160,7 @@ export function CookMode({
                 buttons.
               </DialogDescription>
             </div>
-            {/*
-            One segment per step, filled up to the current one. (Segments rather
-            than a bar whose width is set inline, which the Content Security
-            Policy would refuse.)
-          */}
+
             {/* eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- one bar per step, which a progress element cannot draw */}
             <div
               className="mt-4 flex gap-1"
@@ -215,7 +207,6 @@ export function CookMode({
                         : 'text-xl text-muted',
                     )}
                   >
-                    {/* The number badge is decorative, and the list may have lost its numbering. */}
                     <span className="sr-only">Step {position + 1}: </span>
                     {position === index ? (
                       <StepBody tokens={step} stepIndex={position} />
@@ -236,7 +227,7 @@ export function CookMode({
             </div>
 
             <TimerTray timers={timers} />
-            {/* Told to screen readers politely when a timer finishes. */}
+
             <output className="sr-only">{timers.announcement}</output>
 
             <div className="flex items-center justify-between gap-3">

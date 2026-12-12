@@ -46,15 +46,12 @@ export function EditableTitle({
   const [draft, setDraft] = useState(title);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // The title just saved, shown until the refreshed page brings the same one.
   const [renamed, setRenamed] = useState<{
     from: string;
     to: string;
   } | null>(null);
   const shown = renamed?.from === title ? renamed.to : title;
 
-  // Put the cursor in the box (text selected) when it opens, and hand focus
-  // back to the pen when it closes, so the keyboard never loses its place.
   useEffect(() => {
     if (editing) {
       field.current?.focus();
@@ -122,8 +119,6 @@ export function EditableTitle({
             type="button"
             aria-label="Edit title"
             onClick={open}
-            // Always there for a touch screen; with a mouse it waits for the
-            // pointer, or for focus anywhere in the title.
             className="focus-ring mt-1.5 inline-flex size-9 shrink-0 items-center justify-center rounded-control text-subtle transition hover:bg-ink/5 hover:text-ink lg:mt-3 print:hidden pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100"
           >
             <PencilIcon size="md" />

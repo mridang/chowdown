@@ -114,8 +114,6 @@ export function SourceLine({
         </span>
       )}
       {domain ? (
-        // Not a TextLink: this one is a small bordered button-like link, not an
-        // underlined one, so it keeps its own look.
         <Link
           href={`/app?site=${encodeURIComponent(domain)}`}
           className="focus-ring inline-flex h-8 items-center rounded-control border border-field px-2.5 text-xs font-medium transition hover:border-ink print:hidden"
