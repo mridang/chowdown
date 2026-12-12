@@ -7,7 +7,7 @@ import {
   jest,
 } from '@jest/globals';
 
-import { fakeHeaders } from '../../../../../../domain/modules/identity/auth-test-kit';
+import { fakeHeaders } from '../../../../../../fixtures/auth-test-kit';
 import {
   addRecipe,
   fakeGoogle,

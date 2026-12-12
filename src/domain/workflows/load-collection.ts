@@ -8,19 +8,19 @@
  * in exactly the same way.
  */
 
-import { ENDED_SESSION_PATH } from '@/domain/modules/identity/app';
+import { ENDED_SESSION_PATH } from '@/domain/modules/identity';
 import {
   DriveNotConnectedError,
   isDriveConnected,
   wasDriveConnected,
 } from '@/domain/modules/drive/access';
-import { sessionIsCurrent } from '@/domain/modules/identity/session';
+import { sessionIsCurrent } from '@/domain/pure/session-epoch';
 import type {
   IdentityService,
+  User,
   UserRepository,
 } from '@/domain/modules/identity';
 import type { SearchService } from '@/domain/modules/search';
-import type { User } from '@/domain/modules/identity/users';
 import type { AppPageRows } from '@/domain/workflows/read-recipe-page';
 
 /** Whether the person's Google Drive is connected, and how to word asking again. */

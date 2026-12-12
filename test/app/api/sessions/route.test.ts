@@ -7,16 +7,12 @@ import {
   jest,
 } from '@jest/globals';
 
-import { SESSION_COOKIE } from '@/domain/modules/identity/app';
+import { SESSION_COOKIE } from '@/domain/modules/identity';
 import {
   SESSION_COOKIE_NAME,
   signedSessionFor,
-} from '../../../domain/modules/identity/session-fixture';
-import {
-  appRequest,
-  fakeHeaders,
-  jar,
-} from '../../../domain/modules/identity/auth-test-kit';
+} from '../../../fixtures/session-fixture';
+import { appRequest, fakeHeaders, jar } from '../../../fixtures/auth-test-kit';
 import { openWorld, signIn } from '../world';
 import type { World } from '../world';
 

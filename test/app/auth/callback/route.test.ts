@@ -11,11 +11,10 @@ import {
   GOOGLE_CALLBACK_PATH,
   SIGN_IN_FAILED_PATH,
   STATE_COOKIE,
-} from '@/domain/modules/identity/app';
-// eslint-disable-next-line unicorn/no-keyword-prefix -- the name is exported from its module and used by other modules
-import { newState } from '@/domain/modules/identity';
+  SignInFlow,
+} from '@/domain/modules/identity';
 import { SITE_URL } from '@/domain/pure/site';
-import { answerFetch } from '../../../domain/modules/identity/auth-test-kit';
+import { answerFetch } from '../../../fixtures/auth-test-kit';
 import { openWorld, nextRequest, ORIGIN } from '../../api/world';
 import type { World } from '../../api/world';
 
@@ -32,7 +31,7 @@ afterEach(async () => world.close());
 
 describe('GET /auth/callback', () => {
   it('finishes a Drive return from the one-time state it was started with', async () => {
-    const state = newState('drive');
+    const state = new SignInFlow().freshState('drive');
     const res = await GET(
       nextRequest(
         `${GOOGLE_CALLBACK_PATH}?state=${encodeURIComponent(state)}&error=access_denied`,

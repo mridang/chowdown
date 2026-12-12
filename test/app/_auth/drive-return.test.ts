@@ -11,17 +11,16 @@ import {
   GOOGLE_CALLBACK_PATH,
   RETURN_COOKIE,
   STATE_COOKIE,
-} from '@/domain/modules/identity/app';
+  SignInFlow,
+} from '@/domain/modules/identity';
 import { DRIVE_SCOPE } from '@/domain/modules/drive/oauth';
-// eslint-disable-next-line unicorn/no-keyword-prefix -- the name is exported from its module and used by other modules
-import { newState } from '@/domain/modules/identity';
 import { installFakeTracing } from '../../fixtures/observability/fake-tracing';
 import { ORIGIN, nextRequest, openWorld, signIn } from '../api/world';
-import { answerFetch } from '../../domain/modules/identity/auth-test-kit';
+import { answerFetch } from '../../fixtures/auth-test-kit';
 import {
   SESSION_COOKIE_NAME,
   signedSessionFor,
-} from '../../domain/modules/identity/session-fixture';
+} from '../../fixtures/session-fixture';
 import type { World } from '../api/world';
 
 const tracing = installFakeTracing();
@@ -51,7 +50,7 @@ function driveCallback(
 
 describe('isDriveReturn', () => {
   it('is true for a Drive state that matches the one-time cookie', () => {
-    const state = newState('drive');
+    const state = new SignInFlow().freshState('drive');
     expect(
       isDriveReturn(
         driveCallback({ state, code: 'c' }, { [STATE_COOKIE]: state }),
@@ -60,22 +59,27 @@ describe('isDriveReturn', () => {
   });
 
   it('is false for a state that does not match the cookie', () => {
-    const state = newState('drive');
+    const state = new SignInFlow().freshState('drive');
     expect(
       isDriveReturn(
-        driveCallback({ state }, { [STATE_COOKIE]: newState('drive') }),
+        driveCallback(
+          { state },
+          { [STATE_COOKIE]: new SignInFlow().freshState('drive') },
+        ),
       ),
     ).toBe(false);
   });
 
   it('is false when there is no cookie, as for a sign-in', () => {
-    expect(isDriveReturn(driveCallback({ state: newState('drive') }, {}))).toBe(
-      false,
-    );
+    expect(
+      isDriveReturn(
+        driveCallback({ state: new SignInFlow().freshState('drive') }, {}),
+      ),
+    ).toBe(false);
   });
 
   it('is false for a state made for some other ask', () => {
-    const state = newState('other');
+    const state = new SignInFlow().freshState('other');
     expect(
       isDriveReturn(driveCallback({ state }, { [STATE_COOKIE]: state })),
     ).toBe(false);
@@ -84,7 +88,7 @@ describe('isDriveReturn', () => {
 
 describe('finishDriveReturn', () => {
   it('sends a Drive round trip the person refused back with the denied flag', async () => {
-    const state = newState('drive');
+    const state = new SignInFlow().freshState('drive');
     const res = await finishDriveReturn(
       driveCallback(
         { state, error: 'access_denied' },
@@ -95,7 +99,7 @@ describe('finishDriveReturn', () => {
   });
 
   it('answers error when Google sent back no code and no reason', async () => {
-    const state = newState('drive');
+    const state = new SignInFlow().freshState('drive');
     const res = await finishDriveReturn(
       driveCallback({ state }, { [STATE_COOKIE]: state }),
     );
@@ -104,7 +108,7 @@ describe('finishDriveReturn', () => {
   });
 
   it('answers error when the code cannot be exchanged', async () => {
-    const state = newState('drive');
+    const state = new SignInFlow().freshState('drive');
     answerFetch({
       'https://oauth2.googleapis.com/token': () =>
         json({ error: 'invalid_grant' }, 400),
@@ -119,7 +123,7 @@ describe('finishDriveReturn', () => {
   it('finishes the connect for the signed-in person, exchanging the code at the registered address', async () => {
     await signIn(world, { id: 1 });
     const cookie = await signedSessionFor(world.raw, 1);
-    const state = newState('drive');
+    const state = new SignInFlow().freshState('drive');
     let exchanged = '';
     answerFetch({
       'https://oauth2.googleapis.com/token': (init) => {

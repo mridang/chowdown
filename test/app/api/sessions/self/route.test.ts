@@ -1,8 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { DELETE } from '@/app/api/sessions/self/route';
-import { SESSION_COOKIE } from '@/domain/modules/identity/app';
-import { appRequest } from '../../../../domain/modules/identity/auth-test-kit';
+import { SESSION_COOKIE } from '@/domain/modules/identity';
+import { appRequest } from '../../../../fixtures/auth-test-kit';
 
 /** Matches epoch expiry. */
 const EPOCH_EXPIRY = /expires=Thu, 01 Jan 1970/iu;

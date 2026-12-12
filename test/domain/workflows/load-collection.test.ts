@@ -5,8 +5,7 @@ import { asCalls } from '../../calls';
 
 import { aRecipe } from '../../fixtures/recipe';
 import { aUser } from '../../fixtures/user';
-import type { SessionPayload } from '@/domain/modules/identity/session';
-import type { User } from '@/domain/modules/identity/users';
+import type { SessionPayload, User } from '@/domain/modules/identity';
 import type { AppPageRows } from '@/domain/workflows/read-recipe-page';
 
 /** What the workflow reaches out to, as small fakes the tests hand in. */

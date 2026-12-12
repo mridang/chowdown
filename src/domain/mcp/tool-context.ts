@@ -11,7 +11,7 @@ import { SCOPE_READ, SCOPE_WRITE, explainFailure } from '@/domain/mcp/app';
 import { liveToolServices } from '@/domain/mcp/tool-services';
 import type { FailureExplainer } from '@/domain/mcp/kit';
 import type { RecipeCardData, RecipeListData } from '@/domain/mcp/ui-types';
-import type { User } from '@/domain/modules/identity/users';
+import type { User } from '@/domain/modules/identity';
 import type { ToolServices } from '@/domain/mcp/tool-services';
 
 /**

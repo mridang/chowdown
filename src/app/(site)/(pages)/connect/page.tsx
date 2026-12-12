@@ -7,7 +7,7 @@ import {
   isDriveConnected,
   wasDriveConnected,
 } from '@/domain/modules/drive/access';
-import { mcpUrl } from '@/domain/modules/oauth/connected-apps';
+import { mcpUrl } from '@/domain/pure/oauth/connected-apps';
 import {
   Card,
   Container,

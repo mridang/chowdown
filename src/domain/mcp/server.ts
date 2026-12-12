@@ -50,7 +50,7 @@ import {
 } from '@/domain/mcp/ui-resources';
 import type { RecipeLister } from '@/domain/mcp/recipe-resources';
 import type { CacheHint, JsonRpcResponse } from '@/domain/mcp/kit';
-import type { User } from '@/domain/modules/identity/users';
+import type { User } from '@/domain/modules/identity';
 
 const RECIPES = /^recipes:(\d{1,9})$/u;
 

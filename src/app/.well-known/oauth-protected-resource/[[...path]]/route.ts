@@ -7,13 +7,11 @@
  * derived from).
  */
 
-import {
-  isProtectedResourcePath,
-  noStoreJson,
-  preflight,
-  protectedResourceMetadata,
-} from '@/domain/modules/oauth';
+import { ResourceMetadata } from '@/domain/modules/oauth';
+import { noStoreJson, preflight } from '@/domain/pure/http/cors';
 import { appOrigins } from '@/lib/cloudflare';
+
+const resource = new ResourceMetadata();
 
 /** The route's dynamic segments: the optional rest of the path after the well-known prefix. */
 interface Context {
@@ -31,8 +29,8 @@ export async function GET(
   { params }: Context,
 ): Promise<Response> {
   const { path } = await params;
-  return isProtectedResourcePath(path)
-    ? noStoreJson(protectedResourceMetadata(appOrigins.of(request)))
+  return resource.isProtectedResourcePath(path)
+    ? noStoreJson(resource.protectedResource(appOrigins.of(request)))
     : noStoreJson(
         {
           error: 'not_found',

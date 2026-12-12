@@ -2,7 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import { parseUserPatch, userResource } from '@/app/_api/user-resource';
 import { aUser } from '../../fixtures/user';
-import type { User } from '@/domain/modules/identity/users';
+import type { User } from '@/domain/modules/identity';
 
 const user = (extra: Partial<User> = {}) =>
   aUser({

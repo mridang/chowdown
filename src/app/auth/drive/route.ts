@@ -11,15 +11,14 @@
 import { NextResponse } from 'next/server';
 import { services } from '@/domain/services';
 
-import { startFlowCookies } from '@/domain/modules/identity/flow-cookies';
-import { GOOGLE_CALLBACK_PATH } from '@/domain/modules/identity/app';
+import { GOOGLE_CALLBACK_PATH, SignInFlow } from '@/domain/modules/identity';
 import { isDriveConnected } from '@/domain/modules/drive/access';
 import { buildDriveAuthUrl } from '@/domain/modules/drive/oauth';
-// eslint-disable-next-line unicorn/no-keyword-prefix -- the name is exported from its module and used by other modules
-import { newState, safeReturnPath } from '@/domain/modules/identity';
 import { runtime, appOrigins } from '@/lib/cloudflare';
 import { errorContext } from '@/utils/tracing';
 import type { NextRequest } from 'next/server';
+
+const flow = new SignInFlow();
 
 /**
  * `GET /auth/drive`: connect Google Drive for the signed-in person.
@@ -36,7 +35,9 @@ export async function GET(request: NextRequest): Promise<Response> {
   const env = runtime.env();
   const origin = appOrigins.of(request);
   const secure = origin.startsWith('https');
-  const returnTo = safeReturnPath(request.nextUrl.searchParams.get('returnTo'));
+  const returnTo = flow.safeReturnPath(
+    request.nextUrl.searchParams.get('returnTo'),
+  );
 
   const user = await services().identity.getCurrentUser();
   if (!user) {
@@ -55,7 +56,7 @@ export async function GET(request: NextRequest): Promise<Response> {
   }
 
   await errorContext.set({ 'auth.step': 'consent' });
-  const state = newState('drive');
+  const state = flow.freshState('drive');
   const response = NextResponse.redirect(
     buildDriveAuthUrl({
       clientId: env.GOOGLE_OAUTH_CLIENT_ID,
@@ -64,6 +65,6 @@ export async function GET(request: NextRequest): Promise<Response> {
       loginHint: user.email,
     }),
   );
-  startFlowCookies(response, { state, returnTo, secure });
+  flow.startCookies(response, { state, returnTo, secure });
   return response;
 }

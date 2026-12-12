@@ -10,20 +10,16 @@ import {
 import {
   GOOGLE_CALLBACK_PATH,
   SIGN_IN_FAILED_PATH,
-} from '@/domain/modules/identity/app';
-import { googleRedirectUri } from '@/domain/modules/identity/better-auth';
+  SignInFlow,
+} from '@/domain/modules/identity';
 import { SITE_URL } from '@/domain/pure/site';
 import { openWorld } from '../api/world';
-import {
-  fakeHeaders,
-  jar,
-  appRequest,
-} from '../../domain/modules/identity/auth-test-kit';
+import { fakeHeaders, jar, appRequest } from '../../fixtures/auth-test-kit';
 import {
   insertUser,
   signedSessionFor,
   SESSION_COOKIE_NAME,
-} from '../../domain/modules/identity/session-fixture';
+} from '../../fixtures/session-fixture';
 import type { World } from '../api/world';
 
 // eslint-disable-next-line tslop/no-module-mocking -- next/headers is a framework module the code under test imports directly, and it only works inside a Next request
@@ -44,7 +40,7 @@ afterEach(async () => {
 
 describe('googleRedirectUri', () => {
   it('is the one callback path the app serves, on the site', () => {
-    expect(googleRedirectUri(SITE_URL)).toBe(
+    expect(new SignInFlow().googleRedirectUri(SITE_URL)).toBe(
       `${SITE_URL}${GOOGLE_CALLBACK_PATH}`,
     );
     expect(GOOGLE_CALLBACK_PATH).toBe('/auth/callback');

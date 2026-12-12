@@ -3,11 +3,12 @@ import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 import { afterAccountDeleted } from '@/app/api/users/self/after-deleted';
 import { services } from '@/domain/services';
 import { getDatabase } from '@/domain/db/client';
-import { getUserById } from '@/domain/modules/identity/users';
+import { UserRepository } from '@/domain/modules/identity';
+
 import { addRecipe, fakeGoogle, openWorld, signIn } from '../../world';
 import { settleBackground } from '../../../../fixtures/db/sqlite-d1';
 import type { GoogleFake, World } from '../../world';
-import type { User } from '@/domain/modules/identity/users';
+import type { User } from '@/domain/modules/identity';
 
 let world: World;
 let google: GoogleFake;
@@ -18,7 +19,7 @@ beforeEach(async () => {
   const uid = await signIn(world, { drive: true });
   addRecipe(world, uid, 'f1', '>> title: A\n');
   google = fakeGoogle({ f1: { name: 'A.cook', content: '>> title: A\n' } });
-  const found = await getUserById(getDatabase(), uid);
+  const found = await new UserRepository(getDatabase()).findById(uid);
   if (!found) {
     throw new Error('the person was not signed in');
   }

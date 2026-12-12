@@ -9,19 +9,20 @@
  */
 
 import { GoogleOAuthClient } from '@/domain/modules/drive/google';
-import { checkState, safeReturnPath } from '@/domain/modules/identity';
-import { errorContext } from '@/utils/tracing';
-import { runtime, appOrigins } from '@/lib/cloudflare';
-import { logError, logWarn } from '@/utils/log';
 import {
   EXTRA_PURPOSES,
   GOOGLE_CALLBACK_PATH,
   RETURN_COOKIE,
   STATE_COOKIE,
-} from '@/domain/modules/identity/app';
+  SignInFlow,
+} from '@/domain/modules/identity';
+import { errorContext } from '@/utils/tracing';
+import { runtime, appOrigins } from '@/lib/cloudflare';
+import { logError, logWarn } from '@/utils/log';
 import { OTHER_FLOWS } from '@/app/_auth/hooks';
-import { finishFlow } from '@/domain/modules/identity/flow-cookies';
 import type { NextRequest, NextResponse } from 'next/server';
+
+const flow = new SignInFlow();
 
 /** The purpose label a Drive round trip carries at the front of its `state`. */
 const DRIVE_PURPOSE = 'drive';
@@ -36,7 +37,7 @@ const DRIVE_PURPOSE = 'drive';
 export function isDriveReturn(request: NextRequest): boolean {
   const state = request.nextUrl.searchParams.get('state');
   const expected = request.cookies.get(STATE_COOKIE)?.value;
-  const checked = checkState(state, expected, EXTRA_PURPOSES);
+  const checked = flow.checkState(state, expected, EXTRA_PURPOSES);
   return checked.ok && checked.purpose === DRIVE_PURPOSE;
 }
 
@@ -70,7 +71,7 @@ export async function finishDriveReturn(
       purpose: DRIVE_PURPOSE,
       oauthError,
     });
-    return finishFlow(origin, failure(oauthError ? 'denied' : 'error'));
+    return flow.finish(origin, failure(oauthError ? 'denied' : 'error'));
   }
   if (!env.GOOGLE_OAUTH_CLIENT_ID || !env.GOOGLE_OAUTH_CLIENT_SECRET) {
     await errorContext.set({ 'auth.failure': 'not_configured' });
@@ -78,13 +79,13 @@ export async function finishDriveReturn(
       event: 'auth.callback.not_configured',
       missing: ['GOOGLE_OAUTH_CLIENT_ID'],
     });
-    return finishFlow(origin, failure('error'));
+    return flow.finish(origin, failure('error'));
   }
   const context = {
     request,
     env,
     origin,
-    returnTo: safeReturnPath(request.cookies.get(RETURN_COOKIE)?.value),
+    returnTo: flow.safeReturnPath(request.cookies.get(RETURN_COOKIE)?.value),
   };
   const client = new GoogleOAuthClient({
     clientId: env.GOOGLE_OAUTH_CLIENT_ID,
@@ -102,7 +103,7 @@ export async function finishDriveReturn(
         event: 'auth.callback.failed',
         error: `token exchange: http ${tokens.status}`,
       });
-      return finishFlow(origin, failure('error'));
+      return flow.finish(origin, failure('error'));
     }
     await errorContext.set({ 'auth.step': 'userinfo' });
     const info = await client.getUserInfo(tokens.value.access_token);
@@ -112,7 +113,7 @@ export async function finishDriveReturn(
         event: 'auth.callback.failed',
         error: `userinfo: http ${info.status}`,
       });
-      return finishFlow(origin, failure('error'));
+      return flow.finish(origin, failure('error'));
     }
     await errorContext.set({ 'auth.step': 'finish' });
     const done = await OTHER_FLOWS[DRIVE_PURPOSE].complete(
@@ -131,6 +132,6 @@ export async function finishDriveReturn(
           ? `${error.name}: ${error.message}`
           : String(error),
     });
-    return finishFlow(origin, failure('error'));
+    return flow.finish(origin, failure('error'));
   }
 }

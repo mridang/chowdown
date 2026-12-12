@@ -32,16 +32,15 @@ import {
 } from '@/domain/modules/favourites';
 import { createKeyedQueue } from '@/domain/pure/async';
 import {
+  AppAuthFactory,
   ConnectionRepository,
   IdentityService,
   UserRepository,
-  createAppAuth,
 } from '@/domain/modules/identity';
 import {
+  ClientDescriber,
   NEUTRAL_CLIENT_NAME,
-  clientIdentity,
-  logSecurityEvent,
-  sanitiseDisplayName,
+  SecurityLog,
 } from '@/domain/modules/oauth';
 import {
   ImportRepository,
@@ -108,17 +107,20 @@ export interface Services {
 }
 
 /** How a connected app is named and its end recorded, from the oauth module. */
+const describer = new ClientDescriber();
+const securityLog = new SecurityLog();
+
 const connectionNaming: ConnectionNaming = {
   domainOf: (clientId) => {
-    const identity = clientIdentity({
+    const identity = describer.identify({
       clientId,
       kind: clientId.startsWith('https://') ? 'cimd' : 'dcr',
     });
     return identity.kind === 'domain' ? identity.domain : null;
   },
-  displayName: (raw) => sanitiseDisplayName(raw, NEUTRAL_CLIENT_NAME),
+  displayName: (raw) => describer.sanitiseName(raw, NEUTRAL_CLIENT_NAME),
   revoked: (fields) => {
-    logSecurityEvent('oauth.grant_revoked', fields);
+    securityLog.record('oauth.grant_revoked', fields);
   },
 };
 
@@ -147,8 +149,9 @@ class RequestServices implements Services {
     sessionConfigured: () => Boolean(runtime.env().SESSION_SECRET),
     auth: () => {
       const env = runtime.env();
-      return createAppAuth({
-        database: getDatabase(),
+      const database = getDatabase();
+      return new AppAuthFactory(new UserRepository(database)).create({
+        database,
         secret: env.SESSION_SECRET,
         google: {
           clientId: env.GOOGLE_OAUTH_CLIENT_ID,

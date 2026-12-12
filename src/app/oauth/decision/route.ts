@@ -11,7 +11,7 @@
 import { NextResponse } from 'next/server';
 import { services } from '@/domain/services';
 
-import { isSameOriginPost } from '@/domain/modules/identity';
+import { RequestGuard } from '@/domain/modules/identity';
 import { SCOPE_WRITE } from '@/domain/mcp/app';
 import { appOrigins } from '@/lib/cloudflare';
 
@@ -24,7 +24,12 @@ export const dynamic = 'force-dynamic';
  * @returns a redirect back to the app, or a refusal
  */
 export async function POST(request: Request): Promise<Response> {
-  if (!isSameOriginPost(request.headers, appOrigins.of(request))) {
+  if (
+    !new RequestGuard().isSameOriginPost(
+      request.headers,
+      appOrigins.of(request),
+    )
+  ) {
     return new NextResponse('Cross-site request refused.', { status: 403 });
   }
   const form = await request.formData();

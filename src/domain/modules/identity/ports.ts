@@ -5,7 +5,7 @@
  * itself. The composition root builds an object that satisfies each one.
  */
 
-import type { AppAuth } from './better-auth';
+import type { AppAuth } from './model';
 
 /** The platform pieces that identify the request being served. */
 export interface RequestPlatform {

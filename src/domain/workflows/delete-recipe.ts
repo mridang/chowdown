@@ -12,7 +12,7 @@
 import type { DriveService } from '@/domain/modules/drive';
 import type { RecipeService } from '@/domain/modules/recipes';
 import type { SearchService } from '@/domain/modules/search';
-import type { User } from '@/domain/modules/identity/users';
+import type { User } from '@/domain/modules/identity';
 
 /** `'not-found'` means the user has no such recipe; nothing was touched. */
 export type DeleteOutcome = 'deleted' | 'not-found';

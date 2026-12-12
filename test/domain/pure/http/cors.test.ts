@@ -6,7 +6,7 @@ import {
   noStoreJson,
   preflight,
   withCors,
-} from '@/domain/modules/oauth';
+} from '@/domain/pure/http/cors';
 
 const withAuth = (value?: string) =>
   new Request('https://app.test/x', {

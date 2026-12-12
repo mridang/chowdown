@@ -27,7 +27,7 @@ import { recipeDisplayName } from '@/domain/pure/cooklang';
 import { topSimilar } from '@/domain/pure/search/similar';
 import { services } from '@/domain/services';
 import { DAILY_BUDGETS } from '@/domain/modules/budget';
-import type { User } from '@/domain/modules/identity/users';
+import type { User } from '@/domain/modules/identity';
 
 export const dynamic = 'force-dynamic';
 

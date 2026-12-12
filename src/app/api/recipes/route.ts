@@ -27,7 +27,7 @@ import { sourceUrlOf } from '@/domain/pure/cooklang';
 import { services } from '@/domain/services';
 import { appOrigins } from '@/lib/cloudflare';
 import type { DriveFile } from '@/domain/modules/drive/api';
-import type { User } from '@/domain/modules/identity/users';
+import type { User } from '@/domain/modules/identity';
 
 export const dynamic = 'force-dynamic';
 

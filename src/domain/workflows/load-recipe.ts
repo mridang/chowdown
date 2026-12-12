@@ -13,13 +13,13 @@
  * fast.
  */
 
-import { ENDED_SESSION_PATH } from '@/domain/modules/identity/app';
+import { ENDED_SESSION_PATH } from '@/domain/modules/identity';
 import { entityTag } from '@/domain/pure/http/api';
 import {
   DriveNotConnectedError,
   isDriveConnected,
 } from '@/domain/modules/drive/access';
-import { sessionIsCurrent } from '@/domain/modules/identity/session';
+import { sessionIsCurrent } from '@/domain/pure/session-epoch';
 import { toneFor } from '@/domain/pure/recipe/card-style';
 import { extractNotes, parseRecipe, sourceUrlOf } from '@/domain/pure/cooklang';
 import { minutesOf } from '@/domain/pure/recipe/minutes';
@@ -34,9 +34,9 @@ import type { RecipeTags } from '@/domain/pure/recipe/tags';
 import type { DriveService } from '@/domain/modules/drive';
 import type {
   IdentityService,
+  User,
   UserRepository,
 } from '@/domain/modules/identity';
-import type { User } from '@/domain/modules/identity/users';
 import type { RecipePageRows } from '@/domain/workflows/read-recipe-page';
 
 /** What the recipe page shows. */

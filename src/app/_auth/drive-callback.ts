@@ -11,25 +11,21 @@
 import { services } from '@/domain/services';
 import { encryptSecret } from '@/domain/pure/crypto';
 import {
-  getUserById,
-  setRecipesFolderId,
-  setRefreshToken,
-} from '@/domain/modules/identity/users';
-import { getDatabase } from '@/domain/db/client';
-import { errorContext } from '@/utils/tracing';
-import { logError } from '@/utils/log';
-import {
   LANDING_PATH,
   SIGN_IN_FAILED_PATH,
-} from '@/domain/modules/identity/app';
+  SignInFlow,
+} from '@/domain/modules/identity';
+import { errorContext } from '@/utils/tracing';
+import { logError } from '@/utils/log';
 import { driveResultPath } from '@/domain/modules/drive/access';
 import { checkDriveGrant } from '@/domain/modules/drive/grant';
-import { finishFlow } from '@/domain/modules/identity/flow-cookies';
 import type {
   GoogleUserResponse,
   TokenResponse,
 } from '@/domain/modules/drive/google';
 import type { NextResponse } from 'next/server';
+
+const flow = new SignInFlow();
 
 /** Where a Drive round trip stands: who is asking, and where it came from. */
 export interface DriveContext {
@@ -80,14 +76,14 @@ export async function completeDriveConnect(
   info: GoogleUserResponse,
   tokens: TokenResponse,
 ): Promise<NextResponse> {
-  const db = getDatabase();
+  const { users } = services().identity;
   const signed = await services().identity.signedInFrom(
     new Headers(request.headers),
   );
-  const user = signed ? await getUserById(db, signed.user.id) : undefined;
+  const user = signed ? await users.findById(signed.user.id) : undefined;
   if (!user) {
     await errorContext.set({ 'auth.failure': 'no_session' });
-    return finishFlow(origin, SIGN_IN_FAILED_PATH);
+    return flow.finish(origin, SIGN_IN_FAILED_PATH);
   }
   await errorContext.set({ 'user.id': user.id });
   const grant = checkDriveGrant({
@@ -103,7 +99,7 @@ export async function completeDriveConnect(
     if (grant.log) {
       logError({ event: 'auth.drive_grant_rejected', detail: grant.log });
     }
-    return finishFlow(origin, driveResultPath(grant.result));
+    return flow.finish(origin, driveResultPath(grant.result));
   }
   // The fresh access token is used directly (no refresh round trip). The
   // folder comes first so a failure here leaves nothing half-connected.
@@ -111,12 +107,11 @@ export async function completeDriveConnect(
     user.recipes_folder_id ??
     (await services().drive.ensureRecipesFolder(tokens.access_token));
   if (!user.recipes_folder_id) {
-    await setRecipesFolderId(db, user.id, recipesFolderId);
+    await users.setRecipesFolderId(user.id, recipesFolderId);
   }
-  await setRefreshToken(
-    db,
+  await users.setRefreshToken(
     user.id,
     await encryptSecret(grant.refreshToken, env.TOKEN_ENCRYPTION_KEY),
   );
-  return finishFlow(origin, returnTo ?? LANDING_PATH);
+  return flow.finish(origin, returnTo ?? LANDING_PATH);
 }

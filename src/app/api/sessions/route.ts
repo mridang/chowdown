@@ -11,7 +11,7 @@
 import { NextResponse } from 'next/server';
 import { services } from '@/domain/services';
 
-import { SESSION_COOKIE } from '@/domain/modules/identity/app';
+import { SESSION_COOKIE } from '@/domain/modules/identity';
 
 /**
  * `DELETE /api/sessions`: end every session of the signed-in person, on every

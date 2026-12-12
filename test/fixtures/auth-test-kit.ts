@@ -1,10 +1,7 @@
 import { jest } from '@jest/globals';
 import { NextRequest, NextResponse } from 'next/server';
 
-import {
-  installCloudflareContext,
-  sqliteD1,
-} from '../../../fixtures/db/sqlite-d1';
+import { installCloudflareContext, sqliteD1 } from './db/sqlite-d1';
 
 /** A route's answer as the `NextResponse` it must be to carry cookies; anything else fails the test. */
 export function nextResponseOf(res: Response): NextResponse {

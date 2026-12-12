@@ -10,7 +10,7 @@
 
 import { services } from '@/domain/services';
 import { runtime } from '@/lib/cloudflare';
-import type { User } from '@/domain/modules/identity/users';
+import type { User } from '@/domain/modules/identity';
 
 /**
  * Tidy up after `user`'s account was deleted. The Drive permission is handed

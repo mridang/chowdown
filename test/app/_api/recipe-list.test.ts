@@ -8,7 +8,7 @@ import {
   installCloudflareContext,
   sqliteD1,
 } from '../../fixtures/db/sqlite-d1';
-import { insertUser } from '../../domain/modules/identity/session-fixture';
+import { insertUser } from '../../fixtures/session-fixture';
 import type { DatabaseSync } from 'node:sqlite';
 import type { ApiResponse } from '@/domain/pure/http/api';
 

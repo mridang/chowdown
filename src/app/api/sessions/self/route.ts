@@ -8,9 +8,11 @@
 import { NextResponse } from 'next/server';
 import { services } from '@/domain/services';
 
-import { SESSION_COOKIE } from '@/domain/modules/identity/app';
-import { cookieHeaders } from '@/domain/modules/identity/better-auth';
-import { crossSiteRefusal } from '@/domain/modules/identity';
+import {
+  RequestGuard,
+  SESSION_COOKIE,
+  SignInFlow,
+} from '@/domain/modules/identity';
 
 /**
  * `DELETE /api/sessions/self`: end this browser's Better Auth session and clear
@@ -21,7 +23,7 @@ import { crossSiteRefusal } from '@/domain/modules/identity';
  * @returns 204, or the refusal
  */
 export async function DELETE(request: Request): Promise<NextResponse> {
-  const refused = crossSiteRefusal(request);
+  const refused = new RequestGuard().crossSiteRefusal(request);
   if (refused) {
     return refused;
   }
@@ -46,7 +48,7 @@ async function signOutCookies(request: Request): Promise<Headers> {
       headers: request.headers,
       asResponse: true,
     });
-    return cookieHeaders(answer.headers);
+    return new SignInFlow().cookieHeaders(answer.headers);
   } catch {
     // Nobody was signed in, so there is no session to end.
     return new Headers();

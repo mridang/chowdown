@@ -4,8 +4,7 @@ import { DriveNotConnectedError } from '@/domain/modules/drive/access';
 import { LoadRecipe } from '@/domain/workflows/load-recipe';
 import { aRecipe } from '../../fixtures/recipe';
 import { aUser } from '../../fixtures/user';
-import type { SessionPayload } from '@/domain/modules/identity/session';
-import type { User } from '@/domain/modules/identity/users';
+import type { SessionPayload, User } from '@/domain/modules/identity';
 import type { RecipePageRows } from '@/domain/workflows/read-recipe-page';
 
 /** When the fake sessions expire (Unix seconds); nothing here reads it. */

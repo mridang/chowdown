@@ -11,7 +11,9 @@ import {
 } from '@/domain/mcp/tool-definitions';
 import { CONTENT_MAX, PAGE_DEFAULT } from '@/domain/mcp/tools/schemas';
 import { APP_RESOURCES } from '@/domain/mcp/ui-resources';
-import { SCOPE_READ, scopeForTool } from '@/domain/modules/oauth';
+import { SCOPE_READ, ScopePolicy } from '@/domain/modules/oauth';
+
+const scopes = new ScopePolicy();
 import {
   PANCAKES,
   call,
@@ -354,7 +356,7 @@ describe('what each tool says about signing in', () => {
     '%s asks for the scope the server will check for it',
     (name, tool) => {
       const expected = [
-        { type: 'oauth2', scopes: [scopeForTool(name, TOOL_SCOPE_LOOKUP)] },
+        { type: 'oauth2', scopes: [scopes.forTool(name, TOOL_SCOPE_LOOKUP)] },
       ];
       expect(tool.securitySchemes).toEqual(expected);
       expect(tool._meta['securitySchemes']).toEqual(expected);
@@ -387,7 +389,7 @@ describe('titles and annotations', () => {
         readOnly: tool.annotations.readOnlyHint,
       }).toEqual({
         tool: tool.name,
-        readOnly: scopeForTool(tool.name, TOOL_SCOPE_LOOKUP) === SCOPE_READ,
+        readOnly: scopes.forTool(tool.name, TOOL_SCOPE_LOOKUP) === SCOPE_READ,
       });
     },
   );

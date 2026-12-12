@@ -11,20 +11,17 @@ import { NextResponse } from 'next/server';
 import { services } from '@/domain/services';
 
 import {
+  AUTH_BASE_PATH,
   LANDING_PATH,
   SIGN_IN_FAILED_PATH,
-} from '@/domain/modules/identity/app';
-import {
-  AUTH_BASE_PATH,
-  cookieHeaders,
-} from '@/domain/modules/identity/better-auth';
-import { updateProfile } from '@/domain/modules/identity/users';
-import { getDatabase } from '@/domain/db/client';
-import { safeReturnPath } from '@/domain/modules/identity';
+  SignInFlow,
+} from '@/domain/modules/identity';
 import { problem } from '@/domain/pure/http/api';
 import { appOrigins, runtime } from '@/lib/cloudflare';
 import { errorContext } from '@/utils/tracing';
 import { logError } from '@/utils/log';
+
+const flow = new SignInFlow();
 
 /**
  * The names of the settings signing in needs that are not set, in the order
@@ -94,7 +91,8 @@ export async function startSignIn(request: Request): Promise<Response> {
     .api.signInSocial({
       body: {
         provider: 'google',
-        callbackURL: safeReturnPath(params.get('returnTo')) ?? LANDING_PATH,
+        callbackURL:
+          flow.safeReturnPath(params.get('returnTo')) ?? LANDING_PATH,
         errorCallbackURL: SIGN_IN_FAILED_PATH,
       },
       headers: request.headers,
@@ -109,7 +107,7 @@ export async function startSignIn(request: Request): Promise<Response> {
     return NextResponse.redirect(`${origin}${SIGN_IN_FAILED_PATH}`);
   }
   return NextResponse.redirect(url, {
-    headers: cookieHeaders(answer.headers),
+    headers: flow.cookieHeaders(answer.headers),
   });
 }
 
@@ -152,7 +150,7 @@ export async function finishSignIn(
       });
     const linked = session?.user.appUserId;
     if (session && typeof linked === 'number') {
-      await updateProfile(getDatabase(), linked, {
+      await services().identity.users.updateProfile(linked, {
         email: session.user.email,
         name: session.user.name,
         picture: session.user.image ?? undefined,

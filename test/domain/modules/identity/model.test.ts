@@ -5,8 +5,10 @@ import {
   EXTRA_PURPOSES,
   GOOGLE_CALLBACK_PATH,
   LANDING_PATH,
+  OAUTH_SCOPES,
   SIGN_IN_FAILED_PATH,
-} from '@/domain/modules/identity/app';
+} from '@/domain/modules/identity';
+import { SCOPE_READ, SCOPE_WRITE } from '@/domain/modules/oauth';
 
 describe('the sign-in paths of the app', () => {
   it('sends Google back to the one callback path both asks share', () => {
@@ -24,5 +26,9 @@ describe('the sign-in paths of the app', () => {
 
   it('has connecting Drive as its one extra ask', () => {
     expect(EXTRA_PURPOSES).toEqual(['drive']);
+  });
+
+  it('hands out openid and the two scopes of the oauth module', () => {
+    expect(OAUTH_SCOPES).toEqual(['openid', SCOPE_READ, SCOPE_WRITE]);
   });
 });

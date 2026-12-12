@@ -75,8 +75,7 @@ export const oauthGrants = sqliteTable(
   (table) => [
     index('idx_oauth_grants_user_client').on(table.user_id, table.client_id),
     index('idx_oauth_grants_client').on(table.client_id),
-    // The idle and revoked sweeps (migration 0019); the expression matches the
-    // one in the sweep's query so the planner can use it.
+    // The expression matches the sweep's query so the planner can use it (migration 0019).
     index('idx_oauth_grants_revoked_used').on(
       table.revoked_at,
       sql`coalesce(${table.last_used_at}, ${table.created_at})`,

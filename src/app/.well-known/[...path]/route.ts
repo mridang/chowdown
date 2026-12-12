@@ -9,7 +9,7 @@
  * `security.txt`, `gpc.json`) over this catch-all, so it only sees the rest.
  */
 
-import { CORS_HEADERS, preflight } from '@/domain/modules/oauth';
+import { CORS_HEADERS, preflight } from '@/domain/pure/http/cors';
 
 /**
  * `GET /.well-known/<anything else>`: no such document. A small JSON 404 that a

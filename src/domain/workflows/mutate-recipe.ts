@@ -12,7 +12,7 @@ import { entityTag } from '@/domain/pure/http/api';
 import { ifMatchSatisfiedForRecipe } from '@/domain/pure/http/api/recipe-etag';
 import type { DriveService } from '@/domain/modules/drive';
 import type { RecipeService } from '@/domain/modules/recipes';
-import type { User } from '@/domain/modules/identity/users';
+import type { User } from '@/domain/modules/identity';
 
 /** What an edit function decides. */
 export type Edit<T> =

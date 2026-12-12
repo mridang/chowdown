@@ -16,7 +16,7 @@ import { NextResponse } from 'next/server';
 import { afterAccountDeleted } from '@/app/api/users/self/after-deleted';
 import { requireUser } from '@/app/_api/auth';
 import { userSelf } from '@/app/_api/users';
-import { SESSION_COOKIE } from '@/domain/modules/identity/app';
+import { SESSION_COOKIE } from '@/domain/modules/identity';
 import { services } from '@/domain/services';
 
 export const dynamic = 'force-dynamic';

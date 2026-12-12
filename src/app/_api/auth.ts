@@ -14,10 +14,10 @@
  */
 
 import { services } from '@/domain/services';
-import { isSameOriginPost } from '@/domain/modules/identity';
+import { RequestGuard } from '@/domain/modules/identity';
 import { appOrigins } from '@/lib/cloudflare';
 import { problems } from '@/domain/pure/http/api';
-import type { User } from '@/domain/modules/identity/users';
+import type { User } from '@/domain/modules/identity';
 
 /** Methods that never change data and so need no origin check. */
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -26,7 +26,10 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 function crossSite(request: Request): boolean {
   return (
     !SAFE_METHODS.has(request.method) &&
-    !isSameOriginPost(request.headers, appOrigins.of(request))
+    !new RequestGuard().isSameOriginPost(
+      request.headers,
+      appOrigins.of(request),
+    )
   );
 }
 

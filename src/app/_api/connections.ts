@@ -16,9 +16,9 @@ import {
 } from '@/domain/pure/http/api';
 import { compareNewestFirst } from '@/app/_api/newest-first';
 import { liveUid, requestCookieResolver } from '@/app/_api/auth';
-import { connectedAppResource } from '@/domain/modules/oauth/connected-apps';
+import { connectedAppResource } from '@/domain/pure/oauth/connected-apps';
 import { services } from '@/domain/services';
-import type { ConnectedApp } from '@/domain/modules/oauth/connected-apps';
+import type { ConnectedApp } from '@/domain/pure/oauth/connected-apps';
 import type { CurrentUserResolver } from '@/app/_api/auth';
 import type { CursorPosition, Slice } from '@/domain/pure/http/api';
 

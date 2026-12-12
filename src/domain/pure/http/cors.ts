@@ -2,8 +2,9 @@
  * @packageDocumentation
  *
  * Small HTTP helpers shared by the OAuth and MCP route handlers: CORS (browser
- * based assistants call these endpoints cross-origin), JSON error bodies in the
- * OAuth shape, and reading the bearer token.
+ * based assistants call these endpoints cross-origin), JSON bodies that must
+ * not be cached, and reading the bearer token. They hold no state and know
+ * nothing about the app, so they sit with the other HTTP libraries.
  */
 
 /** An `Authorization: Bearer <token>` header, capturing the token. */
@@ -40,7 +41,11 @@ export const CORS_HEADERS: Readonly<Record<string, string>> = {
   'Access-Control-Max-Age': '86400',
 };
 
-/** The reply to a CORS preflight. */
+/**
+ * The reply to a CORS preflight.
+ *
+ * @returns an empty 204 carrying the CORS headers
+ */
 export function preflight(): Response {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
@@ -66,9 +71,14 @@ export function withCors(answer: Response): Response {
 }
 
 /**
- * A JSON response that must never be cached or stored. RFC 6749 §5.1 asks for
- * both `Cache-Control: no-store` and `Pragma: no-cache` on token responses (the
- * second is for HTTP/1.0 caches), so every response here carries both.
+ * A JSON response that must never be cached or stored. RFC 6749 section 5.1
+ * asks for both `Cache-Control: no-store` and `Pragma: no-cache` on token
+ * responses (the second is for HTTP/1.0 caches), so every response carries both.
+ *
+ * @param body - the JSON body
+ * @param status - the status code
+ * @param extra - headers to add
+ * @returns the response
  */
 export function noStoreJson(
   body: unknown,
@@ -86,7 +96,12 @@ export function noStoreJson(
   });
 }
 
-/** The token from an `Authorization: Bearer …` header, if present. */
+/**
+ * The token from an `Authorization: Bearer ...` header, if present.
+ *
+ * @param request - the request
+ * @returns the token, or undefined
+ */
 export function bearerToken(request: Request): string | undefined {
   const header = request.headers.get('authorization') ?? '';
   const match = BEARER_HEADER.exec(header);

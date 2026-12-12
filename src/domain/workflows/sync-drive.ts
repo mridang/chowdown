@@ -9,7 +9,7 @@
 
 import type { DriveService } from '@/domain/modules/drive';
 import type { RecipeRepository, RecipeService } from '@/domain/modules/recipes';
-import type { User } from '@/domain/modules/identity/users';
+import type { User } from '@/domain/modules/identity';
 
 /** Drops embeddings whose recipe is no longer cached. */
 export interface OrphanPruner {

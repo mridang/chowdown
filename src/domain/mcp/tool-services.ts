@@ -33,7 +33,7 @@ import type { ScenarioDeps } from '@/domain/mcp/scenarios';
 import type { ConversionOptions } from '@/domain/modules/recipes/to-cooklang';
 import type { UnitSystem } from '@/domain/pure/cooklang';
 import type { ExistingRecipe } from '@/domain/modules/recipes/import-recipe';
-import type { User } from '@/domain/modules/identity/users';
+import type { User } from '@/domain/modules/identity';
 import type { EmbeddingRow } from '@/domain/modules/search';
 import type { DriveFile } from '@/domain/modules/drive/api';
 
