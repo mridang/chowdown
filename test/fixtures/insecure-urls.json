@@ -33,5 +33,10 @@
   "hostBComImage": "http://b.com/2.png",
   "schemaGluten": "http://schema.org/GlutenFreeDiet",
   "ftp": "ftp://",
-  "http": "http://"
+  "http": "http://",
+  "scriptUrl": "javascript:alert(1)",
+  "dataHtml": "data:text/html,<p>x</p>",
+  "dataHtmlText": "data:text/html,hi",
+  "scriptPrefix": "javascript:",
+  "scriptShort": "javascript:x"
 }

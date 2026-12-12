@@ -1,6 +1,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
 import { importRecipe } from '@/domain/pure/recipe-import/import-recipe';
+import urls from '../../../fixtures/insecure-urls.json' with { type: 'json' };
 import type { ImportDeps } from '@/domain/pure/recipe-import/import-recipe';
 
 const GOOD =
@@ -101,8 +102,7 @@ describe('importRecipe', () => {
     const d = deps();
     await importRecipe(d, {
       content: 'text',
-      // eslint-disable-next-line no-script-url -- the value is a javascript: URL on purpose, to prove it is refused
-      images: ['https://a.com/hero.jpg', 'javascript:x'],
+      images: ['https://a.com/hero.jpg', urls.scriptShort],
     });
     const saved = d.calls.create.mock.calls[0]![1];
     expect(saved).toContain('>> images: https://a.com/hero.jpg');
