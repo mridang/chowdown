@@ -29,7 +29,6 @@ export function firstArgOf(
  * answer, without a database.
  */
 function builder(statement: string, result: unknown, calls: Call[]): object {
-  // eslint-disable-next-line tslop/no-known-value-widening -- the proxy hands itself back from its own handler, so the annotation is what breaks the circular type
   const self: object = new Proxy(
     {},
     {
@@ -44,7 +43,6 @@ function builder(statement: string, result: unknown, calls: Call[]): object {
       },
     },
   );
-  // eslint-disable-next-line tslop/no-known-value-widening -- returns the self-referencing proxy declared above under the same circular-type annotation
   return self;
 }
 
@@ -101,6 +99,5 @@ export function fakeDb(results: FakeResults = {}) {
       },
     ),
   };
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the fake implements only the query-builder members the repositories call, not the whole Drizzle client
   return { db: db as unknown as Database, calls, batches };
 }
