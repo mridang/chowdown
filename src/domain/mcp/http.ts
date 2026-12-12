@@ -14,12 +14,11 @@
 
 import { errorMessage, logError } from '@/utils/log';
 import {
-  CORS_HEADERS,
+  ResourceMetadata,
   SCOPE_READ,
-  hasScope,
-  scopeForMessage,
-  wwwAuthenticate,
+  ScopePolicy,
 } from '@/domain/modules/oauth';
+import { CORS_HEADERS } from '@/domain/pure/http/cors';
 import { ALLOWED_ORIGINS_SETTING, getEnvSafe } from '@/domain/mcp/env';
 import { TOOL_SCOPE_LOOKUP } from '@/domain/mcp/tool-definitions';
 import {
@@ -54,7 +53,10 @@ import type {
 } from '@/domain/mcp/kit';
 import type { RateLimitDeps } from '@/domain/mcp/request-limits';
 import type { McpAuth } from '@/domain/mcp/auth';
-import type { User } from '@/domain/modules/identity/users';
+import type { User } from '@/domain/modules/identity';
+
+const scopePolicy = new ScopePolicy();
+const resourceMetadata = new ResourceMetadata();
 
 /**
  * Replies carry a person's own data and are never meant to be stored by a shared
@@ -112,7 +114,7 @@ export function unauthorizedResponse(
       headers: {
         ...cors,
         ...NO_STORE,
-        'WWW-Authenticate': wwwAuthenticate(
+        'WWW-Authenticate': resourceMetadata.wwwAuthenticate(
           origin,
           invalidToken ? { error: 'invalid_token' } : {},
         ),
@@ -206,7 +208,7 @@ function requiredScope(message: ProtocolMessage): string {
   return message.method === 'tools/call' &&
     !isAdvertisedTool(message.params?.['name'])
     ? SCOPE_READ
-    : scopeForMessage(message, TOOL_SCOPE_LOOKUP);
+    : scopePolicy.forMessage(message, TOOL_SCOPE_LOOKUP);
 }
 
 /** The refusal for a message the token's scopes don't cover, or null if all are covered. */
@@ -217,7 +219,7 @@ function scopeRefusal(
 ): ProtocolRefusal | null {
   const denied = messages
     .map((message) => ({ message, needed: requiredScope(message) }))
-    .find(({ needed }) => !hasScope(scopes, needed));
+    .find(({ needed }) => !scopePolicy.has(scopes, needed));
   return denied
     ? protocolRefusal({
         status: 403,
@@ -225,7 +227,7 @@ function scopeRefusal(
         message: `Requires the ${denied.needed} scope`,
         id: replyIdOf(denied.message.id),
         headers: {
-          'WWW-Authenticate': wwwAuthenticate(origin, {
+          'WWW-Authenticate': resourceMetadata.wwwAuthenticate(origin, {
             error: 'insufficient_scope',
             scope: denied.needed,
           }),

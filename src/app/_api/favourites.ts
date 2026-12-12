@@ -5,7 +5,7 @@
  * the recipes the signed-in person has hearted. The route file only mounts it.
  */
 
-import { ApiController } from '@/domain/http/api';
+import { ApiController } from '@/domain/pure/http/api';
 import { liveUid } from '@/app/_api/auth';
 import { listRecipes } from '@/app/_api/recipe-list';
 

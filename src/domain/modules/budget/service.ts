@@ -12,16 +12,20 @@
 
 import { RateLimiter } from '@/utils/limit';
 import { errorMessage, logError } from '@/utils/log';
-import type { RateLimit, RateLimitStore } from '@/utils/limit';
+import type { RateLimit } from '@/utils/limit';
+import type { BudgetStore } from './ports';
 
-/** Spends the daily budgets of the people who use the app. */
+/**
+ * Spends the daily budgets of the people who use the app. Callers refuse the
+ * request when `spend` answers with a number of seconds to wait.
+ */
 export class BudgetService {
   /**
    * @param store - where the counters live
    * @param now - the time in seconds; defaults to the clock
    */
   constructor(
-    private readonly store: RateLimitStore,
+    private readonly store: BudgetStore,
     private readonly now: () => number = () => Math.floor(Date.now() / 1000),
   ) {}
 

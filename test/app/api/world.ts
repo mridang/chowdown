@@ -9,8 +9,8 @@ import {
   insertUser,
   signedSessionFor,
   testEnv,
-} from '../../domain/modules/identity/session-fixture';
-import { jar } from '../../domain/modules/identity/auth-test-kit';
+} from '../../fixtures/session-fixture';
+import { jar } from '../../fixtures/auth-test-kit';
 import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
 import {
   installCloudflareContext,

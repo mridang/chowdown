@@ -9,7 +9,7 @@
  */
 
 import { services } from '@/domain/services';
-import { sweepSometimes } from '@/domain/modules/oauth';
+import { PurgeSchedule } from '@/domain/modules/oauth';
 import { runtime } from '@/lib/cloudflare';
 
 export const dynamic = 'force-dynamic';
@@ -22,8 +22,9 @@ export const dynamic = 'force-dynamic';
  */
 async function handle(request: Request): Promise<Response> {
   const answer = await services().identity.auth().handler(request);
-  sweepSometimes(services().identity.connections.sweeps(), (work) =>
-    runtime.runInBackground(work),
+  new PurgeSchedule().sweepSometimes(
+    services().identity.connections.sweeps(),
+    (work) => runtime.runInBackground(work),
   );
   return answer;
 }

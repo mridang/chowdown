@@ -9,8 +9,8 @@
  */
 
 import { isPlainObject } from '@/domain/mcp/kit';
-import { isUnitWord, parsePantryItem } from '@/domain/recipe/pantry-match';
-import type { PantryItem } from '@/domain/recipe/pantry-match';
+import { isUnitWord, parsePantryItem } from '@/domain/pure/search/pantry-match';
+import type { PantryItem } from '@/domain/pure/search/pantry-match';
 
 const AND = /\sand\s/iu;
 const START_DIGITS_PLUS_SPACE_STAR = /^\d+\s*[x×]/u;

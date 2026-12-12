@@ -7,7 +7,7 @@
  */
 
 import { listOr } from '@/domain/pure/format';
-import type { User } from '@/domain/modules/identity/users';
+import type { User } from '@/domain/modules/identity';
 
 /** The measurement systems a user can prefer. */
 export const MEASUREMENT_SYSTEMS = ['METRIC', 'US', 'IMPERIAL'] as const;

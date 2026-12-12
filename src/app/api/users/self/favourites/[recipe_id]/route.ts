@@ -8,15 +8,12 @@
  */
 
 import { NextResponse } from 'next/server';
+import { services } from '@/domain/services';
 
 import { requireLiveUid } from '@/app/_api/auth';
-import { problems } from '@/domain/http/api';
+import { problems } from '@/domain/pure/http/api';
 import { recipeSummary } from '@/app/_api/recipe-resource';
-import { setFavourite } from '@/domain/db/favourites';
-import { getRecipePageRows } from '@/domain/db/recipe-page';
-import { isDriveFileId } from '@/domain/drive/api';
-import { setFavouriteAndTag } from '@/domain/recipe/favourite';
-import { getDatabase } from '@/domain/db/client';
+import { isDriveFileId } from '@/domain/pure/drive/api';
 
 /** The context Next.js hands these handlers: the recipe's id. */
 interface RecipeContext {
@@ -28,7 +25,7 @@ async function ownsRecipe(userId: number, id: string): Promise<boolean> {
   if (!isDriveFileId(id)) {
     return false;
   }
-  const rows = await getRecipePageRows(getDatabase(), userId, id);
+  const rows = await services().workflows.readRecipePage.run(userId, id);
   return Boolean(rows.recipe);
 }
 
@@ -46,7 +43,7 @@ export async function GET(
     return auth.response;
   }
   const { recipe_id: id } = await params;
-  const rows = await getRecipePageRows(getDatabase(), auth.value, id);
+  const rows = await services().workflows.readRecipePage.run(auth.value, id);
   if (!rows.recipe || !rows.favourite) {
     return problems.notFound('favourite recipe');
   }
@@ -73,7 +70,7 @@ export async function PUT(
   if (!(await ownsRecipe(auth.value, id))) {
     return problems.notFound('recipe');
   }
-  await setFavouriteAndTag(auth.value, id, true);
+  await services().favourites.setAndTag(auth.value, id, true);
   return new NextResponse(null, { status: 204 });
 }
 
@@ -95,7 +92,7 @@ export async function DELETE(
   // A heart can outlive its recipe (deleted in Drive). Removing it is always
   // fine and touches no file, so it still succeeds.
   await (owned
-    ? setFavouriteAndTag(auth.value, id, false)
-    : setFavourite(getDatabase(), auth.value, id, false));
+    ? services().favourites.setAndTag(auth.value, id, false)
+    : services().favourites.set(auth.value, id, false));
   return new NextResponse(null, { status: 204 });
 }

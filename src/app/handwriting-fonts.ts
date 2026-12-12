@@ -2,7 +2,7 @@
  * @packageDocumentation
  *
  * The seven handwriting faces that people's names are set in (see
- * `domain/recipe/views/recipe/author-name.tsx`, which picks one per name). They live in
+ * `domain/views/recipes/recipe/author-name.tsx`, which picks one per name). They live in
  * their own module so the root layout stays readable, and so the list of faces
  * here and the list in the component can be read side by side: the order below
  * is the order of the component's table.

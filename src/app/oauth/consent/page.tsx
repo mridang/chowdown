@@ -17,16 +17,16 @@ import { CenteredCard, CheckIcon } from '@/domain/views/site';
 import { Button, Callout, Eyebrow, Heading } from '@/lib/ui';
 
 import {
+  ClientDescriber,
   NEUTRAL_CLIENT_NAME,
   SCOPE_WRITE,
-  clientIdentity,
-  describeScopes,
-  sanitiseDisplayName,
 } from '@/domain/modules/oauth';
 import { BRAND_NAME } from '@/app/_brand';
 import { READ_ONLY_TEXT } from '@/domain/mcp/app';
 import type { Metadata } from 'next';
 import type { ReactElement } from 'react';
+
+const describer = new ClientDescriber();
 
 export const dynamic = 'force-dynamic';
 
@@ -87,11 +87,11 @@ export default async function ConsentPage({
     return <Expired />;
   }
   const scopes = (query.get('scope') ?? '').split(' ').filter(Boolean);
-  const name = sanitiseDisplayName(
+  const name = describer.sanitiseName(
     client.client_name ?? NEUTRAL_CLIENT_NAME,
     NEUTRAL_CLIENT_NAME,
   );
-  const identity = clientIdentity({
+  const identity = describer.identify({
     clientId,
     kind: clientId.startsWith('https://') ? 'cimd' : 'dcr',
   });
@@ -122,7 +122,7 @@ export default async function ConsentPage({
         will be able to:
       </p>
       <ul className="mt-4 flex flex-col gap-3">
-        {describeScopes(scopes).map((text) => (
+        {describer.describeScopes(scopes).map((text) => (
           <li key={text} className="flex items-start gap-3">
             <CheckIcon size="md" className="mt-0.5 shrink-0 text-success" />
             <span className="leading-relaxed">{text}</span>

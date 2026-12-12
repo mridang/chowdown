@@ -4,7 +4,15 @@ import mridangPlugin from '@mridang/eslint-defaults';
 import drizzle from 'eslint-plugin-drizzle';
 
 /** The domain modules, one folder each under `src/domain/modules`. */
-const MODULES = ['budget', 'identity', 'oauth'];
+const MODULES = [
+  'budget',
+  'drive',
+  'favourites',
+  'identity',
+  'oauth',
+  'recipes',
+  'search',
+];
 
 export default [
   includeIgnoreFile(fileURLToPath(new URL('.gitignore', import.meta.url))),
@@ -185,6 +193,52 @@ export default [
                 'A workflow imports module services and types only, never a repository, a table, the database client, a view or the app.',
             },
           ],
+        },
+      ],
+    },
+  },
+  {
+    // The read-model workflows: their SQL joins tables of several modules in
+    // one atomic batch, so they may use the tables and the database client.
+    files: [
+      'src/domain/workflows/account-eraser.ts',
+      'src/domain/workflows/forget-recipe.ts',
+      'src/domain/workflows/prune-embeddings.ts',
+      'src/domain/workflows/prune-orphan-embeddings.ts',
+      'src/domain/workflows/read-recipe-page.ts',
+      'src/domain/workflows/store-embedding.ts',
+    ],
+    rules: { 'no-restricted-imports': 'off' },
+  },
+  {
+    // Modules and workflows export classes, types and constants only: behaviour
+    // lives in classes with constructor injection, never in exported free
+    // functions or exported arrow or function expressions.
+    files: ['src/domain/modules/**/*.ts', 'src/domain/workflows/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'ExportNamedDeclaration > FunctionDeclaration',
+          message:
+            'Modules and workflows export classes, not free functions: make it a method of a class.',
+        },
+        {
+          selector: 'ExportNamedDeclaration > TSDeclareFunction',
+          message:
+            'Modules and workflows export classes, not free functions: make it a method of a class.',
+        },
+        {
+          selector:
+            'ExportDefaultDeclaration > :matches(FunctionDeclaration, ArrowFunctionExpression, FunctionExpression)',
+          message:
+            'Modules and workflows export classes, not free functions: make it a method of a class.',
+        },
+        {
+          selector:
+            'ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > :matches(ArrowFunctionExpression, FunctionExpression)',
+          message:
+            'Modules and workflows export classes, not exported arrow or function constants: make it a method of a class.',
         },
       ],
     },

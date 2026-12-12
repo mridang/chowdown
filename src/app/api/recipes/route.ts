@@ -15,20 +15,19 @@
 
 import { requireLiveUid, requireUser } from '@/app/_api/auth';
 import { driveFailure } from '@/app/_api/drive-failure';
-import { ApiController, problems, readJsonObject } from '@/domain/http/api';
+import {
+  ApiController,
+  problems,
+  readJsonObject,
+} from '@/domain/pure/http/api';
 import { MAX_RECIPE_BODY_BYTES, parseNewRecipe } from '@/app/_api/recipe-input';
 import { listRecipes } from '@/app/_api/recipe-list';
 import { sendRecipe } from '@/app/_api/recipe-response';
-import { getUserAccessToken } from '@/domain/auth/user-access-token';
-import { findRecipeBySourceUrl } from '@/domain/db/recipes';
-import { createRecipeFile } from '@/domain/drive/recipe-files';
-import { recipesFolderFor } from '@/domain/drive/recipes-folder';
 import { sourceUrlOf } from '@/domain/pure/cooklang';
-import { indexRecipeWrite } from '@/domain/recipe/tag-index';
-import { getDatabase } from '@/domain/db/client';
+import { services } from '@/domain/services';
 import { appOrigins } from '@/lib/cloudflare';
-import type { DriveFile } from '@/domain/drive/api';
-import type { User } from '@/domain/modules/identity/users';
+import type { DriveFile } from '@/domain/pure/drive/api';
+import type { User } from '@/domain/modules/identity';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,9 +37,10 @@ async function createInDrive(
   name: string,
   cooklang: string,
 ): Promise<DriveFile> {
-  const token = await getUserAccessToken(user);
-  const folderId = await recipesFolderFor(user, token);
-  return createRecipeFile(folderId, name, cooklang, token);
+  const { drive } = services();
+  const token = await drive.accessTokenFor(user);
+  const folderId = await drive.recipesFolderFor(user, token);
+  return drive.createRecipeFile(folderId, name, cooklang, token);
 }
 
 /**
@@ -90,10 +90,9 @@ const recipesCollection = new ApiController()
         return problems.badRequest('The recipe is not valid.', input.errors);
       }
 
-      const db = getDatabase();
       const sourceUrl = sourceUrlOf(input.cooklang);
       const existing = sourceUrl
-        ? await findRecipeBySourceUrl(db, user.id, sourceUrl)
+        ? await services().recipes.recipes.findBySourceUrl(user.id, sourceUrl)
         : undefined;
       if (existing) {
         return sendRecipe(request, user.id, existing.drive_file_id, 200, {
@@ -114,8 +113,7 @@ const recipesCollection = new ApiController()
       if (created instanceof Response) {
         return created;
       }
-      await indexRecipeWrite(
-        db,
+      await services().workflows.saveRecipe.run(
         user.id,
         created.id,
         created.name,

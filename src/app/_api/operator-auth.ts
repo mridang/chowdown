@@ -10,7 +10,7 @@
 import { errorContext } from '@/utils/tracing';
 import { logError } from '@/utils/log';
 import { isOperator } from '@/app/_api/operator-rule';
-import { problem } from '@/domain/http/api/problem';
+import { problem } from '@/domain/pure/http/api/problem';
 
 /** The refusal to send when the caller is not the operator, or undefined when they are. */
 export function operatorRefusal(

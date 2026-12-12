@@ -7,8 +7,8 @@
  * refuse in the same words.
  */
 
-import { problems } from '@/domain/http/api';
-import type { MutateOutcome } from '@/domain/recipe/mutate-recipe';
+import { problems } from '@/domain/pure/http/api';
+import type { MutateOutcome } from '@/domain/workflows';
 
 /** How a route words the failures that depend on what it was changing. */
 export interface MutationWording {

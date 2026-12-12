@@ -8,7 +8,7 @@
  * on tool invocations).
  */
 
-import { readJsonBody as readJsonBodyUpTo } from '@/domain/http/api';
+import { readJsonBody as readJsonBodyUpTo } from '@/domain/pure/http/api';
 import { runtime } from '@/lib/cloudflare';
 import { countOf } from '@/domain/pure/format';
 import { getDatabase } from '@/domain/db/client';
@@ -22,13 +22,13 @@ import {
   replyIdOf,
 } from '@/domain/mcp/kit';
 import type { RateLimit, RateLimitStore } from '@/utils/limit';
-import type { JsonBody } from '@/domain/http/api';
+import type { JsonBody } from '@/domain/pure/http/api';
 import type {
   ProtocolMessage,
   ReplyId,
   ProtocolRefusal,
 } from '@/domain/mcp/kit';
-import type { User } from '@/domain/modules/identity/users';
+import type { User } from '@/domain/modules/identity';
 
 /** The largest request body, in bytes. An import page is the biggest legitimate message and fits easily. */
 export const MAX_BODY_BYTES = 1_048_576;

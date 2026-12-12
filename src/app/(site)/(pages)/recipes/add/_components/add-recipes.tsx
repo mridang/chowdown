@@ -14,7 +14,7 @@ import { Button, Card } from '@/lib/ui';
 
 import { countOf } from '@/domain/pure/format';
 import { problemMessage } from '@/domain/views/api';
-import { savedCard } from '@/domain/recipe/saved-card';
+import { savedCard } from '@/domain/pure/recipe/saved-card';
 
 import {
   ANNOUNCEMENTS,
@@ -30,7 +30,7 @@ import { SHARED_HINT } from '@/app/(site)/(pages)/recipes/add/_components/shared
 import type { ImportDraft } from '@/app/(site)/(pages)/recipes/add/_components/recipe-requests';
 import type { Phase } from '@/app/(site)/(pages)/recipes/add/_components/import-flow';
 import type { ReactElement } from 'react';
-import type { CardRecipe } from '@/domain/recipe/card-data';
+import type { CardRecipe } from '@/domain/pure/recipe/card-data';
 
 /** The wizard's heading for each phase. */
 const HEADINGS: Readonly<Record<Phase, string>> = {

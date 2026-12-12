@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { DriveNotConnectedError } from '@/domain/auth/drive-access';
+import { DriveNotConnectedError } from '@/domain/pure/drive/access';
 
 import {
   browseRecipes,
@@ -9,7 +9,7 @@ import {
 } from '@/domain/mcp/scenarios';
 import { aRecipe } from '../../fixtures/recipe';
 import type { ScenarioDeps, ScenarioRecipe } from '@/domain/mcp/scenarios';
-import type { Recipe } from '@/domain/db/recipes';
+import type { Recipe } from '@/domain/modules/recipes';
 
 const recipe = (
   name: string,

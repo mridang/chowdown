@@ -10,10 +10,10 @@
  * simply has no value for that filter, and sorts after the ones that do.
  */
 
-import { DIET_TYPES } from '@/domain/recipe/diet-type';
+import { DIET_TYPES } from '@/domain/pure/recipe/diet-type';
 import { sentenceCase } from '@/domain/pure/util/text';
 import { compareCodeUnits, compareText, foldText } from '@/domain/pure/format';
-import type { CardRecipe } from '@/domain/recipe/card-data';
+import type { CardRecipe } from '@/domain/pure/recipe/card-data';
 
 const WHITESPACE_RUN = /\s+/u;
 

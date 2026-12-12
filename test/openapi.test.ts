@@ -11,8 +11,8 @@ import {
   jest,
 } from '@jest/globals';
 
-import { isObject } from '@/domain/http/api/json';
-import { createRecipeImport } from '@/domain/db/recipe-imports';
+import { isObject } from '@/domain/pure/http/api/json';
+import { ImportRepository } from '@/domain/modules/recipes';
 import { getDatabase } from '@/domain/db/client';
 import { SCOPE_READ } from '@/domain/mcp/app';
 import { appendNote } from '@/domain/pure/cooklang';
@@ -23,10 +23,10 @@ import {
   openWorld,
   signIn,
 } from './app/api/world';
-import { fakeHeaders } from './domain/modules/identity/auth-test-kit';
+import { fakeHeaders } from './fixtures/auth-test-kit';
 import type { World } from './app/api/world';
-import type { ImportItem } from '@/domain/recipe/prepare-import';
-import type { ImportUnit } from '@/domain/recipe/import-blob';
+import type { ImportItem } from '@/domain/modules/recipes/model';
+import type { ImportUnit } from '@/domain/pure/recipe-import/import-blob';
 
 const collator = new Intl.Collator();
 
@@ -37,16 +37,18 @@ const START_HASH_SLASH = /^#\//u;
 // eslint-disable-next-line tslop/no-module-mocking -- next/headers is a framework module the code under test imports directly, and it only works inside a Next request
 jest.unstable_mockModule('next/headers', () => ({ headers: fakeHeaders }));
 // Importing fetches web pages and calls a model; the contract is about the API.
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/recipe/prepare-import is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/recipe/prepare-import', () => ({
-  prepareImport: async (
-    units: readonly ImportUnit[],
-  ): Promise<readonly ImportItem[]> =>
-    units.map((unit): ImportItem => ({
-      title: unit.kind === 'url' ? unit.url : 'Pasted recipe',
-      status: 'DRAFT',
-      cooklang: '>> title: T\n',
-    })),
+// eslint-disable-next-line tslop/no-module-mocking -- @/domain/workflows/prepare-import is imported directly by the code under test, which has no parameter to take it instead
+jest.unstable_mockModule('@/domain/workflows/prepare-import', () => ({
+  PrepareImport: class {
+    run = async (
+      units: readonly ImportUnit[],
+    ): Promise<readonly ImportItem[]> =>
+      units.map((unit): ImportItem => ({
+        title: unit.kind === 'url' ? unit.url : 'Pasted recipe',
+        status: 'DRAFT',
+        cooklang: '>> title: T\n',
+      }));
+  },
 }));
 
 type Json = Readonly<Record<string, unknown>>;
@@ -258,7 +260,7 @@ async function arrange(): Promise<void> {
       "INSERT INTO embeddings (user_id, drive_file_id, title, vector, similar) VALUES (?, 'r1', 'Curry', '[]', ?)",
     )
     .run(uid, JSON.stringify([{ id: 'x', title: 'Ex' }]));
-  await createRecipeImport(getDatabase(), uid, [
+  await new ImportRepository(getDatabase()).create(uid, [
     { title: 'A', status: 'DRAFT', cooklang: '>> title: A\n' },
   ]);
   world.raw

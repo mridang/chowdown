@@ -23,7 +23,7 @@ import {
   plainTitle,
   rangeText,
 } from '@/domain/mcp/tool-text';
-import { resolveFile } from '@/domain/recipe/match';
+import { resolveFile } from '@/domain/mcp/match';
 import { recipeDisplayName } from '@/domain/pure/cooklang';
 import { countOf, foldText } from '@/domain/pure/format';
 import {
@@ -35,12 +35,12 @@ import {
   textResult,
 } from '@/domain/mcp/kit';
 import type { ToolArgs, ToolResult } from '@/domain/mcp/kit';
-import type { DriveFile } from '@/domain/drive/api';
+import type { DriveFile } from '@/domain/pure/drive/api';
 import type { DriveContext, ToolServices } from '@/domain/mcp/tool-services';
 import type { parseRecipe } from '@/domain/pure/cooklang';
 import type { ScenarioToolName } from '@/domain/mcp/scenarios';
 import type { ToolContent } from '@/domain/mcp/tool-context';
-import type { User } from '@/domain/modules/identity/users';
+import type { User } from '@/domain/modules/identity';
 
 const START_SPACE_STAR_GT = /^\s*>>/u;
 const LINE_BREAK = /\r?\n/u;

@@ -15,7 +15,7 @@ import {
   SourceLine,
 } from '@/app/(site)/recipe/[id]/_components/byline';
 import { EditableTitle } from '@/app/(site)/recipe/[id]/_components/editable-title';
-import type { Tone } from '@/domain/recipe/card-style';
+import type { Tone } from '@/domain/pure/recipe/card-style';
 import type { StepToken } from '@/domain/pure/cooklang';
 
 import type { Crumb } from '@/lib/ui';

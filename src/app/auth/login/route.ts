@@ -4,7 +4,7 @@
  * missing, when the server is not set up for signing in (see `sign-in.ts`).
  */
 
-import { startSignIn } from '@/domain/auth/sign-in';
+import { startSignIn } from '@/app/_auth/sign-in';
 import type { NextRequest } from 'next/server';
 
 export const dynamic = 'force-dynamic';

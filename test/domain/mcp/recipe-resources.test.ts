@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { DriveNotConnectedError } from '@/domain/auth/drive-access';
+import { DriveNotConnectedError } from '@/domain/pure/drive/access';
 import { BackendFailureError, RpcError } from '@/domain/mcp/kit';
 import {
   RECIPE_TEMPLATE,
@@ -14,7 +14,7 @@ import { sqliteDatabase } from '../../fixtures/db/sqlite-db';
 import { APP_MIGRATIONS } from '../../fixtures/db/migrations';
 import { aUser } from '../../fixtures/user';
 import type { DriveContext } from '@/domain/mcp/tool-services';
-import type { User } from '@/domain/modules/identity/users';
+import type { User } from '@/domain/modules/identity';
 
 const collator = new Intl.Collator();
 

@@ -13,7 +13,7 @@ import {
   QUERY,
   RECIPE_LIST_OUTPUT_SCHEMA,
 } from '@/domain/mcp/tools/schemas';
-import { topSimilar } from '@/domain/recipe/similar';
+import { topSimilar } from '@/domain/pure/search/similar';
 import { McpTool, READS, textArg } from '@/domain/mcp/kit';
 import type { ToolContent, ToolContext } from '@/domain/mcp/tool-context';
 import type {

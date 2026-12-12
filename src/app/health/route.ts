@@ -4,7 +4,7 @@
  *   GET /health → 200 { ok, db, ts }, or 503 when the app's own check fails.
  */
 
-import { appHealth } from '@/domain/health';
+import { appHealth } from '@/app/health/app-health';
 import { runtime } from '@/lib/cloudflare';
 
 /** Never prerender or cache this route: the answer must reflect right now. */

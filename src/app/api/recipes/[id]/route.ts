@@ -12,21 +12,20 @@
  */
 
 import { NextResponse } from 'next/server';
+import { services } from '@/domain/services';
 
 import { requireLiveUid, requireUser } from '@/app/_api/auth';
 import { driveFailure } from '@/app/_api/drive-failure';
-import { problems, readJson, readJsonObject } from '@/domain/http/api';
+import { problems, readJson, readJsonObject } from '@/domain/pure/http/api';
 import { settleMutation } from '@/app/_api/mutation-response';
 import {
   MAX_RECIPE_BODY_BYTES,
   parseReplacementCooklang,
 } from '@/app/_api/recipe-input';
 import { sendRecipe } from '@/app/_api/recipe-response';
-import { deleteRecipeForUser } from '@/domain/recipe/delete-recipe';
-import { mutateRecipeForUser } from '@/domain/recipe/mutate-recipe-live';
-import { applyRecipePatch } from '@/domain/recipe/recipe-patch';
-import type { IdContext } from '@/domain/http/api';
-import type { MutateOutcome } from '@/domain/recipe/mutate-recipe';
+import { applyRecipePatch } from '@/domain/pure/recipe/recipe-patch';
+import type { IdContext } from '@/domain/pure/http/api';
+import type { MutateOutcome } from '@/domain/workflows';
 
 /** Turn a mutation outcome into the response to send: a refusal, or the recipe as it now stands. */
 async function respond(
@@ -85,7 +84,7 @@ export async function PUT(
   const { cooklang } = input;
   const { id } = await params;
   try {
-    const outcome = await mutateRecipeForUser(
+    const outcome = await services().workflows.mutateRecipe.run(
       auth.value,
       id,
       request.headers.get('if-match'),
@@ -125,7 +124,7 @@ export async function PATCH(
   const patch = body.value;
   const { id } = await params;
   try {
-    const outcome = await mutateRecipeForUser(
+    const outcome = await services().workflows.mutateRecipe.run(
       auth.value,
       id,
       request.headers.get('if-match'),
@@ -160,7 +159,7 @@ export async function DELETE(
   }
   try {
     const { id } = await params;
-    const outcome = await deleteRecipeForUser(auth.value, id);
+    const outcome = await services().workflows.deleteRecipe.run(auth.value, id);
     return outcome === 'deleted'
       ? new NextResponse(null, { status: 204 })
       : problems.notFound('recipe');

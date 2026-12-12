@@ -8,13 +8,9 @@
 import { NextResponse } from 'next/server';
 
 import { requireLiveUid } from '@/app/_api/auth';
-import { problems } from '@/domain/http/api';
-import {
-  deleteRecipeImport,
-  getRecipeImport,
-} from '@/domain/db/recipe-imports';
-import { getDatabase } from '@/domain/db/client';
-import type { IdContext } from '@/domain/http/api';
+import { problems } from '@/domain/pure/http/api';
+import { services } from '@/domain/services';
+import type { IdContext } from '@/domain/pure/http/api';
 
 /**
  * `GET /api/recipes/imports/:id`: the import with all its drafts. Answers 200,
@@ -29,7 +25,7 @@ export async function GET(
     return auth.response;
   }
   const { id } = await params;
-  const found = await getRecipeImport(getDatabase(), auth.value, id);
+  const found = await services().recipes.imports.get(auth.value, id);
   return found
     ? NextResponse.json(found, {
         headers: { 'Cache-Control': 'private, no-cache' },
@@ -50,7 +46,7 @@ export async function DELETE(
     return auth.response;
   }
   const { id } = await params;
-  const removed = await deleteRecipeImport(getDatabase(), auth.value, id);
+  const removed = await services().recipes.imports.delete(auth.value, id);
   return removed
     ? new NextResponse(null, { status: 204 })
     : problems.notFound('recipe import');

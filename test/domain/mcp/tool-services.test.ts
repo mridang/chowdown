@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { DriveNotConnectedError } from '@/domain/auth/drive-access';
+import { DriveNotConnectedError } from '@/domain/pure/drive/access';
 import { BackendFailureError } from '@/domain/mcp/kit';
 import {
   EMBEDDINGS_PER_CALL,
@@ -8,8 +8,8 @@ import {
   guarded,
   planBackfill,
 } from '@/domain/mcp/tool-services';
-import type { EmbeddingRow } from '@/domain/db/embeddings';
-import type { DriveFile } from '@/domain/drive/api';
+import type { EmbeddingRow } from '@/domain/modules/search';
+import type { DriveFile } from '@/domain/pure/drive/api';
 import type { FileOps } from '@/domain/mcp/tool-services';
 
 describe('guarded', () => {

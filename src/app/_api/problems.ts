@@ -8,7 +8,7 @@
  * `problem()` helper so the wire shape stays identical to the standard ones.
  */
 
-import { problem } from '@/domain/http/api';
+import { problem } from '@/domain/pure/http/api';
 
 /** The request needs Google Drive and the person hasn't connected it. */
 export function driveNotConnected(): Response {

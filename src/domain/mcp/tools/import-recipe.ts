@@ -17,7 +17,7 @@ import {
   RECIPE_CARD_OUTPUT_SCHEMA,
   WEB_URL,
 } from '@/domain/mcp/tools/schemas';
-import { importRecipe } from '@/domain/recipe/import-recipe';
+import { importRecipe } from '@/domain/pure/recipe-import/import-recipe';
 import { recipeDisplayName } from '@/domain/pure/cooklang';
 import {
   errorResult,

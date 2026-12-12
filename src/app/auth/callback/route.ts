@@ -8,8 +8,8 @@
  */
 
 import { services } from '@/domain/services';
-import { finishDriveReturn, isDriveReturn } from '@/domain/auth/drive-return';
-import { callbackRequest, finishSignIn } from '@/domain/auth/sign-in';
+import { finishDriveReturn, isDriveReturn } from '@/app/_auth/drive-return';
+import { callbackRequest, finishSignIn } from '@/app/_auth/sign-in';
 import { appOrigins } from '@/lib/cloudflare';
 import type { NextRequest } from 'next/server';
 

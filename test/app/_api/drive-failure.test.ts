@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { driveFailure } from '@/app/_api/drive-failure';
-import { DriveNotConnectedError } from '@/domain/auth/drive-access';
+import { DriveNotConnectedError } from '@/domain/pure/drive/access';
 
 describe('driveFailure', () => {
   it('says to connect Drive when that is what is missing', async () => {

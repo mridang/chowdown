@@ -1,4 +1,4 @@
-import type { Recipe } from '@/domain/db/recipes';
+import type { Recipe } from '@/domain/modules/recipes';
 
 /** A complete recipe row; a test names only the columns it cares about. */
 export const aRecipe = (overrides: Partial<Recipe> = {}): Recipe => ({

@@ -11,8 +11,8 @@ import { CardFact } from './card-fact';
 import { FavouriteBadge } from './favourite-badge';
 import { FavouriteButton } from './favourite-button';
 import type { ReactElement, ReactNode } from 'react';
-import type { CardRecipe } from '@/domain/recipe/card-data';
-import type { Tone } from '@/domain/recipe/card-style';
+import type { CardRecipe } from '@/domain/pure/recipe/card-data';
+import type { Tone } from '@/domain/pure/recipe/card-style';
 
 /**
  * How wide a photo in the grid is laid out. The grid has one column, then two,

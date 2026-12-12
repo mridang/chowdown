@@ -8,7 +8,7 @@ import { FavouriteBadge } from './favourite-badge';
 import { FavouriteButton } from './favourite-button';
 import { PhotoBlock } from './recipe-card';
 import type { ReactElement, ReactNode } from 'react';
-import type { CardRecipe } from '@/domain/recipe/card-data';
+import type { CardRecipe } from '@/domain/pure/recipe/card-data';
 
 /**
  * How a row in a long list is left unpainted until it is near the screen, for

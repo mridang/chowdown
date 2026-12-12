@@ -1,4 +1,4 @@
-import type { EmbeddingRow } from '@/domain/db/embeddings';
+import type { EmbeddingRow } from '@/domain/modules/search';
 
 /** A complete embedding row; a test names only the columns it cares about. */
 export const anEmbedding = (

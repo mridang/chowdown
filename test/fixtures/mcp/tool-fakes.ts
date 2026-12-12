@@ -8,8 +8,8 @@ import { jest } from '@jest/globals';
 
 import { callTool } from '@/domain/mcp/tool-calls';
 import { aUser } from '../user';
-import type { Recipe } from '@/domain/db/recipes';
-import type { DriveFile } from '@/domain/drive/api';
+import type { Recipe } from '@/domain/modules/recipes';
+import type { DriveFile } from '@/domain/pure/drive/api';
 import type { DriveContext, ToolServices } from '@/domain/mcp/tool-services';
 
 const ID = /^id-/u;

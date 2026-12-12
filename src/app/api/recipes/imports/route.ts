@@ -25,7 +25,7 @@ import {
   problems,
   readJson,
   sliceAfter,
-} from '@/domain/http/api';
+} from '@/domain/pure/http/api';
 import { compareNewestFirst } from '@/app/_api/newest-first';
 import {
   importPosition,
@@ -34,13 +34,10 @@ import {
   parseImportInput,
 } from '@/app/_api/recipe-import-resource';
 import {
-  createRecipeImport,
-  listRecipeImportSummaries,
-} from '@/domain/db/recipe-imports';
-import { MAX_IMPORT_UNITS, planImport } from '@/domain/recipe/import-blob';
-import { prepareImport } from '@/domain/recipe/prepare-import';
-import { runtime } from '@/lib/cloudflare';
-import { getDatabase } from '@/domain/db/client';
+  MAX_IMPORT_UNITS,
+  planImport,
+} from '@/domain/pure/recipe-import/import-blob';
+import { services } from '@/domain/services';
 import { DAILY_BUDGETS } from '@/domain/modules/budget';
 
 export const dynamic = 'force-dynamic';
@@ -110,8 +107,8 @@ const importsCollection = new ApiController<UidContext>({
       if (spent) {
         return spent;
       }
-      const items = await prepareImport(units, runtime.env());
-      const record = await createRecipeImport(getDatabase(), uid, items);
+      const items = await services().workflows.prepareImport.run(units);
+      const record = await services().recipes.imports.create(uid, items);
       return created(record, `/api/recipes/imports/${record.id}`);
     },
     encode: (result) => result,
@@ -132,7 +129,7 @@ const importsCollection = new ApiController<UidContext>({
 
       // Newest first: sort keys descend, so "after" means an older key.
       // Summaries only: the drafts stay in D1 and are not read for a list.
-      const all = await listRecipeImportSummaries(getDatabase(), uid);
+      const all = await services().recipes.imports.summaries(uid);
       const slice = sliceAfter(
         all,
         importPosition,

@@ -9,7 +9,7 @@ import { promisify } from 'node:util';
 
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 
-import { isObject } from '@/domain/http/api/json';
+import { isObject } from '@/domain/pure/http/api/json';
 import { respondToMcp } from '@/domain/mcp/http';
 import { SCOPE_READ, SCOPE_WRITE } from '@/domain/modules/oauth';
 import { aUser } from '../fixtures/user';

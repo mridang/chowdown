@@ -7,13 +7,16 @@
  * and `sort`.
  */
 
-import { matchesFilters, parseFilters } from '@/domain/recipe/facet-filter';
+import {
+  matchesFilters,
+  parseFilters,
+} from '@/domain/pure/recipe/facet-filter';
 import { compareCodeUnits, compareText } from '@/domain/pure/format';
 import type {
   FilterableRecipe,
   SearchParams,
-} from '@/domain/recipe/facet-filter';
-import type { CursorPosition } from '@/domain/http/api';
+} from '@/domain/pure/recipe/facet-filter';
+import type { CursorPosition } from '@/domain/pure/http/api';
 
 const START_LT_SIGN_GT_PLUS = /^(?<sign>[+-]?)(?<field>title|modified_at)$/u;
 const LEADING_SPACE = /^ /u;

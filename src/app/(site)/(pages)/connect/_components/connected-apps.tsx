@@ -5,10 +5,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { PlugIcon } from '@/domain/views/site';
 import { Button, Card } from '@/lib/ui';
 
-import { accessLabel } from '@/domain/modules/oauth/connected-apps';
-import { imageSrc } from '@/domain/images/cloudflare';
+import { accessLabel } from '@/domain/pure/oauth/connected-apps';
+import { imageSrc } from '@/domain/pure/images/cloudflare';
 import { relativeTime } from '@/domain/pure/format';
-import type { ConnectedApp } from '@/domain/modules/oauth/connected-apps';
+import type { ConnectedApp } from '@/domain/pure/oauth/connected-apps';
 import type { ReactElement } from 'react';
 
 /** Whether a value has the members of a {@link ConnectedApp} that this list shows. */

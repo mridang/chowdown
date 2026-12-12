@@ -6,11 +6,10 @@
  * route file only mounts it.
  */
 
-import { ApiController, page, problems } from '@/domain/http/api';
+import { services } from '@/domain/services';
+import { ApiController, page, problems } from '@/domain/pure/http/api';
 import { liveUid } from '@/app/_api/auth';
-import { getRecipePageRows } from '@/domain/db/recipe-page';
-import { parseSimilar } from '@/domain/recipe/similar';
-import { getDatabase } from '@/domain/db/client';
+import { parseSimilar } from '@/domain/pure/search/similar';
 
 /**
  * `GET /api/recipes/:id/similar`: the recipes closest in meaning to this one,
@@ -29,7 +28,7 @@ export const recipeSimilar = new ApiController<{
 }).on({
   method: 'GET',
   handle: async (_input, { uid, id }) => {
-    const rows = await getRecipePageRows(getDatabase(), uid, id);
+    const rows = await services().workflows.readRecipePage.run(uid, id);
     if (!rows.recipe) {
       throw problems.notFound('recipe');
     }

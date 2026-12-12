@@ -15,8 +15,8 @@ import {
 } from '../../../../fixtures/db/sqlite-d1';
 import type { DatabaseSync } from 'node:sqlite';
 
-import type { ImportUnit } from '@/domain/recipe/import-blob';
-import type { ImportItem } from '@/domain/recipe/prepare-import';
+import type { ImportUnit } from '@/domain/pure/recipe-import/import-blob';
+import type { ImportItem } from '@/domain/modules/recipes/model';
 
 /** Who is signed in; null means nobody. */
 interface SessionState {
@@ -27,7 +27,7 @@ const session: SessionState = { uid: 7 };
 
 // The sign-in gate has its own tests (test/lib/api/auth.test.ts); here it just
 // says who is calling, in the shape the routes read.
-const { problems } = await import('@/domain/http/api');
+const { problems } = await import('@/domain/pure/http/api');
 // eslint-disable-next-line tslop/no-module-mocking -- @/app/_api/auth is imported directly by the code under test, which has no parameter to take it instead
 jest.unstable_mockModule('@/app/_api/auth', () => ({
   requireLiveUid: async () =>
@@ -47,9 +47,11 @@ const prepareImport = jest.fn<
   })),
 );
 
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/recipe/prepare-import is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/recipe/prepare-import', () => ({
-  prepareImport,
+// eslint-disable-next-line tslop/no-module-mocking -- @/domain/workflows/prepare-import is imported directly by the code under test, which has no parameter to take it instead
+jest.unstable_mockModule('@/domain/workflows/prepare-import', () => ({
+  PrepareImport: class {
+    run = async (units: readonly ImportUnit[]) => prepareImport(units, {});
+  },
 }));
 
 const { GET, POST } = await import('@/app/api/recipes/imports/route');

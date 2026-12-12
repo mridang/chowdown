@@ -5,7 +5,7 @@
  * token. It is answered by Better Auth's token endpoint under `/api/auth`.
  */
 import { services } from '@/domain/services';
-import { preflight, withCors } from '@/domain/modules/oauth';
+import { preflight, withCors } from '@/domain/pure/http/cors';
 
 export const dynamic = 'force-dynamic';
 

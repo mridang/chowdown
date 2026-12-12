@@ -37,14 +37,17 @@ src/domain/
   modules/<word>/   one folder per subject (model, schema, repository, service, ports, index)
   workflows/        one file per action that changes state in two or more modules
   views/<feature>/  React views, each folder with a barrel
-  pure/             libraries with no state and no tables that modules may import
+  pure/             libraries with no state and no tables that modules may import (http, images, crypto, formats)
   db/               the Drizzle client and the combined schema
   services.ts       the composition root
 ```
 
 - A module imports only its own files, `@/lib`, `@/utils` and `@/domain/pure`. It never imports another module, a workflow, a view, the database client, `services.ts` or `@/app`. What it needs from another subject is a port: a small interface in its own `ports.ts`, passed to its constructor and satisfied in `services.ts`. ESLint enforces this, and the list of modules is `MODULES` in `eslint.config.mjs`.
 - A module reads and writes only its own tables. A read that joins tables of two modules cannot change without a schema change, so it lives in a workflow as a documented read model.
-- A workflow has a verb-phrase name, takes module services as arguments, holds no state and no rules, and imports no repository, schema or database client. Only `src/app` and other workflows import a workflow.
+- A workflow has a verb-phrase name, takes module services as arguments, holds no state and no rules, and imports no repository, schema or database client. The exception is the read-model workflows (`read-recipe-page`, `account-eraser`, `forget-recipe`, `store-embedding`, `prune-embeddings`, `prune-orphan-embeddings`), whose SQL spans tables of several modules in one atomic batch. Only `src/app` and other workflows import a workflow.
 - Entry points (routes, pages, the MCP endpoint) get services from `services()` in `@/domain/services`. Nothing in `src/domain/modules` or `src/domain/workflows` imports `@/app`.
+- Nothing else sits directly under `src/domain` besides `modules/`, `workflows/`, `views/`, `pure/`, `db/`, `mcp/` and `services.ts`. HTTP glue that reads the request or the session (the sign-in and Drive callbacks, the shell user, the `/img` access check, the account-deleted tidy-up, `app-health.ts`) lives next to its route in `src/app` (`_auth/` for the shared auth glue), and `worker-extras.ts` sits beside `src/worker.ts`.
 - Views are not part of a module. They may import module barrels and workflow types. Modules and workflows never import a view. A few views import brand and font files from `@/app`: that is a listed exception.
+- Every module has the same files: `index.ts`, `service.ts`, `model.ts`, `ports.ts`, plus `schema.ts` and `repository.ts` when it owns tables. Nothing else: stateless helpers shared with views, routes or other code go to `src/domain/pure`, the rest becomes a class in `service.ts` or `repository.ts`, constants and types go to `model.ts`. Tests mirror the same file set. Every file has `@packageDocumentation`, every class, method, type and exported constant has TSDoc, and function bodies carry no comments beyond one line for a non-obvious reason.
+- `src/domain/modules/**` and `src/domain/workflows/**` export classes, types and constants only: no `export function`, no exported arrow or function-expression constants, no helper bags. A workflow is a class with one public method. ESLint enforces it with `no-restricted-syntax`.
 - Services and repositories are classes with constructor injection and `readonly` fields. Platform behaviour sits behind an interface. Tests pass small real implementations of a port, never mocks.

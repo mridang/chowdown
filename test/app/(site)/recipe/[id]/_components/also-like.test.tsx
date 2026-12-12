@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { AlsoLike } from '@/app/(site)/recipe/[id]/_components/also-like';
-import { toCardRecipe } from '@/domain/recipe/card-data';
+import { toCardRecipe } from '@/domain/pure/recipe/card-data';
 import { html } from '../../../../../helpers/render';
 
 const card = (id: string) =>

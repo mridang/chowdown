@@ -1,60 +1,52 @@
 /**
  * @packageDocumentation
  *
- * What the OAuth server shares with the rest of the app: the discovery and
- * protected-resource documents, the scopes an assistant may ask for, how a
- * connected app is described, and the CORS and bearer helpers. The OAuth
- * protocol itself is Better Auth's (see `@/domain/auth/better-auth`).
+ * What is this app's own in the OAuth server: the two scopes an assistant may
+ * ask for and what each call needs, how a connecting app is described to the
+ * person approving it, the discovery documents and the `WWW-Authenticate`
+ * challenge, the security log, and the schedule of the background clean-up.
+ * The protocol itself is Better Auth's (see the identity module). The classes
+ * hold no state, so build one where it is needed.
+ *
+ * @example
+ * ```ts
+ * import { ResourceMetadata, ScopePolicy } from '@/domain/modules/oauth';
+ *
+ * const needed = new ScopePolicy().forMessage(message, tools);
+ * const challenge = new ResourceMetadata().wwwAuthenticate(origin, {
+ *   scope: needed,
+ * });
+ * ```
  */
+
 export {
-  bearerToken,
-  CORS_HEADERS,
-  noStoreJson,
-  preflight,
-  withCors,
-} from './http';
+  ClientDescriber,
+  PurgeSchedule,
+  ResourceMetadata,
+  ScopePolicy,
+  SecurityLog,
+} from './service';
 export {
-  clientIdentity,
-  type ClientIdentity,
-  describeScopes,
+  AUTHORIZATION_SERVER_PATH,
   MAX_DISPLAY_NAME_LENGTH,
-  NEUTRAL_CLIENT_NAME,
-  sanitiseDisplayName,
-} from './display';
-export {
-  isOurResource,
-  isProtectedResourcePath,
-  issuerOf,
   MCP_PATH,
-  type ProtectedResourceMetadata,
-  protectedResourceMetadata,
-  RESOURCE_METADATA_PATH,
-  resourceUri,
-  wwwAuthenticate,
-} from './metadata';
-export {
+  NEUTRAL_CLIENT_NAME,
+  PURGE_PROBABILITY,
   READ_ONLY_TEXT,
+  RESOURCE_METADATA_PATH,
   RESOURCE_NAME,
+  SCOPE_OFFLINE_ACCESS,
   SCOPE_READ,
   SCOPE_TEXT,
   SCOPE_WRITE,
   SUPPORTED_SCOPES,
-} from './model';
-export type { ToolScopes } from './ports';
-export {
-  hasScope,
-  isSupportedScope,
-  normaliseScope,
-  SCOPE_OFFLINE_ACCESS,
+  type ChallengeOptions,
+  type ClientIdentity,
+  type ProtectedResourceMetadata,
   type Scope,
   type ScopedMessage,
-  scopeForMessage,
-  scopeForTool,
-} from './scopes';
-export {
-  logSecurityEvent,
   type SecurityEvent,
   type SecurityFields,
-} from './security-log';
-export { PURGE_PROBABILITY, shouldPurge, unitRandom } from './retention';
-export { type Sweeps, sweepSometimes } from './sweep';
+  type Sweeps,
+} from './model';
+export type { ToolScopes } from './ports';

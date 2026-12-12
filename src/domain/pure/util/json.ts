@@ -27,3 +27,10 @@ export function safeJsonParse(text: string): JsonParseResult {
     };
   }
 }
+
+/** Whether a parsed JSON value is a plain object (not an array, not null). */
+export function isObject(
+  value: unknown,
+): value is Readonly<Record<string, unknown>> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}

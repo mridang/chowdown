@@ -12,17 +12,15 @@ import { NextResponse } from 'next/server';
 
 import { requireLiveUid, requireUser } from '@/app/_api/auth';
 import { driveFailure } from '@/app/_api/drive-failure';
-import { problems, readJsonObject } from '@/domain/http/api';
+import { problems, readJsonObject } from '@/domain/pure/http/api';
 import { settleMutation } from '@/app/_api/mutation-response';
 import {
   noteIndex,
   noteResource,
   parseNoteInput,
 } from '@/app/_api/note-resource';
-import { getRecipeByFileId } from '@/domain/db/recipes';
 import { extractNotes, removeNote, replaceNote } from '@/domain/pure/cooklang';
-import { mutateRecipeForUser } from '@/domain/recipe/mutate-recipe-live';
-import { getDatabase } from '@/domain/db/client';
+import { services } from '@/domain/services';
 
 /** The context Next.js hands these handlers: the recipe id and the note's position. */
 interface NoteContext {
@@ -42,7 +40,7 @@ export async function GET(
     return auth.response;
   }
   const { id, note_id: noteId } = await params;
-  const row = await getRecipeByFileId(getDatabase(), auth.value, id);
+  const row = await services().recipes.recipes.findByFileId(auth.value, id);
   const index = noteIndex(noteId);
   const note =
     row && index !== undefined ? extractNotes(row.source)[index] : undefined;
@@ -86,7 +84,7 @@ export async function PUT(
     return problems.notFound('note');
   }
   try {
-    const outcome = await mutateRecipeForUser(
+    const outcome = await services().workflows.mutateRecipe.run(
       auth.value,
       id,
       request.headers.get('if-match'),
@@ -134,7 +132,7 @@ export async function DELETE(
     return problems.notFound('note');
   }
   try {
-    const outcome = await mutateRecipeForUser(
+    const outcome = await services().workflows.mutateRecipe.run(
       auth.value,
       id,
       request.headers.get('if-match'),

@@ -14,7 +14,7 @@ import {
 } from '@/domain/views/site';
 import { Button, cn, NumberBadge } from '@/lib/ui';
 
-import { stepText } from '@/domain/recipe/page-view';
+import { stepText } from '@/domain/pure/recipe/page-view';
 
 import { ReadAloudButton } from './read-aloud';
 import { StepBody } from './step-body';

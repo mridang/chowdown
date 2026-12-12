@@ -12,8 +12,8 @@ jest.unstable_mockModule('nuqs/adapters/next/app', () => ({
   ),
 }));
 
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/auth/shell-user reads the request's headers, which exist only inside a Next request
-jest.unstable_mockModule('@/domain/auth/shell-user', () => ({
+// eslint-disable-next-line tslop/no-module-mocking -- @/app/_auth/shell-user reads the request's headers, which exist only inside a Next request
+jest.unstable_mockModule('@/app/_auth/shell-user', () => ({
   getShellUser: async () => null,
 }));
 

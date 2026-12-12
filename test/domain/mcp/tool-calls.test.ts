@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { DriveNotConnectedError } from '@/domain/auth/drive-access';
+import { DriveNotConnectedError } from '@/domain/pure/drive/access';
 import { callTool, callToolOrExplain } from '@/domain/mcp/tool-calls';
 import {
   BackendFailureError,

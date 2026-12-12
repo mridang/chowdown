@@ -7,12 +7,15 @@
  * so that stays a thin handler in the route file.
  */
 
-import { ApiController, problems, readJsonObject } from '@/domain/http/api';
+import {
+  ApiController,
+  problems,
+  readJsonObject,
+} from '@/domain/pure/http/api';
 import { sessionUser } from '@/app/_api/auth';
 import { parseUserPatch, userResource } from '@/app/_api/user-resource';
-import { getUserById, setUserUnits } from '@/domain/modules/identity/users';
-import { getDatabase } from '@/domain/db/client';
-import type { User } from '@/domain/modules/identity/users';
+import { services } from '@/domain/services';
+import type { User } from '@/domain/modules/identity';
 
 /** A validated preference patch: the raw body (to see which keys were sent) and the parsed units. */
 interface ParsedUserPatch {
@@ -54,11 +57,11 @@ export const userSelf = new ApiController<{ readonly user: Readonly<User> }>({
       return { body: body.value, units: patch.units };
     },
     handle: async ({ body, units }, { user }) => {
-      const db = getDatabase();
+      const { users } = services().identity;
       if ('measurement_system' in body) {
-        await setUserUnits(db, user.id, units);
+        await users.setUnits(user.id, units);
       }
-      return (await getUserById(db, user.id)) ?? user;
+      return (await users.findById(user.id)) ?? user;
     },
     encode: (updated) => ({ body: userResource(updated) }),
   });

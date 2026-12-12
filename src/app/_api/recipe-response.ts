@@ -6,15 +6,14 @@
  * can make conditional requests.
  */
 
-import { getRecipePageRows } from '@/domain/db/recipe-page';
-import { recipeToJsonLd } from '@/domain/recipe/schema-org';
+import { services } from '@/domain/services';
+import { recipeToJsonLd } from '@/domain/pure/recipe/schema-org';
 import { parseRecipe } from '@/domain/pure/cooklang';
-import { getDatabase } from '@/domain/db/client';
-import { entityTag, ifNoneMatchHit, problems } from '@/domain/http/api';
-import { representationTag } from '@/domain/recipe/etag';
+import { entityTag, ifNoneMatchHit, problems } from '@/domain/pure/http/api';
+import { representationTag } from '@/domain/pure/http/api/recipe-etag';
 import { recipeResource } from '@/app/_api/recipe-resource';
 import { appOrigins } from '@/lib/cloudflare';
-import type { RecipeRepresentation } from '@/domain/recipe/etag';
+import type { RecipeRepresentation } from '@/domain/pure/http/api/recipe-etag';
 
 /** The media type of a recipe's Cooklang source. */
 export const COOKLANG_TYPE = 'text/x-cooklang';
@@ -45,7 +44,7 @@ export async function sendRecipe(
   status = 200,
   extraHeaders: Readonly<Record<string, string>> = {},
 ): Promise<Response> {
-  const rows = await getRecipePageRows(getDatabase(), userId, id);
+  const rows = await services().workflows.readRecipePage.run(userId, id);
   if (!rows.recipe) {
     return problems.notFound('recipe');
   }

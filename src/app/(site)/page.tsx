@@ -4,9 +4,9 @@ import { Dashboard } from '@/domain/views/recipes';
 import { HomeLanding } from '@/domain/views/landing';
 import { PageSkeleton } from '@/domain/views/site';
 
-import { getShellUser } from '@/domain/auth/shell-user';
-import { loadCollection } from '@/domain/recipe/load-collection';
-import type { ShellUser } from '@/domain/auth/shell-user';
+import { getShellUser } from '@/app/_auth/shell-user';
+import { services } from '@/domain/services';
+import type { ShellUser } from '@/domain/views/site';
 import type { ReactElement } from 'react';
 import type { Metadata } from 'next';
 
@@ -27,7 +27,12 @@ export async function generateMetadata(): Promise<Metadata> {
 async function SignedInHome({
   user,
 }: Readonly<{ user: ShellUser }>): Promise<ReactElement> {
-  return <Dashboard user={user} collection={await loadCollection()} />;
+  return (
+    <Dashboard
+      user={user}
+      collection={await services().workflows.loadCollection.run()}
+    />
+  );
 }
 
 /**

@@ -7,8 +7,8 @@ import {
   jest,
 } from '@jest/globals';
 
-import { SESSION_COOKIE } from '@/domain/modules/identity/app';
-import { fakeHeaders } from '../../../domain/modules/identity/auth-test-kit';
+import { SESSION_COOKIE } from '@/domain/modules/identity';
+import { fakeHeaders } from '../../../fixtures/auth-test-kit';
 import { locationOf, nextRequest, openWorld, signIn } from '../../api/world';
 import type { World } from '../../api/world';
 

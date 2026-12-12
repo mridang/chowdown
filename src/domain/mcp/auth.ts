@@ -10,15 +10,14 @@
 
 import { requireMcpAuth } from '@better-auth/mcp';
 import { eq } from 'drizzle-orm';
-import { services } from '@/domain/services';
 
 import { getDatabase } from '@/domain/db/client';
-import { getUserById } from '@/domain/modules/identity/users';
+import { services } from '@/domain/services';
 import { user } from '@/domain/db/schema';
 import { SCOPE_READ } from '@/domain/mcp/app';
-import { bearerToken } from '@/domain/modules/oauth';
+import { bearerToken } from '@/domain/pure/http/cors';
 import { errorContext } from '@/utils/tracing';
-import type { User } from '@/domain/modules/identity/users';
+import type { User } from '@/domain/modules/identity';
 
 /** Who the request is from, or why it is not allowed in. */
 export type McpAuth =
@@ -103,7 +102,7 @@ async function appUserOf(subject: string): Promise<User | undefined> {
   if (typeof link?.appUserId !== 'number') {
     return undefined;
   }
-  return getUserById(db, link.appUserId);
+  return services().identity.users.findById(link.appUserId);
 }
 
 /** The real verifier and user lookup. */

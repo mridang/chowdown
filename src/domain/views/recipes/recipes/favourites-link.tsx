@@ -5,10 +5,7 @@ import { useSyncExternalStore } from 'react';
 import { HeartIcon, ToggleLink } from '@/domain/views/site';
 import { cn } from '@/lib/ui';
 
-import {
-  liveFavouriteCount,
-  subscribeFavourites,
-} from '@/domain/favourites-store';
+import { liveFavouriteCount, subscribeFavourites } from './favourite-store';
 import type { ReactElement } from 'react';
 
 /**
