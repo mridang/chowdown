@@ -24,8 +24,7 @@ import {
   buildCsp,
   cspSurfaceFor,
   forwardedHeaders,
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- `newNonce` is the name ./csp exports, and an import must not be renamed
-  newNonce,
+  createNonce,
 } from '@/domain/pure/http/csp';
 import {
   edgeCache,
@@ -211,7 +210,7 @@ async function answer(
       timing: { edge: 'skip' },
     };
   }
-  const nonce = newNonce();
+  const nonce = createNonce();
   const csp = buildCsp(nonce, cspSurfaceFor(new URL(request.url).pathname));
   const key =
     cache !== undefined &&
