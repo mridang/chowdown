@@ -19,7 +19,7 @@
  * Every step is linear in the size of the page.
  */
 
-/** A tag's attributes by lowercase name; where a name repeats, the first one wins (as in HTML). */
+/** A tag's attributes by lowercase name. Where a name repeats, the first one wins (as in HTML). */
 export type Attributes = ReadonlyMap<string, string>;
 
 /** What a page holds that import cares about, in document order. */
@@ -32,7 +32,7 @@ export interface HtmlScan {
 
 /**
  * The most tags of each kind kept. A real page has a few dozen `<meta>` tags
- * and a handful of JSON-LD blocks; the cap keeps a page made of nothing but
+ * and a handful of JSON-LD blocks. The cap keeps a page made of nothing but
  * tags from making the result (and the copying that builds it) large.
  */
 const MAX_KEPT = 200;
@@ -71,8 +71,6 @@ function parseAttributes(text: string): Attributes {
       match[2] ?? match[3] ?? match[4] ?? '',
     ],
   );
-  // A Map keeps the last entry for a name, so the entries go in reversed to
-  // make the first one win.
   return new Map(entries.toReversed());
 }
 
@@ -86,7 +84,7 @@ function isJsonLdType(attributes: Attributes): boolean {
 interface Walk {
   readonly metas: readonly Attributes[];
   readonly jsonLd: readonly string[];
-  /** Inside a script: where its text starts and whether it is JSON-LD; otherwise null. */
+  /** Inside a script: where its text starts and whether it is JSON-LD. Otherwise null. */
   readonly script: { readonly from: number; readonly jsonLd: boolean } | null;
 }
 
@@ -98,7 +96,6 @@ function step(html: string, walk: Walk, tag: RegExpMatchArray): Walk {
   const at = tag.index ?? 0;
   const name = tag[1]?.toLowerCase();
   if (walk.script) {
-    // Inside a script only its end tag means anything; everything else is text.
     if (name !== undefined) {
       return walk;
     }
@@ -123,14 +120,17 @@ function step(html: string, walk: Walk, tag: RegExpMatchArray): Walk {
   if (name === 'meta' && walk.metas.length < MAX_KEPT) {
     return { ...walk, metas: [...walk.metas, parseAttributes(tag[2] ?? '')] };
   }
-  // A stray `</script>`, or a `<meta>` past the cap.
   return walk;
 }
 
 /**
  * Read a page's `<meta>` tags and JSON-LD scripts in one linear pass. A script
  * that is never closed is dropped, as it would be by the expression this
- * replaces; anything that does not look like a tag is skipped.
+ * replaces. Anything that does not look like a tag is skipped.
+ *
+ * @param html - The page's HTML, as fetched.
+ * @returns The attributes of every kept `<meta>` tag and the text of every
+ * closed JSON-LD script, each capped at 200 entries.
  */
 export function scanHtml(html: string): HtmlScan {
   const { metas, jsonLd } = [...html.matchAll(TAG)].reduce(

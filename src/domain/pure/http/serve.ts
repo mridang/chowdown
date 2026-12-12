@@ -1,21 +1,22 @@
 /**
  * @packageDocumentation
  *
- * How the Worker answers a request, kept out of `src/worker.ts` (which cannot be
- * type-checked, because the app it forwards to is generated at build time) so
- * that it can be checked and tested:
+ * How the Worker answers a request. The logic lives here and not in `src/worker.ts`,
+ * because that file cannot be type-checked: the app it forwards to is generated at
+ * build time. Keeping the logic here lets it be checked and tested. A request goes
+ * through four steps:
  *
  *  1. a caller over a rate limit is refused at once (`edge-limits.ts`), before
- *     anything is looked up, so a page that is cached still counts;
- *  2. a kept page may come from the edge copy (`edge-cache.ts`), with a fresh
- *     Content Security Policy nonce of its own;
+ *     anything is looked up, so a page that is cached still counts.
+ *  2. a kept page can come from the edge copy (`edge-cache.ts`), with a fresh
+ *     Content Security Policy nonce of its own.
  *  3. everything else goes to the app, with the policy and its nonce on the
- *     request (that is where Next.js looks for it) and on the response;
+ *     request (that is where Next.js looks for it) and on the response.
  *  4. whatever goes back carries the site's security and cache headers, and a
  *     `Server-Timing` header with how long the Worker took and where.
  *
- * This file is the same in every app. What an app counts against its rate
- * limits is in its own `extras.ts`, which has the same exports everywhere.
+ * This file is the same in every app. What an app counts against its rate limits
+ * is in its own `extras.ts`, which has the same exports everywhere.
  */
 
 import { errorContext } from '@/utils/tracing';
@@ -45,13 +46,21 @@ import {
 } from '@/domain/pure/http/site';
 import type { EdgeLimitEnv, EdgeLimits } from '@/domain/pure/http/edge-limits';
 
-/** What the Worker is given besides the request. */
+/** What the Worker is given besides the request: the rate-limit bindings and the release metadata. */
 export type ServeEnv = EdgeLimitEnv & {
   readonly CF_VERSION_METADATA?: { readonly id?: string };
 };
 
 /** The app that answers what the edge does not: the generated OpenNext handler. */
 export interface ServeApp {
+  /**
+   * Answer one request that the edge has passed on.
+   *
+   * @param request - the request, with its flow id and policy already set
+   * @param env - the Worker's bindings
+   * @param ctx - the execution context
+   * @returns the response, or a promise of it
+   */
   fetch(
     request: Request,
     env: ServeEnv,
@@ -64,15 +73,23 @@ export interface ServeDeps {
   readonly app: ServeApp;
   /** The edge cache, or undefined where there is none (plain Node). */
   readonly cache?: Cache;
-  /** What is rate limited, and how; the app's own unless a test supplies another. */
+  /** What is rate limited, and how. The app's own is used unless a test supplies another. */
   readonly limits?: EdgeLimits;
-  /** The pages the edge may keep a copy of; the app's own unless a test supplies others. */
+  /** The pages the edge can keep a copy of. The app's own are used unless a test supplies others. */
   readonly pages?: ReadonlySet<string>;
-  /** The query parameters a kept page may carry; the app's own unless a test supplies others. */
+  /** The query parameters a kept page can carry. The app's own are used unless a test supplies others. */
   readonly queryParams?: ReadonlySet<string>;
 }
 
-/** The response with one more header (responses from the app are read-only). */
+/**
+ * A copy of the response with one more header set. Responses from the app are
+ * read-only, so the copy is built from the old one.
+ *
+ * @param response - the response to copy
+ * @param name - the header name
+ * @param value - the header value
+ * @returns the copy
+ */
 function withHeader(response: Response, name: string, value: string): Response {
   return new Response(response.body, {
     status: response.status,
@@ -95,12 +112,25 @@ interface Answered {
   readonly timing: Timing;
 }
 
-/** Milliseconds as `Server-Timing` wants them: a number with at most one decimal. */
+/**
+ * Milliseconds as `Server-Timing` wants them: a number with at most one decimal
+ * place. Negative values become zero.
+ *
+ * @param value - the milliseconds
+ * @returns the rounded value as text
+ */
 function ms(value: number): string {
   return String(Math.round(Math.max(value, 0) * 10) / 10);
 }
 
-/** The `Server-Timing` value: the total, the edge cache outcome and, if asked, the app. */
+/**
+ * The `Server-Timing` value: the total time, the edge cache outcome and, when the
+ * app was asked, how long the app took.
+ *
+ * @param totalMs - the total time the Worker took
+ * @param timing - what happened to the request
+ * @returns the header value
+ */
 export function serverTiming(totalMs: number, timing: Timing): string {
   return [
     `total;dur=${ms(totalMs)}`,
@@ -109,13 +139,19 @@ export function serverTiming(totalMs: number, timing: Timing): string {
   ].join(', ');
 }
 
-/** Longest `X-Flow-ID` accepted from a caller, and the characters it may use. */
+/** The longest `X-Flow-ID` a caller can send, and the characters it can contain. */
 const FLOW_ID = /^[A-Za-z0-9._:~-]{1,128}$/u;
 
 /**
- * Answer one request. Every answer carries an `X-Flow-ID`: the caller's own
- * when it sent a sane one, otherwise a fresh one. The app sees the same id on
- * the request, so a request can be followed through the logs.
+ * Answer one request. Every answer carries an `X-Flow-ID`: the caller's own when it
+ * sent a valid one, otherwise a fresh one. The app sees the same id on the request,
+ * so a request can be followed through the logs.
+ *
+ * @param request - the request
+ * @param env - the Worker's bindings
+ * @param ctx - the execution context
+ * @param deps - the app and the pieces it works with
+ * @returns the response
  */
 export async function serve(
   request: Request,
@@ -126,7 +162,6 @@ export async function serve(
   const sent = request.headers.get('X-Flow-ID');
   const flowId =
     sent !== null && FLOW_ID.test(sent) ? sent : crypto.randomUUID();
-  // An error in this invocation is shown with the flow it belongs to.
   await errorContext.set({ 'flow.id': flowId });
   const tagged = new Request(request, {
     headers: replacingHeaders(request.headers, { 'X-Flow-ID': flowId }),
@@ -136,8 +171,7 @@ export async function serve(
   if (response.status === 101 || response.webSocket) {
     return response;
   }
-  // The Workers clock only moves on I/O, so small values are normal. Any
-  // timing the app already sent is kept.
+  // The Workers clock only moves on I/O, so small values are normal.
   const own = serverTiming(performance.now() - started, timing);
   const sentTiming = response.headers.get('Server-Timing');
   return withHeader(
@@ -147,7 +181,17 @@ export async function serve(
   );
 }
 
-/** Answer one request, after it has been given its flow id. */
+/**
+ * Answer one request after it has been given its flow id. A caller over a rate
+ * limit is refused first. Then a kept page is served from the edge when a copy is
+ * stored. Otherwise the app answers, and its page is kept when it can be.
+ *
+ * @param request - the request, with its flow id
+ * @param env - the Worker's bindings
+ * @param ctx - the execution context
+ * @param deps - the app and the pieces it works with
+ * @returns the answer and what happened on the way
+ */
 async function answer(
   request: Request,
   env: ServeEnv,
@@ -167,9 +211,6 @@ async function answer(
       timing: { edge: 'skip' },
     };
   }
-  // Each page gets its own Content Security Policy, with a one-time number the
-  // app puts on its scripts. The approval screen may not be framed by anyone,
-  // not even this site.
   const nonce = newNonce();
   const csp = buildCsp(nonce, cspSurfaceFor(new URL(request.url).pathname));
   const key =

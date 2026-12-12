@@ -93,7 +93,6 @@ export default async function RecipePage({
     sourceUrl,
     favourite,
   } = data;
-  // Cached for the request (the header reads the same value), so this is no extra work.
   const jsonLd = recipeToJsonLd(recipe, `${SITE_URL}/recipe/${id}`);
   const media = extractMedia(recipe);
   const images = media.cover ? [media.cover, ...media.rest] : [];
@@ -108,8 +107,6 @@ export default async function RecipePage({
     tags,
   });
 
-  // Personal notes go beside the ingredient or step they belong to; the rest
-  // (whole-recipe notes and any whose target is gone) are listed below.
   const ingredientNames = recipe.ingredients.map((index) => index.name);
   const grouped = groupNotes(notes, ingredientNames, recipe.steps.length);
   const panelIngredients: readonly PanelIngredient[] = recipe.ingredients.map(
@@ -126,11 +123,8 @@ export default async function RecipePage({
       servings={servingsOf(recipe.metadata)}
       initialUnits={units}
     >
-      {/* Structured data for search engines and recipe scrapers. */}
       <script
         type="application/ld+json"
-        // Recipe text comes from files and imports, so `<` is escaped: a
-        // "</script>" in a title must not be able to end this tag.
         // eslint-disable-next-line react/no-danger -- JSON-LD is script text, React would escape its quotes, and `<` is escaped by jsonLdText
         dangerouslySetInnerHTML={{ __html: jsonLdText(jsonLd) }}
       />

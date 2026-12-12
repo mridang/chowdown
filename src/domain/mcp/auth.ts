@@ -151,7 +151,6 @@ export async function authenticateMcpRequest(
   if (!person) {
     return { kind: 'invalid-token' };
   }
-  // Who and which client, never the token itself.
   await errorContext.set({
     'user.id': person.id,
     'auth.method': 'mcp',

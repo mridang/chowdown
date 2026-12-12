@@ -50,8 +50,6 @@ export async function prepareImport(
       ? { kind: 'prepared', prepared }
       : { kind: 'failed', message: UNREADABLE_MESSAGE };
   } catch (error) {
-    // `signal.aborted`, not the error's name: a cancel can surface as an
-    // AbortError from the request or as a failure reading the answer.
     return signal.aborted
       ? { kind: 'cancelled' }
       : {

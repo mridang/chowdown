@@ -83,20 +83,15 @@ export function useStepTimers(recipeTitle: string): StepTimers {
   const view = useMemo(() => settle(timers, now), [timers, now]);
   const [announcement, setAnnouncement] = useState('');
 
-  // The beeper, made on a tap (see `prime`).
   const alarm = useRef<Alarm | null>(null);
-  // Which finished timers have already rung, so each rings once.
   const alerted = useRef<ReadonlySet<string>>(new Set());
 
-  // Record the timers that ran out in the state itself, so the clock can stop
-  // refreshing once nothing is running.
   useEffect(() => {
     if (view !== timers) {
       dispatch({ type: 'settle', now: Date.now() });
     }
   }, [view, timers]);
 
-  // Ring each timer once as it finishes.
   useEffect(() => {
     const fresh = newlyFinished(alerted.current, view);
     // eslint-disable-next-line functional/immutable-data -- a React ref is a mutable cell by design
@@ -110,7 +105,6 @@ export function useStepTimers(recipeTitle: string): StepTimers {
     setAnnouncement(finishedAnnouncement(fresh));
   }, [view]);
 
-  // While the tab is hidden, say in its title that a timer is done.
   const finishedTitle = titleForFinished(
     view.filter((timer) => timer.phase.status === 'done'),
     recipeTitle,
@@ -131,7 +125,6 @@ export function useStepTimers(recipeTitle: string): StepTimers {
     };
   }, [finishedTitle]);
 
-  // Let go of the beeper when cook mode goes away.
   useEffect(
     () => () => {
       alarm.current?.close();
@@ -141,8 +134,6 @@ export function useStepTimers(recipeTitle: string): StepTimers {
     [],
   );
 
-  // Every press of a timer's control is a tap, which is when the browser lets a
-  // page make its beeper; make it on the first one.
   const prime = useCallback(() => {
     // eslint-disable-next-line functional/immutable-data -- a React ref is a mutable cell by design
     alarm.current ??= createAlarm(browserAudioContext()) ?? null;

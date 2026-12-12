@@ -98,7 +98,6 @@ function normalisedName(name: string): string {
  * surname) unevenly across the low bits that the final `% 7` keeps.
  */
 function hashOf(text: string): number {
-  // Each UTF-16 code unit on its own (not code points), as the hash has always used.
   const units = Array.from(
     { length: text.length },
     (_, index) => text.charAt(index).codePointAt(0) ?? 0,

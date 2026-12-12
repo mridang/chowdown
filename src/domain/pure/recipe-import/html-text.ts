@@ -1,3 +1,13 @@
+/**
+ * @packageDocumentation
+ *
+ * The readable text of a web page, in linear time. A page is untrusted input
+ * that a signed-in person can ask us to read, so nothing here is allowed to
+ * backtrack. The scripts and style sheets are cut out by splitting on their
+ * start tags (every piece is scanned once), and tags are dropped with a pattern
+ * that cannot cross another angle bracket.
+ */
+
 import { own } from '@/domain/pure/util/own';
 
 const LD_JSON = /ld\+json/iu;
@@ -5,15 +15,6 @@ const LT_SLASH_COLON_SCRIPT_OR =
   /<\/(?:script|style|noscript|svg|template)\s*>/iu;
 const SCRIPT_STYLE_NOSCRIPT = /<(script|style|noscript|svg|template)\b/iu;
 const LT_COLON_SCRIPT_OR_STYLE = /<(?:script|style|noscript|svg|template)\b/iu;
-/**
- * @packageDocumentation
- *
- * The readable text of a web page, in linear time. A page is untrusted input
- * that a signed-in person can ask us to read, so nothing here may backtrack: the
- * scripts and style sheets are cut out by splitting on their start tags (every
- * piece is scanned once), and tags are dropped with a pattern that cannot cross
- * another angle bracket.
- */
 
 /** The character references that turn up in the text of web pages. */
 const ENTITIES = {
@@ -62,7 +63,7 @@ export function withoutScriptsAndStyles(html: string): string {
  * built on WordPress ship hundreds of kilobytes of inline script and CSS before
  * the footer, where the recipe card's JSON-LD often sits, so a page cut to a
  * fixed length without this loses the recipe. Linear, like
- * {@link withoutScriptsAndStyles}; an unterminated block drops the rest.
+ * {@link withoutScriptsAndStyles}. An unterminated block drops the rest.
  */
 export function withoutBulkMarkup(html: string): string {
   const [head = '', ...rest] = html.split(SCRIPT_STYLE_NOSCRIPT);
@@ -74,7 +75,6 @@ export function withoutBulkMarkup(html: string): string {
     part,
     closer: LT_SLASH_COLON_SCRIPT_OR.exec(part),
   }));
-  // An unterminated block ends the scan: everything after it is dropped.
   const unterminated = pairs.findIndex(({ closer }) => !closer);
   const kept = (
     unterminated === -1 ? pairs : pairs.slice(0, unterminated)

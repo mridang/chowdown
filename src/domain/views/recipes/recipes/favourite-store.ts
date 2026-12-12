@@ -50,9 +50,6 @@ export function subscribeFavourites(listener: () => void): () => void {
 export function liveFavouriteCount(serverIds: readonly string[]): number {
   const server = new Set(serverIds);
   const toggles = [...overrides];
-  // A toggle only matters if it disagrees with the server's list: hearting a
-  // recipe that is already a favourite, or un-hearting one that is not, adds
-  // and removes nothing.
   const added = toggles.filter(([id, on]) => on && !server.has(id)).length;
   const removed = toggles.filter(([id, on]) => !on && server.has(id)).length;
   return server.size + added - removed;

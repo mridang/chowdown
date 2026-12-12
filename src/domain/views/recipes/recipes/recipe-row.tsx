@@ -57,10 +57,8 @@ export function RecipeRow({
     <div className={priority ? undefined : SKIP_WHEN_OFFSCREEN}>
       <article className="group relative">
         <Link
-          // A demo row goes nowhere, so it fetches nothing.
           prefetch={live ? null : false}
           href={`/recipe/${recipe.id}`}
-          // Room on the right for the heart, which is laid over the row.
           className="focus-ring flex items-center gap-4 overflow-hidden rounded-card border border-line bg-white p-3 pr-14 transition group-hover:border-ink/30"
         >
           <PhotoBlock

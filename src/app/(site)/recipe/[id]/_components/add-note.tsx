@@ -32,12 +32,11 @@ export function AddNote({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
-  const [target, setTarget] = useState(''); // '' = general, else ingredient name
+  const [target, setTarget] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);
 
-  // The reader opened this form on purpose, so start typing straight away.
   useEffect(() => {
     if (open) {
       field.current?.focus();

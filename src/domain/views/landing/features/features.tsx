@@ -13,10 +13,8 @@ import type { ReactElement } from 'react';
 export function Features({
   recipes,
 }: Readonly<{ recipes: SampleRecipes }>): ReactElement {
-  // The import picture shows a link from a well-known site when there is one.
   const importer =
     recipes.find((recipe) => recipe.site === 'seriouseats.com') ?? recipes[0];
-  // The cook-mode picture needs a recipe that has steps (a Cooklang source).
   const cook = recipes.find((recipe) => recipe.cooklang) ?? recipes[0];
   return (
     <Section id="features" surface="white">

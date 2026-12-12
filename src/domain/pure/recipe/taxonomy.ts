@@ -3,13 +3,13 @@
  *
  * The recipe taxonomy: a small, curated, closed vocabulary that both the
  * auto-tagger (Workers AI) and the facet filter share. We deliberately keep the
- * value lists short and human — "a proper taxonomy", not an enterprise ontology
- * — and map each facet onto a schema.org/Recipe field so the tags double as
- * structured data (see {@link ./schema-org}).
+ * value lists short and human. This is a proper taxonomy, not an enterprise
+ * ontology. Each facet maps onto a schema.org/Recipe field, so the tags double
+ * as structured data (see {@link ./schema-org}).
  *
- * `keywords` is the one open facet: free-form terms the model may invent. Every
- * other facet is closed — a value the model returns that isn't in the list is
- * dropped, so the vocabulary can't drift.
+ * `keywords` is the one open facet: free-form terms that the model can invent.
+ * Every other facet is closed. A value the model returns that is not in the
+ * list is dropped, so the vocabulary cannot drift.
  */
 
 /** One facet: the metadata key we write, the schema.org field, and its values. */
@@ -25,7 +25,7 @@ export interface Facet {
 
   /**
    * Worked out from the recipe itself (see diet-type.ts) rather than written in
-   * its file or chosen by the tagger, so it can't be set or patched by hand.
+   * its file or chosen by the tagger, so it cannot be set or patched by hand.
    */
   readonly derived?: boolean;
   /** Values have a natural order (Easy → Hard) that lists should keep. */
@@ -148,12 +148,23 @@ export const FACETS: readonly Facet[] = [
 /** A facet key (`'protein' | 'cuisine' | …`). */
 export type FacetKey = (typeof FACETS)[number]['key'];
 
-/** Look up a facet by its metadata key. */
+/**
+ * Look up a facet by its metadata key.
+ *
+ * @param key - The metadata key, such as `cuisine`.
+ * @returns The facet, or `undefined` when no facet has that key.
+ */
 export function facet(key: string): Facet | undefined {
   return FACETS.find((f) => f.key === key);
 }
 
-/** Case-insensitively canonicalise a value to its vocabulary spelling. */
+/**
+ * Case-insensitively canonicalise a value to its vocabulary spelling.
+ *
+ * @param key - The facet the value belongs to.
+ * @param value - The value as written.
+ * @returns The vocabulary spelling, or `undefined` when the value is not allowed.
+ */
 export function canonicalValue(key: string, value: string): string | undefined {
   const f = facet(key);
   if (!f) {
@@ -164,7 +175,6 @@ export function canonicalValue(key: string, value: string): string | undefined {
     return undefined;
   }
   if (f.values === null) {
-    // Open facet (keywords): keep as-is, just normalised to lower case.
     return trimmed.toLowerCase();
   }
   return f.values.find((v) => v.toLowerCase() === trimmed.toLowerCase());
@@ -188,7 +198,6 @@ function acceptedValues(f: Facet, raw: unknown): readonly string[] {
       }),
     ),
   ];
-  // Single-valued facet: take the first accepted value only.
   return f.multi ? accepted : accepted.slice(0, 1);
 }
 
@@ -202,18 +211,11 @@ function acceptedValues(f: Facet, raw: unknown): readonly string[] {
 export function validateTags(
   proposed: Readonly<Record<string, unknown>>,
 ): readonly (readonly [string, string])[] {
-  return (
-    FACETS
-      // Derived facets are worked out from the recipe, never taken from the model.
-      .filter((f) => !f.derived)
-      .flatMap((f) => {
-        const accepted = acceptedValues(f, proposed[f.key]);
-        if (accepted.length === 0) {
-          return [];
-        }
-        // A multi-valued facet is emitted comma-joined so it stays one
-        // metadata line.
-        return [[f.key, accepted.join(', ')] as const];
-      })
-  );
+  return FACETS.filter((f) => !f.derived).flatMap((f) => {
+    const accepted = acceptedValues(f, proposed[f.key]);
+    if (accepted.length === 0) {
+      return [];
+    }
+    return [[f.key, accepted.join(', ')] as const];
+  });
 }

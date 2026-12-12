@@ -2,38 +2,44 @@
  * @packageDocumentation
  *
  * Deciding whether a Google round trip made to connect Drive actually gave us
- * Drive: the right Google account approved it, the person did not untick the
- * Drive permission, and Google sent a refresh token. Each failure has its own
- * fixed outcome for the person and a line for our logs; nothing Google sent
- * back is ever shown.
+ * Drive. The right Google account must have approved it, the person must not
+ * have unticked the Drive permission, and Google must have sent a refresh token.
+ * Each failure has its own fixed outcome for the person and a line for our logs.
+ * Nothing Google sent back is ever shown.
  */
 
 import { grantedDrive } from '@/domain/pure/drive/oauth';
 import type { DriveAttempt } from '@/domain/pure/drive/access';
 import type { TokenResponse } from '@/domain/pure/drive/google';
 
-/** What the check needs to know. */
+/** The facts that the Drive grant check decides on, taken from the callback and the code exchange. */
 export interface DriveGrant {
-  /** The Google account that just approved (`sub` from userinfo). */
+  /** The Google account that just approved the grant, which is the `sub` from userinfo. */
   readonly approvedBy: string;
-  /** The Google account the signed-in person signed in with. */
+  /** The Google account that the signed-in person signed in with. */
   readonly signedInAs: string;
-  /** Google's answer to the code exchange. */
+  /** The parts of Google's token answer that the check reads. */
   readonly tokens: Pick<TokenResponse, 'scope' | 'refresh_token'>;
 }
 
-/** Whether to go ahead and store the refresh token, or how to turn the person back. */
+/** Whether to store the refresh token, or how to send the person back to connect again. */
 export type DriveGrantCheck =
   | { readonly ok: true; readonly refreshToken: string }
   | {
       readonly ok: false;
-      /** What to tell the person (as `?drive=`). */
+      /** What to tell the person, as the `?drive=` value. */
       readonly result: DriveAttempt;
-      /** What to log, if anything is worth logging. */
+      /** What to log, when the failure is worth a log line. */
       readonly log?: string;
     };
 
-/** Check a Drive grant, in the order that matters: account first, then the permission, then the token. */
+/**
+ * Check a Drive grant in a fixed order: the approving account first, then the
+ * Drive permission, then the refresh token. The first failure decides the outcome.
+ *
+ * @param grant - The facts from the callback and the code exchange.
+ * @returns The refresh token to store, or the outcome and log line for a failed check.
+ */
 export function checkDriveGrant(grant: DriveGrant): DriveGrantCheck {
   if (grant.approvedBy !== grant.signedInAs) {
     return {
@@ -43,7 +49,6 @@ export function checkDriveGrant(grant: DriveGrant): DriveGrantCheck {
     };
   }
   if (!grantedDrive(grant.tokens.scope)) {
-    // They unticked the Drive permission.
     return { ok: false, result: 'denied' };
   }
   return grant.tokens.refresh_token

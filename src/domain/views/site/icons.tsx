@@ -217,7 +217,6 @@ export const LogoutIcon = (p: IconProps) => (
   </Icon>
 );
 
-/* Protein icons: one small drawing per protein so a card shows it at a glance. */
 /** A chicken, for the chicken protein. */
 export const ChickenIcon = (p: IconProps) => (
   <Icon {...p}>

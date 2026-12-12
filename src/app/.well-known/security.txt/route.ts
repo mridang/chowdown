@@ -14,7 +14,6 @@ export function GET(): Response {
   return new Response(securityTxt(new Date()), {
     headers: {
       'Content-Type': 'text/plain; charset=utf-8',
-      // Re-read daily, so the expiry date keeps moving ahead.
       'Cache-Control': 'public, max-age=86400',
     },
   });

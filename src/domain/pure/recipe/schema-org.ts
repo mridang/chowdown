@@ -57,7 +57,6 @@ function metaLookup(recipe: Readonly<ParsedRecipe>): MetaLookup {
       .filter(([, v]) => v.trim())
       .map(([k, v]) => [normKey(k), v.trim()] as const),
   );
-  // The first key (in the order asked for) that has a non-empty value wins.
   return (keys) => keys.map((k) => map.get(normKey(k))).find(Boolean);
 }
 
@@ -82,18 +81,19 @@ function numberBefore(value: string, unit: RegExp): RegExpExecArray | null {
  * Turn a human duration ("30 minutes", "1 hr 15 min", "2 hours") into an
  * ISO-8601 duration (`PT30M`, `PT1H15M`, `PT2H`). Returns `undefined` when the
  * string carries no recognisable hours/minutes.
+ *
+ * @param value - The duration as the recipe writes it.
+ * @returns The ISO-8601 duration, or `undefined`.
  */
 export function toIsoDuration(value: string): string | undefined {
   const hours = numberBefore(value, HOURS_UNIT);
   const mins = numberBefore(value, MINUTES_UNIT);
-  // A bare number with no unit is read as minutes ("prep: 20").
   const bare = hours || mins ? null : START_SPACE_STAR_DIGITS_PLUS.exec(value);
   if (!hours && !mins && !bare) {
     return undefined;
   }
   const rawHours = hours ? Number(hours[1]) : 0;
   const rawMinutes = Number((bare ?? mins)?.[1] ?? 0);
-  // Fold fractional hours into minutes so "1.5 hours" → PT1H30M.
   const h = Math.floor(rawHours);
   const m = Number.isInteger(rawHours)
     ? rawMinutes
@@ -124,7 +124,9 @@ function durationOf(
 }
 
 /**
- * Project a parsed recipe onto schema.org/Recipe JSON-LD.
+ * Project a parsed recipe onto schema.org/Recipe JSON-LD. Keys that the recipe
+ * does not carry are left out.
+ *
  * @param recipe - The parsed Cooklang recipe.
  * @param url - The canonical URL of this recipe's page (for `url`).
  */
@@ -156,7 +158,6 @@ export function recipeToJsonLd(
   ]);
   const source = get(['source', 'source url', 'sourceurl', 'url', 'original']);
 
-  // Every field below is left out entirely when the recipe doesn't have it.
   return {
     '@context': 'https://schema.org',
     '@type': 'Recipe',

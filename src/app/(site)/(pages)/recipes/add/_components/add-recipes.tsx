@@ -98,15 +98,12 @@ export function AddRecipes({
   /** The box the person pastes into; focused straight away when it arrives filled in. */
   const inputBox = useRef<HTMLTextAreaElement>(null);
 
-  // A share arrives with the box already filled in. Put the person in it, ready
-  // to read what came and press the button, but do not press it for them.
   useEffect(() => {
     if (initialInput) {
       inputBox.current?.focus();
     }
   }, [initialInput]);
 
-  // Leaving the page ends a request nobody is waiting for any more.
   useEffect(() => {
     const pending = inflight;
     return () => pending.current?.abort();
@@ -118,7 +115,6 @@ export function AddRecipes({
     if (!draft) {
       setPhase('done');
       if (importId.current) {
-        // The drafts have been dealt with; tidy the import away.
         discardImport(importId.current);
         // eslint-disable-next-line functional/immutable-data -- a React ref holds the in-flight request and import id outside render state
         importId.current = null;
@@ -187,13 +183,11 @@ export function AddRecipes({
       setSavedCount((c) => c + 1);
       const card = savedCard(await res.json().catch(() => undefined));
       if (card) {
-        // A recipe saved again (same source) answers with the one already there.
         setSavedCards((cards) => [
           ...cards.filter((c) => c.id !== card.id),
           card,
         ]);
       }
-      // Each saved recipe changes the list, even if they stop part-way through.
       onSaved();
       seek(drafts, index + 1);
       setAnnouncement(
@@ -217,8 +211,6 @@ export function AddRecipes({
   );
 
   const current = drafts[index];
-  // Empty fields only count as errors once Save has been pressed, and stop
-  // counting as soon as they are filled in.
   const fieldErrors = attempted ? missingFieldErrors(name, cook) : {};
   const saveLabel = index + 1 < drafts.length ? 'Save & next' : 'Save & finish';
 
@@ -227,7 +219,6 @@ export function AddRecipes({
       <div className="flex items-center justify-between gap-4">
         <h2
           ref={heading}
-          // Focusable by script only, so focus can be moved here between steps.
           tabIndex={-1}
           id="add-recipes-heading"
           className="font-display text-2xl font-semibold tracking-tight outline-none"
@@ -378,7 +369,6 @@ export function AddRecipes({
         </>
       ) : null}
 
-      {/* Always present, so screen readers are already listening when it fills. */}
       <output
         aria-live="polite"
         className="mt-4 block text-sm text-muted empty:hidden"

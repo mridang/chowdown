@@ -86,8 +86,6 @@ export function CoverImage({
   const largest =
     proxied && largestWidth !== undefined ? imageSrc(src, largestWidth) : src;
   if (priority && !failed) {
-    // Tell the browser about the page's main photo in the head, before it has
-    // read as far as the <img>, so it starts downloading at once.
     preload(largest, {
       as: 'image',
       imageSrcSet: proxied ? imageSrcSet(src, widths) : undefined,

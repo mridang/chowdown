@@ -78,7 +78,6 @@ export function recipeSummary(
     tags: rowTags(row, parsed),
     favourite,
     uncurated: isUncurated(row.name),
-    // Absent values are left out of the document altogether.
     ...(sourceUrl ? { source_url: sourceUrl } : {}),
     ...(cover ? { cover_url: cover } : {}),
     ...(row.modified_time ? { modified_at: row.modified_time } : {}),

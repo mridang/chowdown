@@ -1,8 +1,8 @@
 /**
  * @packageDocumentation
  *
- * "I have 3 tomatoes and 400 g of pasta — what can I make?" Matching what a
- * person has against the ingredient lists of their recipes.
+ * "I have 3 tomatoes and 400 g of pasta. What can I make?" This file matches
+ * what a person has against the ingredient lists of their recipes.
  *
  * Names are compared loosely: plurals, descriptors ("chopped", "fresh") and
  * regional words (aubergine / eggplant) are smoothed over, any pasta shape
@@ -207,11 +207,10 @@ function unitWord(word: string): string {
   return word.replace(TRAILING_DOT, '').toLowerCase();
 }
 
-/** The leading amount and unit of a pantry string, and what's left as the name. */
+/** The leading amount and unit of a pantry string, and what is left as the name. */
 function leadingAmount(
   text: string,
 ): { quantity: string; name: string } | undefined {
-  // "2 x 400g tins of tomatoes": a count of sized packs.
   const packs = new RegExp(
     String.raw`^(\d+)\s*[x×]\s*(${NUM})\s*([a-zA-Z]+\.?)?\s*(.*)$`,
     'u',
@@ -241,7 +240,6 @@ function leadingAmount(
       name: rest.replace(OF, ''),
     };
   }
-  // "3x tomato" is three tomatoes
   return {
     quantity: amount,
     name: words.join(' ').replace(START_X_SPACE_STAR, ''),
@@ -262,6 +260,9 @@ function withoutContainer(text: string): string {
  * Read a free-text item such as "3 tomatoes", "400g pasta", "1 can of
  * chickpeas", "a dozen eggs" or "tomatoes (3)" into a name and an amount. Plain
  * names ("onions") have no amount. Text with no name in it gives an empty name.
+ *
+ * @param text - What the person typed for one pantry item.
+ * @returns The item's name, and its amount when one was given.
  */
 export function parsePantryItem(text: string): PantryItem {
   const trimmed = text.trim();
@@ -272,7 +273,6 @@ export function parsePantryItem(text: string): PantryItem {
       ? { name: leading.name, quantity: leading.quantity }
       : { name: '' };
   }
-  // "tomatoes (3)" and "Tomatoes, 3": the amount after the name.
   const after = new RegExp(
     String.raw`^(.+?)\s*(?:\(\s*(${NUM})\s*\)|,\s*(${NUM}))$`,
     'u',
@@ -436,7 +436,7 @@ const DIFFERENT_THING = new Set([
   'cream',
 ]);
 
-/** Plurals that don't follow the rules. */
+/** Plurals that do not follow the rules. */
 const IRREGULAR = {
   leaves: 'leaf',
   loaves: 'loaf',
@@ -451,7 +451,6 @@ const IRREGULAR = {
  */
 function stem(word: string): string {
   const w = singular(own(IRREGULAR, word) ?? word);
-  // chili / chilli / chilly and cookie / cooky all end the same way
   return w.length > 3 && COLON_IE_OR_Y_END.test(w)
     ? w.replace(COLON_IE_OR_Y_END, 'i')
     : w;
@@ -469,7 +468,7 @@ function singular(w: string): string {
     return w.slice(0, -2);
   }
   if (w.endsWith('ss') || w.endsWith('us') || w.endsWith('is')) {
-    return w; // "molasses", "hummus", "asparagus" are already singular
+    return w;
   }
   return w.endsWith('s') ? w.slice(0, -1) : w;
 }
@@ -506,7 +505,7 @@ function withHerbCoriander(words: readonly string[]): readonly string[] {
     : words;
 }
 
-/** Mince is ground meat; on its own it stays "mince". */
+/** Mince is ground meat. On its own it stays "mince". */
 function withGroundMeat(words: readonly string[]): readonly string[] {
   return words.includes('mince') && words.some((w) => MEATS.has(w))
     ? words.map((w) => (w === 'mince' ? 'ground' : w))
@@ -536,7 +535,12 @@ function withoutParentheses(name: string): string {
   return cut('', 0);
 }
 
-/** The meaningful words of an ingredient name: singular, synonyms folded. */
+/**
+ * The meaningful words of an ingredient name: singular, synonyms folded.
+ *
+ * @param name - The ingredient name as written.
+ * @returns The distinct words that describe what the ingredient is.
+ */
 export function ingredientWords(name: string): readonly string[] {
   const words = foldText(withoutParentheses(name))
     .split(A_HYPHEN_Z_PLUS)
@@ -556,6 +560,10 @@ export function ingredientWords(name: string): readonly string[] {
  * the shorter name must appear in the longer one, so a general item ("cheese")
  * covers a specific one ("cheddar"), but an extra word that makes it a
  * different thing ("tomato" vs "tomato paste") does not.
+ *
+ * @param have - The name of the item the person has.
+ * @param need - The ingredient name the recipe asks for.
+ * @returns `true` when the item can stand in for the ingredient.
  */
 export function sameIngredient(have: string, need: string): boolean {
   const a = ingredientWords(have);
@@ -568,14 +576,13 @@ export function sameIngredient(have: string, need: string): boolean {
     return false;
   }
   const extra = big.filter((w) => !small.includes(w));
-  // Cream cheese is not cream, whichever way round.
   if (small.includes('cream') && extra.includes('cheese')) {
     return false;
   }
   return !extra.some((w) => DIFFERENT_THING.has(w));
 }
 
-/** Words an ingredient may be made of and still be a kitchen staple. */
+/** The words a kitchen staple can be made of and still be one. */
 const STAPLE_WORDS = new Set([
   'salt',
   'pepper',
@@ -622,6 +629,9 @@ const STAPLE_WORDS = new Set([
  * Whether an ingredient is a kitchen staple: salt, pepper, water, plain
  * cooking oil or ice, by the whole name. Bell peppers, salt cod, sesame oil and
  * coconut water are not, and neither are pepper flakes or garlic powder.
+ *
+ * @param name - The ingredient name as written.
+ * @returns `true` when the whole name is a staple.
  */
 export function isStaple(name: string): boolean {
   const words = foldText(withoutParentheses(name))
@@ -667,12 +677,10 @@ function comparable(a: BaseAmount, b: BaseAmount): boolean {
   if (a.dimension !== 'count') {
     return true;
   }
-  // Counts compare only when both are plain, or both count the same thing:
-  // "1 head" of garlic is not "4 cloves", and "3" is not "3 cans".
   return stem(a.unit ?? '') === stem(b.unit ?? '');
 }
 
-/** The unit a dimension is always shown in; counts keep their own unit. */
+/** The unit a dimension is always shown in. Counts keep their own unit. */
 const FIXED_UNITS = {
   mass: 'g',
   volume: 'ml',
@@ -685,7 +693,7 @@ function describeAmount(amount: BaseAmount): string {
   return unit ? `${n} ${unit}` : String(n);
 }
 
-/** The sum of amounts that can be added, or undefined if any can't. */
+/** The sum of amounts that can be added, or undefined if any cannot. */
 function total(amounts: readonly BaseAmount[]): BaseAmount | undefined {
   const [first, ...rest] = amounts;
   if (!first || rest.some((a) => !comparable(first, a))) {
@@ -724,14 +732,13 @@ interface MeasuredItem {
  * Whether the person has enough of an ingredient, given the items that cover
  * it: their amounts are added up (when they said how much) and compared with
  * everything the recipe wants of it. Returns what is short, or undefined when
- * there is enough or the amounts can't be compared.
+ * there is enough or the amounts cannot be compared.
  */
 function shortfall(
   lines: readonly RecipeIngredient[],
   first: RecipeIngredient,
   matching: readonly PantryItem[],
 ): ShortIngredient | undefined {
-  // A recipe that lists tomatoes twice needs both amounts.
   const needs = lines.flatMap((l) => {
     const amount = toBaseAmount(l.quantity);
     return amount ? [amount] : [];
@@ -795,14 +802,21 @@ function matchIngredient(
   };
 }
 
-/** Match one recipe's ingredients against the person's items. */
+/**
+ * Match one recipe's ingredients against the person's items. Lines that name the
+ * same ingredient are grouped and checked together.
+ *
+ * @param ingredients - The recipe's ingredient lines.
+ * @param pantry - What the person has.
+ * @param options - `assumeStaples` (on by default) treats salt, pepper, water, oil and ice as always present.
+ * @returns What the recipe has, lacks and has too little of.
+ */
 export function matchRecipe(
   ingredients: readonly RecipeIngredient[],
   pantry: readonly PantryItem[],
   options: Readonly<{ assumeStaples?: boolean }> = {},
 ): PantryMatch {
   const assumeStaples = options.assumeStaples ?? true;
-  // The same ingredient listed twice (in any word order) is one ingredient.
   const groups = Map.groupBy(
     ingredients,
     (ingredient) =>
@@ -837,6 +851,10 @@ export interface RankedMatches<T> {
 /**
  * Split matches into what can be cooked now and what is nearly there, best
  * first. A recipe must use at least one of the person's items to count.
+ *
+ * @param matches - The matches to rank.
+ * @param allowMissing - The most missing or short ingredients a recipe can have and still count as almost there.
+ * @returns The recipes that can be made now, and those that are almost there.
  */
 export function rankMatches<T>(
   matches: readonly RankedMatch<T>[],

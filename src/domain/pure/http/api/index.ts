@@ -1,12 +1,12 @@
 /**
  * @packageDocumentation
  *
- * The server-side REST/JSON layer for the API, in one package: the pure
- * primitives — RFC 9457 problem responses and the standard catalogue, size-
- * and type-checked body reading, and the cursor-pagination primitives — the
- * success vocabulary (`ok`/`created`/`noContent`/`page`) a handler returns, and
- * the Next-aware ApiController that wires typed endpoints to them and renders
- * the response. The browser-side helper for reading these responses lives in
+ * The server side REST and JSON layer for the API, in one package. It has the pure
+ * primitives: RFC 9457 problem responses and the standard catalogue, body reading
+ * that checks size and type, and cursor pagination. It also has the success
+ * vocabulary (`ok`, `created`, `noContent`, `page`) that a handler returns, and the
+ * Next-aware `ApiController`, which wires typed endpoints to them and renders the
+ * response. The browser-side helper for reading these responses lives in
  * `@/domain/views/api`, not here.
  */
 export {

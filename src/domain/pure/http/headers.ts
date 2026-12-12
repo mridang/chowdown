@@ -1,11 +1,11 @@
 /**
  * @packageDocumentation
  *
- * The response headers every page and API answer carries: browser security
- * settings and caching rules. They are applied in one place, the Worker entry
- * (`src/worker.ts`), so a new route can't forget them. Static files bypass the
- * Worker, so `public/_headers` repeats the same security headers for them (a
- * test keeps the two in step).
+ * The response headers every page and API answer carries: browser security settings
+ * and caching rules. They are applied in one place, the Worker entry
+ * (`src/worker.ts`), so a new route cannot forget them. Static files bypass the
+ * Worker, so `public/_headers` repeats the same security headers for them, and a
+ * test keeps the two in step.
  */
 
 import { REPORTING_ENDPOINTS } from '@/domain/pure/http/reporting';
@@ -16,47 +16,60 @@ import {
   RARELY_CHANGING,
 } from '@/domain/pure/http/site';
 
-/** Security headers for every response. */
+/**
+ * The security headers for every response.
+ *
+ * `X-Content-Type-Options` stops a browser from guessing a different content type.
+ * `Referrer-Policy` sends other sites only our origin, and nothing at all on a
+ * downgrade. `Strict-Transport-Security` asks for HTTPS only, for two years, on this
+ * host and its subdomains. `Permissions-Policy` switches off every powerful feature
+ * in OWASP's list, because nothing here needs them. The one exception is
+ * `clipboard-write`, which is limited to this origin and not switched off, since the
+ * copy buttons write to the clipboard and third parties still cannot.
+ * `X-DNS-Prefetch-Control` stops the early resolution of the hosts of links.
+ * `X-Permitted-Cross-Domain-Policies` keeps Flash and PDF plugins from loading policy
+ * files from this host. `Content-Security-Policy` stops anyone framing this site, and
+ * keeps forms, `<base>` and plugins on a short leash. `X-Frame-Options` is set to
+ * `DENY` for browsers that do not read the policy's frame rule. `Origin-Agent-Cluster`
+ * gives this origin its own agent cluster, so it shares no memory or event loop with
+ * other origins on the same site. `Cross-Origin-Opener-Policy` keeps other windows
+ * from reaching into this one.
+ */
 export const SECURITY_HEADERS = {
-  // Never let a browser guess a different content type for a response.
   'X-Content-Type-Options': 'nosniff',
-  // Send other sites only our origin, and nothing at all on a downgrade.
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  // Talk to HTTPS only, for two years, on this host and its subdomains.
   'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
-  // Nothing here needs the camera, microphone, location, payments or any other
-  // powerful feature in OWASP's list, so every one is switched off. Only
-  // `clipboard-write` is limited to this origin and not switched off, because
-  // the copy buttons write to the clipboard; third parties still cannot.
   'Permissions-Policy':
     'accelerometer=(), autoplay=(), camera=(), clipboard-read=(), clipboard-write=(self), cross-origin-isolated=(), display-capture=(), encrypted-media=(), fullscreen=(), gamepad=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), interest-cohort=(), keyboard-map=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), sync-xhr=(), unload=(), usb=(), web-share=(), xr-spatial-tracking=()',
-  // Do not resolve the hosts of links ahead of time.
   'X-DNS-Prefetch-Control': 'off',
-  // Keep Flash and PDF plugins from loading policy files from this host.
   'X-Permitted-Cross-Domain-Policies': 'none',
-  // Nobody may frame it, this site included, and keep forms, <base> and
-  // plugins on a short leash.
   'Content-Security-Policy':
     "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
   'X-Frame-Options': 'DENY',
-  // Give this origin its own agent cluster, so it shares no memory or event
-  // loop with other origins on the same site.
   'Origin-Agent-Cluster': '?1',
-  // Keep other windows from reaching into this one.
   'Cross-Origin-Opener-Policy': 'same-origin',
 };
 
-/** The `Cross-Origin-Resource-Policy` for a path. */
+/**
+ * The `Cross-Origin-Resource-Policy` for a path: `cross-origin` for the few open
+ * files, and `same-site` for everything else.
+ *
+ * @param pathname - the path of the response
+ * @returns the policy value
+ */
 export function resourcePolicyFor(pathname: string): string {
   return OPEN_FILES.test(pathname) ? 'cross-origin' : 'same-site';
 }
 
 /**
- * The `Cross-Origin-Opener-Policy` for a path. Everywhere but one place it cuts
- * other windows off from this one. The approval screen is the exception: an
- * assistant that opens it in a popup finishes sign-in through the window that
- * opened it, and `same-origin` would sever that link the moment the popup
- * lands here. The screen holds nothing a window that opened it could read.
+ * The `Cross-Origin-Opener-Policy` for a path. Everywhere except one place, it cuts
+ * other windows off from this one. The approval screen is the exception. An
+ * assistant that opens it in a popup finishes sign-in through the window that opened
+ * it, and `same-origin` would sever that link as soon as the popup lands here. The
+ * screen holds nothing that a window which opened it can read.
+ *
+ * @param pathname - the path of the response
+ * @returns the policy value
  */
 export function openerPolicyFor(pathname: string): string {
   return pathname === '/oauth/authorize'
@@ -68,9 +81,13 @@ export function openerPolicyFor(pathname: string): string {
 type HeaderPair = [string, string];
 
 /**
- * A copy of `headers` with each of `replacements` set, replacing any header of
- * the same name. The original is left as it was (a `Response` from the app is
- * read-only anyway).
+ * A copy of `headers` with each of `replacements` set, replacing any header with the
+ * same name. The original is left as it was, though a `Response` from the app is
+ * read-only anyway.
+ *
+ * @param headers - the headers to copy
+ * @param replacements - the headers to set, by name
+ * @returns the new headers
  */
 export function replacingHeaders(
   headers: Headers,
@@ -84,44 +101,55 @@ export function replacingHeaders(
 /** Tells crawlers not to index a page or follow its links. */
 const NOINDEX: HeaderPair = ['X-Robots-Tag', 'noindex, nofollow'];
 
-/** Cache rules for the few responses that want something other than the default. */
+/**
+ * The `Cache-Control` value for a path, or null to keep the response's own. An app's
+ * rule for the path wins. Otherwise, rarely changing files get a day in shared caches,
+ * and our own HTML pages get `private, no-cache`, because they are personal.
+ *
+ * @param pathname - the path of the response
+ * @param response - the response
+ * @param rules - the cache rules for paths, by path
+ * @returns the value, or null
+ */
 function cacheControlFor(
   pathname: string,
   response: Response,
   rules: Readonly<Record<string, string>>,
 ): string | null {
-  // An app's own rule for a path wins over the defaults below.
   const own = Object.hasOwn(rules, pathname) ? rules[pathname] : undefined;
   if (own !== undefined) {
     return own;
   }
   if (RARELY_CHANGING.has(pathname)) {
-    // Rarely changes, and a stale copy is harmless.
     return 'public, max-age=86400, stale-while-revalidate=604800';
   }
   const type = response.headers.get('content-type') ?? '';
   const isPage = type.startsWith('text/html');
   const ours = !pathname.startsWith('/api/') && !pathname.startsWith('/oauth/');
   if (isPage && ours) {
-    // Pages are personal, so a shared cache must not keep them; "no-cache"
-    // (rather than Next's "no-store") still lets the back button restore a page
-    // instantly while the browser checks for a newer one.
+    // Not "no-store": that would stop the back button restoring a page instantly.
     return 'private, no-cache';
   }
   return null;
 }
 
 /**
- * The response with the site's security headers added and, where it has one, a
- * better cache rule. Responses that set their own security headers (the
- * sign-in approval page) keep them.
+ * The response with the site's security headers added and, where it has one, a better
+ * cache rule. Anything outside the public pages and the open files is marked
+ * `noindex, nofollow` for crawlers. A response that sets its own security headers,
+ * such as the sign-in approval page, keeps them.
+ *
+ * @param request - the request the response answers
+ * @param response - the response from the app
+ * @param pageCacheRules - the cache rules by path, the app's own unless a test supplies others
+ * @returns a new response with the headers applied
  */
 export function applyResponseHeaders(
   request: Request,
   response: Response,
   pageCacheRules: Readonly<Record<string, string>> = PAGE_CACHE_RULES,
 ): Response {
-  // A redirect or an upgrade has no headers we may change, and no body to protect.
+  // Rebuilding an upgrade response would break the connection, so it passes through.
   if (response.status === 101 || response.webSocket) {
     return response;
   }
@@ -134,16 +162,10 @@ export function applyResponseHeaders(
       name === 'Cross-Origin-Opener-Policy' ? openerPolicyFor(pathname) : value,
     ]),
     ['Cross-Origin-Resource-Policy', resourcePolicyFor(pathname)],
-    // Tells the browser where the policies' `report-to csp-endpoint` reports go.
     ['Reporting-Endpoints', REPORTING_ENDPOINTS],
-    // Whatever the page itself says, tell crawlers not to index or follow it.
-    // (The files other sites are meant to fetch, such as the sitemap and
-    // robots.txt, are left alone: marking them noindex would only confuse.)
     ...(leftAlone ? [] : [NOINDEX]),
   ];
-  // Added only where the response has not set its own.
   const defaults = candidates.filter(([name]) => !present.has(name));
-  // A cache rule from here replaces whatever the response said.
   const cache = cacheControlFor(pathname, response, pageCacheRules);
   const replacing: HeaderPair[] = cache ? [['Cache-Control', cache]] : [];
   const kept: HeaderPair[] = [...present].filter(

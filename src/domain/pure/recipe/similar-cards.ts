@@ -25,9 +25,13 @@ export interface SimilarRows {
 /**
  * Turn the batch's similar-recipe rows into cards, in the stored order.
  *
- * The similar list is stored best first; the batch returns its rows in any
+ * The similar list is stored best first. The batch returns its rows in any
  * order, so they are lined up with the list. Ids in the list that have no row
  * (a recipe deleted since) are skipped, and at most `limit` cards come back.
+ *
+ * @param rows - The similar list and the rows the page batch loaded for it.
+ * @param limit - The most cards to return.
+ * @returns The cards, best match first.
  */
 export function similarCards(
   rows: Readonly<SimilarRows>,

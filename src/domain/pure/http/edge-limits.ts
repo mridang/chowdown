@@ -1,33 +1,25 @@
 /**
  * @packageDocumentation
  *
- * The first line of defence against floods and runaway scripts: Cloudflare's
- * Workers Rate Limiting bindings, checked in the Worker before the app (and so
- * before D1, Google, a model or an outbound fetch) is touched. A binding keeps
- * its counters in the Cloudflare location serving the request, with no database
- * write and no network wait, so refusing a flood costs almost nothing. It is
- * permissive and eventually consistent by design (a burst can slip a few
- * requests past, and each location counts for itself), which is what a cost
- * guard wants; the exact, durable counters that matter (the daily budgets, the
- * OAuth registration limit) stay in D1 in the app.
- *
- * Every request that is not a static file belongs to one class. Each class has
- * its own binding, whose limit and period are declared in `wrangler.jsonc` (a
- * period is 10 or 60 seconds), and says who is counted: the caller's network
- * address, or, for the signed-in API, the person (a hash of their session
- * cookie, so many people behind one office address do not share a budget).
- * Because a cookie can be made up, those classes are also counted per address
- * in one roomy overall bucket.
- *
- * The limiter runs before the edge copy of a page is looked up, so a page that
- * is cached still counts against the caller: being cheap to serve does not make
- * it free to request over and over.
- *
- * The classes every app has (pages, the API, pictures, discovery files and
- * browser reports) are here. An app with more adds its own, and says which
- * request belongs to which, in its `extras.ts`. The limiter fails open: a
- * missing binding (local development, tests) or one that throws lets the
- * request through.
+ * The first line of defense against floods and runaway scripts: Cloudflare's
+ * Workers Rate Limiting bindings, checked in the Worker before the app is touched,
+ * and so before D1, Google, a model or an outbound fetch is reached. Each binding
+ * keeps its counters in the Cloudflare location that serves the request, with no
+ * database write and no network wait, so refusing a flood costs almost nothing. The
+ * limiter is permissive and eventually consistent by design, because a burst can
+ * slip a few requests past and each location counts for itself, which suits a cost
+ * guard. The exact, durable counters that matter, such as the daily budgets and the
+ * OAuth registration limit, stay in D1 in the app. Every request that is not a
+ * static file belongs to one class, and each class has its own binding. The limit
+ * and period (10 or 60 seconds) are declared in `wrangler.jsonc`. A class says who is
+ * counted: the caller's network address, or, for the signed-in API, the person, as a
+ * hash of their session cookie, so that many people behind one office address do
+ * not share a budget. Because a cookie or a token can be made up, those classes are
+ * also counted per address in one roomy overall bucket. The limiter runs before the
+ * edge copy of a page is looked up, so a cached page still counts against the caller.
+ * The classes every app has are here, and an app adds its own in its `extras.ts`.
+ * The limiter fails open: a missing binding (local development, tests) or one that
+ * throws lets the request through.
  */
 
 import { errorMessage, logError } from '@/utils/log';
@@ -38,22 +30,28 @@ import { DISCOVERY_PATHS, STATIC_PREFIXES } from '@/domain/pure/http/site';
 /** An `Authorization: Bearer <token>` header, capturing the token. */
 const BEARER_HEADER = /^Bearer\s+(\S+)$/iu;
 
-/** One Workers Rate Limiting binding: `limit` says whether `key` may go ahead. */
+/** One Workers Rate Limiting binding. Its `limit` says whether a key can go ahead. */
 export interface RateLimitBinding {
+  /**
+   * Count one request under `key`.
+   *
+   * @param options - the key to count under
+   * @returns whether the request is under the limit
+   */
   limit(options: {
     readonly key: string;
   }): Promise<{ readonly success: boolean }>;
 }
 
-/** Who a class counts. */
+/** Who a class counts: the caller's network address, the signed-in person, or the bearer token. */
 export type Counted = 'address' | 'person' | 'token';
 
 /** How a refusal is worded, so each kind of client can read it. */
 export type RefusalStyle = 'jsonrpc' | 'oauth' | 'problem' | 'text';
 
-/** What the edge knows about a class. */
+/** What the edge knows about one class of request. */
 export interface ClassSpec {
-  /** The name of the binding (in `wrangler.jsonc`) that counts it. */
+  /** The name of the binding in `wrangler.jsonc` that counts the class. */
   readonly binding: string;
   /** Who is counted. */
   readonly counted: Counted;
@@ -68,7 +66,7 @@ export type GenericClass = 'site' | 'api' | 'cover' | 'discovery' | 'reports';
 
 /**
  * The classes every app has, with their bindings. The limits themselves are in
- * `wrangler.jsonc` (a test keeps the two in step).
+ * `wrangler.jsonc`, and a test keeps the two in step.
  */
 export const GENERIC_CLASSES: Readonly<Record<GenericClass, ClassSpec>> = {
   cover: {
@@ -103,25 +101,33 @@ export const GENERIC_CLASSES: Readonly<Record<GenericClass, ClassSpec>> = {
   },
 };
 
-/** The overall per-address bucket every request outside the static files also counts against. */
+/** The overall per-address bucket that a request counted by person or token also counts against. */
 export const OVERALL_BINDING = 'RL_ADDRESS';
 
-/** The bindings the Worker may have; absent ones are skipped. */
+/** The bindings a Worker can have, by name. Absent ones are skipped. */
 export type EdgeLimitEnv = Readonly<Record<string, unknown>>;
 
-/** The classes of an app and the rule that sorts a request into one. */
+/** The classes an app counts, and the rule that sorts a request into one. */
 export interface EdgeLimits {
   /** Every class the app counts, by name. */
   readonly classes: Readonly<Record<string, ClassSpec>>;
-  /** The class of a request, or undefined for one that is not counted at all (a static file). */
+  /**
+   * The class of a request.
+   *
+   * @param request - the request
+   * @returns the class name, or undefined for a request that is not counted at all, such as a static file
+   */
   classify(request: Request): string | undefined;
   /** The name of the cookie that carries a session, or undefined for an app with no sign-in. */
   readonly sessionCookie: string | undefined;
 }
 
 /**
- * Which of the {@link GenericClass}es a path belongs to, or undefined for a
+ * Which of the {@link GenericClass} values a path belongs to, or undefined for a
  * static file that is not counted at all.
+ *
+ * @param pathname - the path of the request
+ * @returns the generic class, or undefined
  */
 export function genericClass(pathname: string): GenericClass | undefined {
   if (STATIC_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
@@ -142,7 +148,12 @@ export function genericClass(pathname: string): GenericClass | undefined {
   return 'site';
 }
 
-/** The limits of an app that has only the {@link GENERIC_CLASSES}. */
+/**
+ * The limits of an app that has only the {@link GENERIC_CLASSES}.
+ *
+ * @param sessionCookie - the name of the session cookie, or undefined for an app with no sign-in
+ * @returns the limits
+ */
 export function genericLimits(sessionCookie: string | undefined): EdgeLimits {
   return {
     classes: GENERIC_CLASSES,
@@ -151,7 +162,13 @@ export function genericLimits(sessionCookie: string | undefined): EdgeLimits {
   };
 }
 
-/** A request's `name` cookie, if it has one. */
+/**
+ * A request's `name` cookie, if it has one.
+ *
+ * @param headers - the request's headers
+ * @param name - the cookie name
+ * @returns the cookie value, or undefined
+ */
 function cookieValue(headers: Headers, name: string): string | undefined {
   return headers
     .get('cookie')
@@ -161,7 +178,13 @@ function cookieValue(headers: Headers, name: string): string | undefined {
     ?.slice(name.length + 1);
 }
 
-/** The first 32 hex characters of the SHA-256 of `text`: a stable key that reveals nothing. */
+/**
+ * The first 32 hex characters of the SHA-256 of `text`. It is a stable key that
+ * reveals nothing about the text.
+ *
+ * @param text - the text to hash
+ * @returns the key
+ */
 async function digestKey(text: string): Promise<string> {
   const bytes = await crypto.subtle.digest(
     'SHA-256',
@@ -174,9 +197,15 @@ async function digestKey(text: string): Promise<string> {
 }
 
 /**
- * The key a class counts a request under. A person is a hash of the session
- * cookie (falling back to the address when there is none, so a caller with no
- * cookie shares the address's budget), a token is a hash of the bearer token.
+ * The key a class counts a request under. A person is a hash of the session cookie,
+ * falling back to the address when there is no cookie, so a caller with no cookie
+ * shares the address's budget. A token is a hash of the bearer token, with the same
+ * fallback. Anything else is counted by address.
+ *
+ * @param counted - who the class counts
+ * @param headers - the request's headers
+ * @param sessionCookie - the name of the session cookie
+ * @returns the key
  */
 export async function counterKey(
   counted: Counted,
@@ -201,7 +230,12 @@ export async function counterKey(
   return `a:${clientSubject(headers)}`;
 }
 
-/** Whether `value` is a usable binding. */
+/**
+ * Whether `value` is a usable binding.
+ *
+ * @param value - the value to test
+ * @returns true for a binding
+ */
 function isBinding(value: unknown): value is RateLimitBinding {
   return (
     typeof value === 'object' &&
@@ -211,7 +245,15 @@ function isBinding(value: unknown): value is RateLimitBinding {
   );
 }
 
-/** Ask a binding whether `key` may go ahead; a missing or failing binding says yes. */
+/**
+ * Ask a binding whether `key` can go ahead. A missing binding, or one that fails,
+ * says yes. That is the fail-open rule.
+ *
+ * @param env - the Worker's bindings
+ * @param binding - the name of the binding
+ * @param key - the key to count under
+ * @returns true when the request can go ahead
+ */
 async function allowed(
   env: EdgeLimitEnv,
   binding: string,
@@ -238,12 +280,16 @@ async function allowed(
 const TOO_MANY = 'Too many requests. Wait a moment and try again.';
 
 /**
- * The 429 for a caller over a class's limit, worded for its kind of client:
- * a JSON-RPC error for MCP, an OAuth error for the token and registration
- * endpoints, a problem document for the API, plain text for pages. Always with
- * `Retry-After`, and open CORS for the machine-readable ones (their callers
- * are not browsers on our own pages, and a browser client must be able to read
- * the refusal to back off).
+ * The 429 for a caller over a class's limit, worded for its kind of client. MCP gets
+ * a JSON-RPC error, the token and registration endpoints get an OAuth error, the API
+ * gets a problem document, and pages get plain text. Every refusal carries
+ * `Retry-After`. The machine-readable ones open CORS, because their callers are not
+ * browsers on our own pages, and a browser client must be able to read the refusal to
+ * back off.
+ *
+ * @param style - how the refusal is worded
+ * @param retryAfterSeconds - how long the caller is told to wait
+ * @returns the response
  */
 export function tooManyRequests(
   style: RefusalStyle,
@@ -305,10 +351,14 @@ export function tooManyRequests(
 }
 
 /**
- * The refusal to send if the request is over a limit, or null if it may go on.
- * A request is counted in its own class and, when the class counts a person or
- * a token (which a caller can make up), in the overall bucket for its address
- * as well.
+ * The refusal to send when the request is over a limit, or null when it can go on.
+ * A request is counted in its own class. When that class counts a person or a token,
+ * which a caller can make up, it is also counted in the overall bucket for its address.
+ *
+ * @param request - the request
+ * @param env - the Worker's bindings
+ * @param limits - the classes the app counts
+ * @returns the refusal, or null
  */
 export async function edgeLimitRefusal(
   request: Request,

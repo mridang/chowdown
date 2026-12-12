@@ -54,8 +54,6 @@ export function keepScreenAwake(environment: WakeLockEnvironment): () => void {
   if (!wakeLock) {
     return () => undefined;
   }
-  // The one piece of state, held in a cell shaped like a React ref: it lives
-  // outside rendering and is only ever replaced whole.
   const holding: HoldingCell = { current: { phase: 'idle' } };
 
   const acquire = (): void => {
@@ -68,13 +66,10 @@ export function keepScreenAwake(environment: WakeLockEnvironment): () => void {
       .request('screen')
       .then((sentinel) => {
         if (holding.current.phase === 'stopped') {
-          // Stopped while the request was in flight: give it straight back.
           void sentinel.release();
         } else {
           // eslint-disable-next-line functional/immutable-data -- the wake-lock state lives in a ref-shaped cell that outlives rendering and is replaced whole
           holding.current = { phase: 'held', sentinel };
-          // The browser releases it when the page is hidden. Note that, and ask
-          // again if the page is still visible (released for another reason).
           sentinel.addEventListener('release', () => {
             if (holding.current.phase !== 'stopped') {
               // eslint-disable-next-line functional/immutable-data -- the wake-lock state lives in a ref-shaped cell that outlives rendering and is replaced whole

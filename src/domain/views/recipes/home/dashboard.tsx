@@ -118,7 +118,6 @@ export function Dashboard({
   const shown = new Set([...fresh, ...favourites, ...quick].map((r) => r.id));
   const shelf = fromTheShelf(recipes, todaySeed(), shown);
   const favouriteCount = recipes.filter((r) => r.favourite).length;
-  // With no recipes and no Drive there is nothing to search or add to yet.
   const needsDrive = !drive.connected && recipes.length === 0;
 
   return (

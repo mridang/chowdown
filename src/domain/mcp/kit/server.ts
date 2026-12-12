@@ -164,8 +164,7 @@ export class McpServer<Ctx> {
     if (error instanceof RpcError) {
       return failed(id, error.code, error.message, error.data);
     }
-    // What went wrong stays in our logs: the text can carry upstream replies or
-    // database details, which should not travel on to an assistant.
+    // Errors stay in our logs: their text can carry upstream replies or database details.
     logError({ event: 'mcp.request_failed', error: errorMessage(error) });
     return failed(id, ERROR_INTERNAL, 'Something went wrong on the server.');
   }

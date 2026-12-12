@@ -4,8 +4,8 @@
  * Recipe embeddings for semantic search ("find similar", `find_recipes`, the
  * app's "what to eat?" box). We embed a compact text summary of each recipe
  * with Workers AI (bge-base-en, 768-dim), cache the vector in D1, and compare
- * with cosine similarity in the Worker — plenty fast at per-user recipe counts,
- * and no extra vector-DB infrastructure.
+ * with cosine similarity in the Worker. That is fast enough at per-user recipe
+ * counts, and it needs no extra vector database.
  */
 
 import type { ParsedRecipe } from '@/domain/pure/cooklang';
@@ -41,7 +41,13 @@ export function buildEmbeddingText(recipe: Readonly<ParsedRecipe>): string {
     .join('\n');
 }
 
-/** Embed a string with Workers AI, returning the raw vector. */
+/**
+ * Embed a string with Workers AI, returning the raw vector.
+ *
+ * @param env - Worker env, for the AI binding.
+ * @param text - The text to embed.
+ * @returns The embedding vector. Throws when the model returns none.
+ */
 export async function embedText(
   env: CloudflareEnv,
   text: string,
@@ -91,13 +97,17 @@ function cosineFrom(dot: number, squaredA: number, squaredB: number): number {
   return dot / (Math.sqrt(squaredA) * Math.sqrt(squaredB));
 }
 
-/** Cosine similarity of two equal-dimension vectors (0 when either is zero). */
+/**
+ * Cosine similarity of two equal-dimension vectors (0 when either is zero).
+ *
+ * @param a - The first vector.
+ * @param b - The second vector. Only the components both vectors share are compared.
+ * @returns A score from -1 to 1, where higher means more alike.
+ */
 export function cosineSimilarity(
   a: readonly number[],
   b: readonly number[],
 ): number {
-  // Only the components both vectors have count, so a short vector never
-  // compares against missing values.
   const n = Math.min(a.length, b.length);
   return cosineFrom(
     dotProduct(a, b, n),
@@ -127,6 +137,10 @@ export function measure(vector: readonly number[]): MeasuredVector {
  * measures each vector once instead of once per pair, which is most of the
  * work. Vectors of different dimensions fall back to the plain function, since
  * their lengths would be over different components.
+ *
+ * @param a - The first measured vector.
+ * @param b - The second measured vector.
+ * @returns The same score that {@link cosineSimilarity} gives.
  */
 export function cosineBetween(a: MeasuredVector, b: MeasuredVector): number {
   if (a.vector.length !== b.vector.length) {

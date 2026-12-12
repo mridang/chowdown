@@ -79,7 +79,6 @@ function scanStep(text: string, scan: Scan, index: number): Scan {
       current: '',
     };
   }
-  // An "and" on its own (not the end of "brand" or the start of "android").
   if (
     depth === 0 &&
     AND_WORD.test(rest) &&

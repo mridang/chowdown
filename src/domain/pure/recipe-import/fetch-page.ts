@@ -7,7 +7,7 @@
  * `http/safe-fetch.ts`, which does the fetching).
  *
  * Fetching arbitrary pages from a Worker can run into bot protection or
- * paywalls; callers treat a failure as "no server-side copy available" and
+ * paywalls. Callers treat a failure as "no server-side copy available" and
  * carry on with whatever content they already have.
  */
 
@@ -17,7 +17,7 @@ import { withoutBulkMarkup } from './html-text';
 import type { FetchFailure } from '@/domain/pure/safe-fetch';
 
 /**
- * Max characters of HTML kept, so a huge page can't blow a request up. It is
+ * Max characters of HTML kept, so a huge page cannot blow a request up. It is
  * measured after inline scripts and styles are removed (the JSON-LD is kept),
  * so it counts the page's content, not its tooling.
  */
@@ -38,7 +38,10 @@ const USER_AGENT = `${SITE_NAME.toLowerCase()}/1.0 (+${SITE_URL})`;
  */
 const MAX_PAGE_BYTES = MAX_HTML * 4;
 
-/** The media types that are a web page (or plain text); a site that does not say is given the benefit of the doubt. */
+/**
+ * The media types that are a web page (or plain text). A site that does not say
+ * is given the benefit of the doubt.
+ */
 const PAGE_TYPES: ReadonlySet<string> = new Set([
   '',
   'text/html',
@@ -54,7 +57,7 @@ export type PageFailure =
   | 'unreachable'
   | `fetch failed (${number})`;
 
-/** A page that could not be fetched, and which way it failed. */
+/** A page that the fetch did not retrieve, and the way it failed. */
 export class PageFetchError extends Error {
   override readonly name = 'PageFetchError';
 

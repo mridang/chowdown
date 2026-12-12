@@ -83,9 +83,6 @@ const importsCollection = new ApiController<UidContext>({
         return problems.badRequest('The import is not valid.', input.errors);
       }
 
-      // Counted before any work starts: every unit costs a fetch and model
-      // calls, so the size of one request's bill is decided here, not by the
-      // length of the text.
       const units = planImport(input.input);
       if (units.length === 0) {
         return problems.badRequest(
@@ -127,8 +124,6 @@ const importsCollection = new ApiController<UidContext>({
         return problems.badRequest('The cursor is not valid.');
       }
 
-      // Newest first: sort keys descend, so "after" means an older key.
-      // Summaries only: the drafts stay in D1 and are not read for a list.
       const all = await services().recipes.imports.summaries(uid);
       const slice = sliceAfter(
         all,

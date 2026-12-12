@@ -7,10 +7,10 @@
  * are plain text rules with no state.
  */
 
-/** May browse, search and view recipes. */
+/** Lets the app browse, search and view recipes. */
 export const SCOPE_READ = 'recipes:read';
 
-/** May change recipes, the user's settings and their notes (implies read). */
+/** Lets the app change recipes, the user's settings and their notes. It implies read. */
 export const SCOPE_WRITE = 'recipes:write';
 
 /** An app the user has connected, as `GET /api/users/self/connections` returns it. */
@@ -19,17 +19,17 @@ export interface ConnectedApp {
   readonly id: string;
   /** The app's name, cleaned for showing. */
   readonly name: string;
-  /** The most the app may do: the union of the scopes of its approvals. */
+  /** The most the app is allowed to do: the union of the scopes of its approvals. */
   readonly scopes: readonly string[];
-  /** How many separate installs of the app are connected (each approved on its own). */
+  /** How many separate installs of the app are connected, each approved on its own. */
   readonly installs: number;
-  /** The domain that published the app; absent for an app that registered itself without any check. */
+  /** The domain that published the app. It is absent for an app that registered itself without any check. */
   readonly domain?: string;
-  /** The picture the app publishes for itself; absent for an app that has none or is unverified. */
+  /** The picture the app publishes for itself. It is absent for an app that has none or is unverified. */
   readonly logo_uri?: string;
   /** When the person first connected the app. */
   readonly connected_at: string;
-  /** When the app last used its access; absent for an app never used. */
+  /** When the app last used its access. It is absent for an app never used. */
   readonly last_used_at?: string;
 }
 
@@ -39,7 +39,7 @@ export interface StoredConnectedApp {
   readonly grantId: string;
   /** The app's name, cleaned for showing. */
   readonly name: string;
-  /** The most the app may do: the union of the scopes of its approvals. */
+  /** The most the app is allowed to do: the union of the scopes of its approvals. */
   readonly scope: readonly string[];
   /** How many separate approvals of the app there are. */
   readonly installs: number;
@@ -88,9 +88,10 @@ export function mcpUrl(origin: string): string {
 }
 
 /**
- * What an app may do, in words: the write scope means it can change things. An
- * app connected more than once says so ("Can edit (2 installs)"): the scopes
- * shown are the widest of any install, and disconnecting ends all of them.
+ * Describes in plain words what an app is allowed to do. The write scope means
+ * it can change things. An app connected more than once says so, as in "Can edit
+ * (2 installs)". The scopes shown are the widest of any install, and disconnecting
+ * ends all of them.
  *
  * @param scopes - the scopes the app holds
  * @param installs - how many installs of the app there are

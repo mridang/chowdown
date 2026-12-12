@@ -2,16 +2,16 @@
  * @packageDocumentation
  *
  * Fetching things from other people's websites, safely. An address that came
- * from outside — a link someone pasted, an image a page points at, an address a
- * client registered — always goes through this one module, which makes three
- * promises:
+ * from outside, such as a link someone pasted, an image a page points at or an
+ * address a client registered, always goes through this one module. It makes
+ * three promises:
  *
  *   - it only talks to public web addresses ({@link isPublicWebUrl}), and
  *     checks again at every redirect, so a public site cannot bounce us to a
- *     port, an IP address or an internal name;
+ *     port, an IP address or an internal name.
  *   - it never holds more than the caller's byte limit, however the other side
- *     behaves (a declared length is believed only as far as it is checked, a
- *     body that runs on is cut off and the connection dropped);
+ *     behaves. A declared length is believed only as far as it is checked, and
+ *     a body that runs on is cut off and the connection dropped.
  *   - it only accepts the kind of content the caller asked for, and gives up
  *     after the caller's time limit, the whole exchange included.
  *
@@ -25,12 +25,12 @@ const IS_PUBLIC_WEB_URL_PATTERN_2 = /^[\d.]+$/u;
 
 /**
  * Who we say we are when the caller names nobody. A caller passes its own
- * `userAgent` (its site name and a contact address) so an operator who sees us
- * in their logs can find out what we are; this is only the fallback.
+ * `userAgent`, with its site name and a contact address, so an operator who sees
+ * us in their logs can find out what we are. This is only the fallback.
  */
 const DEFAULT_USER_AGENT = 'safe-fetch';
 
-/** The longest address we will follow; real links are far shorter. */
+/** The longest address we will follow. Real links are far shorter. */
 const MAX_URL_LENGTH = 2048;
 
 /** Name endings that are not on the public web (private networks, reserved names). */
@@ -40,9 +40,12 @@ const NOT_PUBLIC =
 /**
  * Whether an address is a public web address we are willing to fetch: http or
  * https on the usual ports, with a real hostname. Not an IP address (of any
- * kind), not `localhost`, not an internal or reserved name, no login in the
- * address. This keeps the fetcher from being aimed at anything inside a
- * network.
+ * kind), not `localhost`, not an internal or reserved name, and no login in the
+ * address. This keeps the fetcher from being aimed at anything inside a network.
+ * A trailing dot on the name is ignored, so `localhost.` counts as `localhost`.
+ *
+ * @param value - the address to check
+ * @returns true when the address is a public web address
  */
 export function isPublicWebUrl(value: string): boolean {
   if (value.length > MAX_URL_LENGTH) {
@@ -61,7 +64,6 @@ export function isPublicWebUrl(value: string): boolean {
   if (url.username || url.password) {
     return false;
   }
-  // `localhost.` is the same host as `localhost`.
   const host = url.hostname
     .toLowerCase()
     .replace(IS_PUBLIC_WEB_URL_PATTERN, '');
@@ -73,14 +75,17 @@ export function isPublicWebUrl(value: string): boolean {
   );
 }
 
-/** Cloudflare's hint to keep the fetched original at the edge (ignored by other runtimes). */
+/** Cloudflare's hint to keep the fetched original at the edge. Other runtimes ignore it. */
 export type EdgeCacheHint = {
+  /** Whether to cache the response whatever its headers say. */
   readonly cacheEverything: boolean;
+  /** How long to keep the response at the edge, in seconds. */
   readonly cacheTtl: number;
 };
 
 /** Request options plus Cloudflare's `cf` extension, which other runtimes ignore. */
 export type SafeRequestInit = RequestInit & {
+  /** The edge cache hint, read by Cloudflare only. */
   readonly cf?: EdgeCacheHint;
 };
 
@@ -114,14 +119,14 @@ export interface CappedFetchOptions {
   /**
    * What to do with a body longer than `maxBytes`: refuse it (the default), or
    * keep its first `maxBytes` bytes. Truncating suits a page whose useful part
-   * comes early; a photo cut short is useless.
+   * comes early. A photo cut short is useless.
    */
   readonly overflow?: 'reject' | 'truncate';
   /** Keep the original at the edge (Cloudflare only). */
   readonly edgeCache?: EdgeCacheHint;
-  /** How to introduce ourselves to the site; a neutral default when left out. */
+  /** How to introduce ourselves to the site. A neutral default is used when left out. */
   readonly userAgent?: string;
-  /** The function that fetches; the real `fetch` when left out. */
+  /** The function that fetches. The real `fetch` is used when left out. */
   readonly fetcher?: SafeFetcher;
   /** The method to send (`GET` when left out). */
   readonly method?: string;
@@ -131,7 +136,13 @@ export interface CappedFetchOptions {
   readonly body?: BodyInit;
 }
 
-/** Why a fetch gave nothing. */
+/**
+ * Why a fetch gave nothing. `blocked` means the address is not a public web
+ * address, `unreachable` is a network failure, `timeout` means the time limit
+ * passed, `redirects` means too many hops or a bad redirect, `type` means the
+ * content is not the kind asked for, `too-large` means the body is over the
+ * limit, and `status` is a non-success HTTP status.
+ */
 export type FetchFailure =
   | { readonly reason: 'blocked' }
   | { readonly reason: 'unreachable' }
@@ -156,13 +167,18 @@ export type CappedFetchResult =
     }
   | ({ readonly ok: false } & FetchFailure);
 
-/** How many separate pieces a body may arrive in (a body dribbled byte by byte is turned away). */
+/** How many separate pieces a body can arrive in. A body dribbled in byte by byte is turned away. */
 const MAX_CHUNKS = 4096;
 
 /** The statuses that point somewhere else. */
 const REDIRECTS: ReadonlySet<number> = new Set([301, 302, 303, 307, 308]);
 
-/** A refusal. */
+/**
+ * Build a failed fetch result from its reason.
+ *
+ * @param failure - why the fetch gave nothing
+ * @returns the failed result
+ */
 function refuse(failure: FetchFailure): CappedFetchResult {
   return { ok: false, ...failure };
 }
@@ -182,14 +198,22 @@ function mediaTypeOf(response: Response): string {
 
 /** What reading a body gave. */
 interface Drained {
+  /** The pieces read, in order. */
   readonly chunks: readonly Uint8Array[];
+  /** Whether the body ran past the limit and was cut off. */
   readonly truncated: boolean;
 }
 
 /**
  * Read pieces until the body ends or `remaining` bytes are used up. On running
- * over, the connection is dropped (the reader cancelled) and what fits is kept
+ * over, the connection is dropped (the reader canceled) and what fits is kept
  * when `overflow` is `truncate`.
+ *
+ * @param reader - the reader of the response body
+ * @param remaining - the bytes still allowed
+ * @param overflow - what to do with a body longer than the limit
+ * @param chunks - the pieces read so far
+ * @returns the pieces read and whether the body was truncated
  */
 async function drain(
   reader: ReadableStreamDefaultReader<Uint8Array>,
@@ -217,7 +241,14 @@ async function drain(
   ]);
 }
 
-/** Whether the site says, before sending the body, that it is longer than `maxBytes`. */
+/**
+ * Whether the site says, before sending the body, that it is longer than
+ * `maxBytes`.
+ *
+ * @param response - the response, with its headers
+ * @param maxBytes - the most bytes allowed
+ * @returns true when the declared length is over the limit
+ */
 function declaredTooLarge(response: Response, maxBytes: number): boolean {
   const declared = response.headers.get('content-length');
   return declared !== null && Number(declared) > maxBytes;
@@ -238,7 +269,16 @@ interface Plan {
   readonly signal: AbortSignal;
 }
 
-/** Fetch one address, following redirects (checking each) while hops remain. */
+/**
+ * Fetch one address, following redirects while hops remain. Redirects are
+ * followed here, one at a time, so that every address the fetch ends up at has
+ * been checked.
+ *
+ * @param url - the address to fetch
+ * @param plan - the options and the abort signal for the whole fetch
+ * @param hopsLeft - how many more redirects can still be followed
+ * @returns the fetched body, or the reason there is none
+ */
 async function fetchHop(
   url: string,
   plan: Plan,
@@ -257,8 +297,6 @@ async function fetchHop(
       'User-Agent': options.userAgent ?? DEFAULT_USER_AGENT,
     },
     body: options.body,
-    // Redirects are followed here, one at a time, so that every address we
-    // end up at has been checked.
     redirect: 'manual',
     signal,
     cf: options.edgeCache,

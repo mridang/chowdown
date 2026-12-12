@@ -2,9 +2,10 @@
  * @packageDocumentation
  *
  * What the site calls itself and where it lives, in one place for the page
- * metadata, the structured data and outbound fetches (see `http/safe-fetch.ts`).
- * The first four constants are in every app; the structured-data ones (category,
- * requirements, features) are each app's own value; the rest are this app's own.
+ * metadata, the structured data and outbound fetches (see `safe-fetch.ts`).
+ * The first four constants are the same in every app. The structured-data ones
+ * (category, requirements and features) are each app's own value. The rest
+ * belong to this app.
  */
 
 /** The name of the site, as it appears in titles and structured data. */

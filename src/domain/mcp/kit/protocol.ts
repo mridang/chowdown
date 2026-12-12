@@ -334,12 +334,7 @@ export function parseMessage(raw: unknown): ParsedMessage {
     ...('id' in raw ? { id } : {}),
     ...(isPlainObject(params) ? { params } : {}),
   };
-  // A `notifications/*` method that carries an id is still treated as a
-  // notification (answered 202, no body). JSON-RPC would call it a request, but
-  // answering it with an error would only trip clients that stamp every message
-  // with a counter, and none waits for a reply to a notification, so being
-  // lenient costs nothing. Only the newest revision forbids the id outright, and
-  // being liberal in what we accept is allowed there.
+  // A notification with an id is still answered 202: no client waits for a reply to one.
   if (isNotification(message)) {
     return { kind: 'notification', message };
   }
@@ -421,8 +416,6 @@ export function checkRequestHeaders(
     return malformed(`_meta["${META_VERSION}"] must be a string.`, id);
   }
   if (!SUPPORTED_VERSIONS.includes(fromBody)) {
-    // A header that names another version is the more basic fault: the two
-    // places must agree before it matters whether we speak what they say.
     return fromHeader !== undefined && fromHeader !== fromBody
       ? mismatch(
           `Header mismatch: MCP-Protocol-Version is "${fromHeader}" but the body says "${fromBody}".`,
@@ -561,7 +554,7 @@ export function isAllowedOrigin(
   }
   const host = url.hostname.toLowerCase();
   if (url.origin !== origin) {
-    return false; // an origin has no path
+    return false;
   }
   if (['localhost', '127.0.0.1', '[::1]'].includes(host)) {
     return true;

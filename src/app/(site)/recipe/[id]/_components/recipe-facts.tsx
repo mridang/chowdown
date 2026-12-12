@@ -52,8 +52,6 @@ export function buildFacts({
   const methods = tags['method'] ?? [];
   const diet = tags['diet'] ?? [];
 
-  // One slot per possible fact, in display order; a fact the recipe lacks is
-  // `undefined` and filtered out below.
   const slots: readonly (FactItem | undefined)[] = [
     minutes === undefined
       ? undefined

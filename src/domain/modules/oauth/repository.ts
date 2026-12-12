@@ -8,7 +8,7 @@
  * port.
  */
 
-import { and, desc, eq, lt, notInArray, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, lt, notInArray, sql } from 'drizzle-orm';
 
 import { D1RateLimitStore } from '@/lib/cloudflare/database/rate-limits';
 import { RateLimiter } from '@/utils/limit';
@@ -82,8 +82,8 @@ export class ConnectionRepository {
    * @returns the connected apps
    */
   async listConnectedApps(userId: number): Promise<readonly ConnectedApp[]> {
-    const owner = await this.owners.authUserIdOf(userId);
-    if (owner === undefined) {
+    const owners = await this.owners.authUserIdsOf(userId);
+    if (owners.length === 0) {
       return [];
     }
     const rows = await this.db
@@ -94,7 +94,7 @@ export class ConnectionRepository {
       })
       .from(oauthConsent)
       .leftJoin(oauthClient, eq(oauthClient.clientId, oauthConsent.clientId))
-      .where(eq(oauthConsent.userId, owner))
+      .where(inArray(oauthConsent.userId, owners))
       .orderBy(desc(oauthConsent.createdAt));
     if (rows.length === 0) {
       return [];
@@ -105,7 +105,7 @@ export class ConnectionRepository {
         lastIssued: sql<number | null>`max(${oauthAccessToken.createdAt})`,
       })
       .from(oauthAccessToken)
-      .where(eq(oauthAccessToken.userId, owner))
+      .where(inArray(oauthAccessToken.userId, owners))
       .groupBy(oauthAccessToken.clientId);
     const lastIssuedOf = new Map(
       issued.map((row) => [row.clientId, row.lastIssued] as const),
@@ -168,8 +168,8 @@ export class ConnectionRepository {
    * @returns true when the person has connected an app published with that picture
    */
   async userHasConnectedLogo(userId: number, url: string): Promise<boolean> {
-    const owner = await this.owners.authUserIdOf(userId);
-    if (owner === undefined) {
+    const owners = await this.owners.authUserIdsOf(userId);
+    if (owners.length === 0) {
       return false;
     }
     const row = await this.db
@@ -178,7 +178,7 @@ export class ConnectionRepository {
       .innerJoin(oauthClient, eq(oauthClient.clientId, oauthConsent.clientId))
       .where(
         and(
-          eq(oauthConsent.userId, owner),
+          inArray(oauthConsent.userId, owners),
           sql`${oauthConsent.clientId} LIKE 'https://%'`,
           eq(oauthClient.icon, url),
         ),
@@ -200,8 +200,8 @@ export class ConnectionRepository {
     userId: number,
     consentId: string,
   ): Promise<boolean> {
-    const owner = await this.owners.authUserIdOf(userId);
-    if (owner === undefined) {
+    const owners = await this.owners.authUserIdsOf(userId);
+    if (owners.length === 0) {
       return false;
     }
     const [target] = await this.db
@@ -211,7 +211,10 @@ export class ConnectionRepository {
       })
       .from(oauthConsent)
       .where(
-        and(eq(oauthConsent.id, consentId), eq(oauthConsent.userId, owner)),
+        and(
+          eq(oauthConsent.id, consentId),
+          inArray(oauthConsent.userId, owners),
+        ),
       )
       .limit(1);
     if (!target?.userId) {

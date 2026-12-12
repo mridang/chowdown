@@ -4,7 +4,7 @@
  * The "similar recipes" maths: reading stored vectors and lists, ranking
  * recipes by cosine similarity, and keeping each recipe's stored list of its
  * nearest neighbours up to date as recipes are added, changed and removed. It
- * works on plain embedding rows; the search module reads and writes them.
+ * works on plain embedding rows. The search module reads and writes them.
  */
 
 import {
@@ -35,8 +35,11 @@ export interface SimilarRecipe {
 }
 
 /**
- * Read a stored vector back from its JSON text. Anything that isn't a list of
- * numbers reads as an empty vector (which is similar to nothing).
+ * Read a stored vector back from its JSON text. Anything that is not a list of
+ * numbers reads as an empty vector, which is similar to nothing.
+ *
+ * @param json - The vector as stored.
+ * @returns The numbers in the vector, or an empty list.
  */
 export function parseVector(json: string): readonly number[] {
   const value: unknown = JSON.parse(json);
@@ -61,9 +64,14 @@ function bestOf(
 
 /**
  * Rank cached embeddings by cosine similarity to one recipe's own embedding,
- * entirely from D1 — no Drive and no model call, so the recipe page stays fast.
- * Returns `[]` when the seed recipe has no cached embedding yet (it appears once
- * the embeddings are built by a search/suggest pass).
+ * entirely from D1. There is no Drive and no model call, so the recipe page stays
+ * fast. Returns `[]` when the seed recipe has no cached embedding yet. One
+ * appears once a search or suggest pass builds the embeddings.
+ *
+ * @param rows - The cached embedding rows.
+ * @param selfId - The Drive id of the seed recipe.
+ * @param n - How many similar recipes to return.
+ * @returns The most similar recipes, best first.
  */
 export function similarFromRows(
   rows: readonly EmbeddingRecord[],
@@ -117,7 +125,7 @@ function nearestTo(
   );
 }
 
-/** Whether a row's stored list is shorter than it should be, so was never worked out (or not fully). */
+/** Whether a row's stored list is shorter than it is meant to be, so it was never worked out (or not fully). */
 function hasShortList(row: Prepared, rowCount: number, n: number): boolean {
   return row.stored.length < Math.min(n, rowCount - 1);
 }
@@ -125,7 +133,7 @@ function hasShortList(row: Prepared, rowCount: number, n: number): boolean {
 /**
  * Whether a row's stored list can no longer be trusted as "the best `n` of the
  * others" and must be worked out from scratch: the row itself changed, or its
- * list names a recipe that is gone or changed (a changed recipe may no longer
+ * list names a recipe that is gone or changed (a changed recipe can no longer
  * rank where it did).
  */
 function needsFullRecompute(
@@ -154,6 +162,11 @@ function needsFullRecompute(
  * changed too, which keeps the lists healing themselves. Vectors are parsed and
  * measured once. With every id in `changedIds` this is the full all-pairs
  * sweep.
+ *
+ * @param rows - Every cached embedding row.
+ * @param changedIds - The ids whose embeddings were added or changed.
+ * @param n - How many similar recipes each list keeps.
+ * @returns The new list for each row that needs one.
  */
 export function updateSimilarLists(
   rows: readonly EmbeddingRecord[],
@@ -163,7 +176,6 @@ export function updateSimilarLists(
   const prepared: readonly Prepared[] = rows.map((r) => ({
     id: r.drive_file_id,
     title: r.title,
-    // Measured once here, not once per pair.
     vector: measure(parseVector(r.vector)),
     stored: parseSimilar(r.similar),
   }));
@@ -188,15 +200,18 @@ export function updateSimilarLists(
       if (changedRows.length === 0) {
         return [];
       }
-      // Its stored entries are all unchanged rows (checked above): the best
-      // `n` of those and the changed rows is the best `n` of everything.
       const kept = row.stored.flatMap((entry) => byId.get(entry.id) ?? []);
       return [[row.id, nearestTo(row, [...kept, ...changedRows], n)]];
     }),
   );
 }
 
-/** Serialise a similar list for the `embeddings.similar` column. */
+/**
+ * Serialise a similar list for the `embeddings.similar` column.
+ *
+ * @param list - The similar recipes, best first.
+ * @returns The JSON text to store.
+ */
 export function serializeSimilar(list: readonly SimilarRecipe[]): string {
   return JSON.stringify(list);
 }
@@ -217,6 +232,9 @@ function isSimilarRecipe(value: unknown): value is SimilarRecipe {
 /**
  * Read a stored similar list back. Tolerates a missing value or malformed JSON
  * (returns `[]`) so a bad row can never break a recipe page.
+ *
+ * @param json - The stored list, or `null` when none is stored.
+ * @returns The similar recipes in their stored order.
  */
 export function parseSimilar(
   json: string | null | undefined,
@@ -233,9 +251,16 @@ export function parseSimilar(
 }
 
 /**
- * Rank files by cosine similarity to a query vector; return the top `n` files.
+ * Rank files by cosine similarity to a query vector. Return the top `n` files.
  * Only rows whose file is still in `files` compete, so a stale row for a file
  * that has gone cannot take one of the `n` places.
+ *
+ * @param rows - The cached embedding rows.
+ * @param queryVector - The vector to compare against.
+ * @param files - The files that still exist.
+ * @param n - How many files to return.
+ * @param excludeFileId - A file to leave out, such as the one being searched from.
+ * @returns The most similar files, best first.
  */
 export function topSimilar<File extends { readonly id: string }>(
   rows: readonly EmbeddingRecord[],

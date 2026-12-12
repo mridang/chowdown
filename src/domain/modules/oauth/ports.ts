@@ -20,10 +20,10 @@ export interface ToolScopes {
 /** Finds the sign-in user that an app user signs in as. */
 export interface ConnectionOwners {
   /**
-   * The id Better Auth gave the person, which every OAuth row carries as its
-   * `user_id`, or undefined when the person has never signed in.
+   * The ids Better Auth gave the person, which every OAuth row carries as its
+   * `user_id`. Empty when the person has never signed in.
    *
    * @param appUserId - the app's own user id
    */
-  authUserIdOf(appUserId: number): Promise<string | undefined>;
+  authUserIdsOf(appUserId: number): Promise<readonly string[]>;
 }

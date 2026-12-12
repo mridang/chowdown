@@ -27,7 +27,6 @@ function TimerEntry({
 }: Readonly<{ timer: StepTimer; timers: StepTimers }>): ReactElement {
   const view = describeTimer(timer, timer.label, timers.now);
   const step = timer.step + 1;
-  // Done: the main button runs the timer again from the top.
   const main = (() => {
     if (view.state === 'running') {
       return () => timers.pause(timer.id);

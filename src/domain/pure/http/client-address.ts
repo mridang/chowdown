@@ -1,23 +1,26 @@
 /**
  * @packageDocumentation
  *
- * Who a request comes from, as a rate-limit subject. Behind Cloudflare the
- * caller's address is in `CF-Connecting-IP`. An IPv6 address is reduced to its
- * /64 prefix, because one home or office network is handed a whole /64 and a
- * caller could otherwise rotate through 2^64 addresses to get a fresh counter
- * on every request.
+ * Who a request comes from, as a rate-limit subject. Behind Cloudflare the caller's
+ * address is in `CF-Connecting-IP`. An IPv6 address is reduced to its /64 prefix,
+ * because one home or office network is handed a whole /64. Without the reduction,
+ * a caller can rotate through 2^64 addresses and get a fresh counter on every
+ * request.
  */
 
 /** One group of an IPv6 address: one to four hex digits. */
 const IPV6_GROUP = /^[0-9a-f]{1,4}$/u;
 
-/** The subject used when no header names a caller (local development). */
+/** The subject used when no header names a caller. Local development sends no such header. */
 export const UNKNOWN_ADDRESS = 'unknown';
 
 /**
- * Expand an IPv6 address into its eight 16-bit groups, or undefined if it is not
- * one. Handles `::` compression and an embedded IPv4 tail; a zone id (`%eth0`)
- * is ignored.
+ * Expand an IPv6 address into its eight 16-bit groups, or undefined when the text is
+ * not one. It understands `::` compression and an embedded IPv4 tail. It ignores a
+ * zone id such as `%eth0`.
+ *
+ * @param address - the address text
+ * @returns the eight groups, or undefined
  */
 function ipv6Groups(address: string): readonly number[] | undefined {
   const bare = address.split('%', 1)[0]?.toLowerCase() ?? '';
@@ -73,9 +76,12 @@ function ipv6Groups(address: string): readonly number[] | undefined {
 }
 
 /**
- * The part of an address that identifies one network for rate-limiting: an
- * IPv4 address as it is, an IPv6 address as its /64 prefix (`2001:db8:1:2::/64`),
- * anything else unchanged.
+ * The part of an address that identifies one network for rate limiting. An IPv4
+ * address is returned as it is. An IPv6 address is reduced to its /64 prefix, such
+ * as `2001:db8:1:2::/64`. Anything else is returned unchanged.
+ *
+ * @param address - the address text
+ * @returns the subject for rate limiting
  */
 export function addressSubject(address: string): string {
   const groups = ipv6Groups(address);
@@ -88,9 +94,12 @@ export function addressSubject(address: string): string {
 }
 
 /**
- * The rate-limit subject of a request's caller: Cloudflare's connecting
- * address, else the first hop of `X-Forwarded-For`, else {@link UNKNOWN_ADDRESS},
- * with IPv6 reduced to its /64 (see {@link addressSubject}).
+ * The rate-limit subject of a request's caller: Cloudflare's connecting address,
+ * else the first hop of `X-Forwarded-For`, else {@link UNKNOWN_ADDRESS}. An IPv6
+ * address is reduced to its /64 (see {@link addressSubject}).
+ *
+ * @param headers - the request's headers
+ * @returns the subject
  */
 export function clientSubject(headers: Headers): string {
   const cloudflare = headers.get('cf-connecting-ip')?.trim();

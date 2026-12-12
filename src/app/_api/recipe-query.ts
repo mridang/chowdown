@@ -46,7 +46,6 @@ export function parseSort(raw: string | null): SortOrder | undefined {
 
 /** The API's query parameters, translated to the filter engine's. */
 export function toFilterParams(query: URLSearchParams): SearchParams {
-  // Later occurrences of a key win, as with plain assignment.
   return Object.fromEntries(
     [...query.entries()].flatMap(([key, value]): [string, string][] => {
       if (key === 'q') {
@@ -58,7 +57,6 @@ export function toFilterParams(query: URLSearchParams): SearchParams {
       if (key === 'favourite') {
         return [['fav', value === 'true' ? '1' : '0']];
       }
-      // Facets (protein, cuisine, …) pass through under their own names.
       return PAGING_KEYS.has(key) ? [] : [[key, value]];
     }),
   );
@@ -101,9 +99,6 @@ export function positionOf(
 export function comparePositions(
   order: SortOrder,
 ): (a: CursorPosition, b: CursorPosition) => number {
-  // Titles order the way a person would alphabetise them (accents and case
-  // ignored, numbers by value); timestamps are ISO strings, which already
-  // order correctly as plain text. Ties fall to the id so order stays stable.
   const compareKeys = order.field === 'title' ? compareText : compareCodeUnits;
   return (a, b) => {
     const byKey = compareKeys(a.key, b.key);

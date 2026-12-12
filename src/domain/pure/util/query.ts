@@ -11,7 +11,15 @@ const URL_PARTS = /^([^?#]*)(\?[^#]*)?(#.*)?$/u;
 /** One `name=value` pair of a query string. */
 type Entry = readonly [string, string];
 
-/** The entries with `key` set to `value`: replacing the first one in place, dropping repeats, or appending when absent. */
+/**
+ * The entries with `key` set to `value`. The first existing entry is replaced in
+ * place, repeats are dropped, and a new entry goes on the end.
+ *
+ * @param entries - the entries to change
+ * @param key - the parameter name
+ * @param value - the new value
+ * @returns the changed entries
+ */
 function setEntry(
   entries: readonly Entry[],
   key: string,
@@ -31,7 +39,11 @@ function setEntry(
 /**
  * A query string (`?a=1`, or empty when there is nothing) built from `search`
  * with each of `params` set, the way `URLSearchParams.set` would: an existing
- * parameter keeps its place and loses its repeats, a new one goes on the end.
+ * parameter keeps its place and loses its repeats, and a new one goes on the end.
+ *
+ * @param search - the existing query string, with or without its leading `?`
+ * @param params - the parameters to set
+ * @returns the query string
  */
 export function setSearchParams(
   search: string,
@@ -51,6 +63,10 @@ export function setSearchParams(
  * `uri` with the given query parameters set (see {@link setSearchParams}),
  * keeping its path, any other query it already has, and its fragment. Works
  * for app-scheme addresses such as `app://callback` too.
+ *
+ * @param uri - the address to change
+ * @param params - the parameters to set
+ * @returns the changed address
  */
 export function withQueryParams(
   uri: string,

@@ -163,8 +163,8 @@ class RequestServices implements Services {
 
   get connections(): ConnectionRepository {
     const owners: ConnectionOwners = {
-      authUserIdOf: async (appUserId) =>
-        this.identity.users.authUserIdOf(appUserId),
+      authUserIdsOf: async (appUserId) =>
+        this.identity.users.authUserIdsOf(appUserId),
     };
     return new ConnectionRepository(getDatabase(), owners);
   }

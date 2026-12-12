@@ -15,7 +15,6 @@ export interface ClockEnvironment {
 
 /** The real browser's scheduling and visibility. */
 const BROWSER: ClockEnvironment = {
-  // The browser hands back a number; Number() also gives one under the Node typing.
   setInterval: (callback, ms) => Number(globalThis.setInterval(callback, ms)),
   clearInterval: (handle) => {
     globalThis.clearInterval(handle);

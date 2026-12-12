@@ -48,16 +48,12 @@ export default async function Home({
 }>): Promise<ReactElement> {
   const user = await getShellUser();
   if (user) {
-    // The dashboard reads the person's recipes, so it streams in behind a
-    // placeholder. The landing page below needs no data and must be in the
-    // first HTML as it is.
     return (
       <Suspense fallback={<PageSkeleton />}>
         <SignedInHome user={user} />
       </Suspense>
     );
   }
-  // `?error=auth` is where a failed Google sign-in lands.
   const params = await searchParams;
   const signInFailed = params['error'] === 'auth';
   return <HomeLanding signInFailed={signInFailed} />;

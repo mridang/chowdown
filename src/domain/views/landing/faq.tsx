@@ -46,7 +46,6 @@ export function Faq(): ReactElement {
         </div>
         <Accordion className="border-t border-line">
           {FAQ.map(({ question, answer }) => (
-            // One shared name makes the items exclusive: opening one closes the rest.
             <AccordionItem key={question} name="faq">
               <AccordionTrigger className="py-1 text-lg font-semibold">
                 {question}

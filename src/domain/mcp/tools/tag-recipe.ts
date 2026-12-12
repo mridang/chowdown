@@ -76,7 +76,6 @@ export class TagRecipeTool extends McpTool<
             original,
             file.name,
           );
-          // Also backfill a missing cover from the recipe's source page.
           const updated = await services.addCover(tagged);
           return tags.length === 0 && updated === original
             ? {

@@ -2,7 +2,7 @@
  * @packageDocumentation
  *
  * The one rule that makes a session revocable. A signature and an expiry only
- * prove a session was issued by us once; the epoch ties it to the person's row,
+ * prove a session was issued by us once. The epoch ties it to the person's row,
  * so "sign out everywhere" can end every session at a stroke. It is a plain
  * comparison with no state, shared by the page workflows.
  */

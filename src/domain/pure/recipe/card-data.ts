@@ -24,7 +24,7 @@ import type { DifficultyLevel, Tone } from '@/domain/pure/recipe/card-style';
 export interface CardRecipe {
   readonly id: string;
   readonly title: string;
-  /** The site it was saved from, e.g. `seriouseats.com`; empty if typed in. */
+  /** The site it was saved from, e.g. `seriouseats.com`. Empty if typed in. */
   readonly site: string;
   /** Total time, when the recipe says. */
   readonly minutes?: number;
@@ -40,18 +40,25 @@ export interface CardRecipe {
   readonly method: readonly string[];
   readonly keywords: readonly string[];
   readonly favourite: boolean;
-  /** When it was added to the collection, as an ISO time; absent when not known. */
+  /** When it was added to the collection, as an ISO time. Absent when not known. */
   readonly added?: string;
   /** A stub the assistant or user jotted down but never curated (shown as an "idea"). */
   readonly uncurated?: boolean;
   readonly tone: Tone;
-  /** A cover photo address; without one the card shows a colour tile. */
+  /** A cover photo address. Without one the card shows a colour tile. */
   readonly cover?: string;
   /** The recipe's Cooklang source, for pages that show it. */
   readonly cooklang?: string;
 }
 
-/** A cached row as a card, with the heart state the caller already knows. */
+/**
+ * A cached row as a card, with the heart state the caller already knows.
+ *
+ * @param row - The cached recipe row: its Drive id, name, Cooklang source and optional tags and open time.
+ * @param favourite - Whether the user has hearted the recipe.
+ * @param options - `withSource` keeps the Cooklang source on the card, for pages that show it.
+ * @returns The card view of the recipe.
+ */
 export function toCardRecipe(
   row: Readonly<{
     drive_file_id: string;
@@ -71,8 +78,6 @@ export function toCardRecipe(
   const url = sourceUrlOf(row.source);
   return {
     id: row.drive_file_id,
-    // A recipe with no title of its own is named after its file, minus the
-    // `.cook` and `[uncurated]` bits.
     title: cleanTitle(recipeDisplayName(parsed.title || row.name)),
     site: (url && domainOf(url)) || '',
     minutes: minutesOf(meta('time')),

@@ -11,7 +11,11 @@
 /**
  * The value `table` lists for `key`, or `undefined` when it does not list it
  * itself. Names that only exist because every object inherits them
- * (`constructor`, `toString`, `__proto__`…) count as not listed.
+ * (`constructor`, `toString`, `__proto__` and so on) count as not listed.
+ *
+ * @param table - the lookup table
+ * @param key - the word to look up
+ * @returns the listed value, or undefined
  */
 export function own<Value>(
   table: Readonly<Record<string, Value>>,

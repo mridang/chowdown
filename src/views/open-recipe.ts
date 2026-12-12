@@ -77,8 +77,6 @@ export async function openRecipe(
   const prompt = openRecipePrompt(recipe.id);
   if (prompt !== undefined && (await host.sendFollowUp(prompt))) {
     dispatch({ type: 'asked-assistant', title: recipe.title });
-    // The answer appears in the conversation, so leave the expanded layout
-    // that would be covering it.
     if (host.expanded) {
       await host.collapse();
     }

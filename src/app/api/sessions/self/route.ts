@@ -51,7 +51,6 @@ async function signOutCookies(request: Request): Promise<Headers> {
     });
     return new SignInFlow().cookieHeaders(answer.headers);
   } catch {
-    // Nobody was signed in, so there is no session to end.
     return new Headers();
   }
 }

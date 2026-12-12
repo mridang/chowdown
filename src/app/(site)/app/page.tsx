@@ -71,7 +71,6 @@ export default async function AppPage({
     drive,
   } = await services().workflows.loadCollection.run();
   const params = await searchParams;
-  // `?drive=denied|error` is where a failed attempt to connect Drive lands.
   const attempt = driveAttemptOf(params['drive']);
   const hearted = new Set(favouriteIds);
   const recipes = rows.map((row) =>
@@ -88,7 +87,6 @@ export default async function AppPage({
   );
   const shown = found.slice(0, query.limit);
   const chips = activeFilters(query);
-  // Counted from the recipes that still exist, in case a favourite outlived its file.
   const serverFavourites = recipes.filter((r) => r.favourite).map((r) => r.id);
 
   const emptyNotice = drive.connected ? (
@@ -109,7 +107,6 @@ export default async function AppPage({
     <>
       <PageHeader eyebrow="Your collection" title="Recipes">
         <form action="/app" role="search" className="mt-6 max-w-2xl">
-          {/* Searching keeps the filters and order already chosen. */}
           {query.favourites ? (
             <input type="hidden" name="fav" value="1" />
           ) : null}

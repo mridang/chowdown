@@ -36,7 +36,6 @@ export function WindowFrame({
       )}
     >
       <div className="flex items-center gap-1.5 border-b border-line bg-sand px-4 py-2.5">
-        {/* The three dots of a window's title bar. */}
         {DOTS.map((dot) => (
           <span key={dot} className="size-2.5 rounded-full bg-ink/20" />
         ))}

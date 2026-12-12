@@ -1,11 +1,11 @@
 /**
  * @packageDocumentation
  *
- * Reading JSON request bodies for the REST API: checks the media type (415 if
- * it's wrong), the size (413 if it's over the route's limit, checked while the
- * body streams in, so a huge upload is never held in memory) and the syntax
- * (400 if it isn't JSON), so each route can assume a parsed value and focus on
- * validating its fields.
+ * Reading JSON request bodies for the REST API. It checks the media type (415 when it
+ * is wrong), the size (413 when it is over the route's limit, checked while the body
+ * streams in, so a huge upload is never held in memory) and the syntax (400 when it is
+ * not JSON). Each route can then assume a parsed value and focus on validating its
+ * fields.
  */
 
 import { isObject } from '@/domain/pure/util/json';
@@ -15,13 +15,17 @@ import { readJsonBody } from '@/domain/pure/http/api/body';
 import { problem, problems } from '@/domain/pure/http/api/problem';
 
 /**
- * The largest JSON body a route accepts unless it asks for more. Generous for
- * anything the app sends and small enough that a hostile upload costs next to
- * nothing.
+ * The largest JSON body a route accepts unless it asks for more. It is generous for
+ * anything the app sends and small enough that a hostile upload costs next to nothing.
  */
 const DEFAULT_MAX_BODY_BYTES = 256 * 1024;
 
-/** The 413 problem for a body over `maxBytes`. */
+/**
+ * The 413 problem for a body over `maxBytes`.
+ *
+ * @param maxBytes - the limit that was passed
+ * @returns the response
+ */
 function tooLarge(maxBytes: number): Response {
   return problem(
     413,
@@ -37,9 +41,14 @@ export type Body =
   | { readonly ok: false; readonly response: Response };
 
 /**
- * Read the request body as JSON. `mediaTypes` lists the acceptable
- * `Content-Type`s; `application/json` is always acceptable. A body over
+ * Read the request body as JSON. `application/json` is always accepted, and
+ * `mediaTypes` lists any others. Parameters such as `charset` are ignored. A body over
  * `maxBytes` (256 KiB unless the route says otherwise) is refused with 413.
+ *
+ * @param request - the request
+ * @param mediaTypes - media types accepted in addition to `application/json`
+ * @param maxBytes - the most bytes to accept
+ * @returns the parsed body, or the problem response to send
  */
 export async function readJson(
   request: Request,
@@ -47,7 +56,7 @@ export async function readJson(
   maxBytes: number = DEFAULT_MAX_BODY_BYTES,
 ): Promise<Body> {
   const accepted = ['application/json', ...mediaTypes];
-  // Only the media type matters; parameters such as `charset` are ignored.
+  // Only the media type matters, so parameters such as `charset` are ignored.
   const [essence = ''] = (request.headers.get('content-type') ?? '').split(';');
   const type = essence.trim().toLowerCase();
   if (!accepted.includes(type)) {
@@ -85,9 +94,15 @@ export type ObjectBody =
   | { readonly ok: false; readonly response: Response };
 
 /**
- * Read the request body as a JSON object. `notObject` is the sentence for a
- * body that is JSON but not an object ("The patch must be a JSON object.").
- * `mediaTypes` and `maxBytes` are as for {@link readJson}.
+ * Read the request body as a JSON object. `notObject` is the sentence sent for a body
+ * that is JSON but not an object, such as "The patch must be a JSON object." The
+ * `mediaTypes` and `maxBytes` parameters work as they do for {@link readJson}.
+ *
+ * @param request - the request
+ * @param notObject - the sentence for a body that is JSON but not an object
+ * @param mediaTypes - media types accepted in addition to `application/json`
+ * @param maxBytes - the most bytes to accept
+ * @returns the parsed object, or the problem response to send
  */
 export async function readJsonObject(
   request: Request,

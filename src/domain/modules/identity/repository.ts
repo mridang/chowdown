@@ -318,18 +318,18 @@ export class UserRepository {
   }
 
   /**
-   * The id Better Auth gave a person, found through the link on the sign-in
-   * user. Every OAuth row carries it as its `user_id`.
+   * The ids Better Auth gave a person, found through the link on the sign-in
+   * user. Every OAuth row carries one of them as its `user_id`. A person has
+   * one in practice, but the link is not unique, so every match is returned.
    *
    * @param appUserId - the id of the app's own user
-   * @returns the sign-in user id, or undefined when the person has never signed in
+   * @returns the sign-in user ids, empty when the person has never signed in
    */
-  async authUserIdOf(appUserId: number): Promise<string | undefined> {
-    const [linked] = await this.db
+  async authUserIdsOf(appUserId: number): Promise<readonly string[]> {
+    const linked = await this.db
       .select({ id: user.id })
       .from(user)
-      .where(eq(user.appUserId, appUserId))
-      .limit(1);
-    return linked?.id;
+      .where(eq(user.appUserId, appUserId));
+    return linked.map((row) => row.id);
   }
 }

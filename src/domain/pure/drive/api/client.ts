@@ -1,13 +1,12 @@
 /**
  * @packageDocumentation
  *
- * A thin Google Drive v3 client. The JSON listing reads go through
- * {@link JsonClient} and decode into {@link DriveFileListResponse}; reading,
- * creating and overwriting file content are raw or multipart uploads done as
- * direct fetches, since they are not JSON request/response calls. It is built
- * with a bearer access token (the user's `drive.file` token, for the files the
- * app owns) and knows nothing about what the app stores — the "Recipes" folder
- * and `.cook` files are the domain's concern.
+ * A thin Google Drive v3 client for one access token. The JSON listing reads go
+ * through {@link JsonClient} and decode into {@link DriveFileListResponse}.
+ * Reading, creating and overwriting file content are raw or multipart requests,
+ * so they use direct fetches instead. The client knows nothing about what the
+ * app stores: the "Recipes" folder and `.cook` files are the domain's concern,
+ * and the caller passes in the names and ids it needs.
  *
  * Under `drive.file` the app only ever sees files it created or the user opened
  * through it, so {@link DriveClient.ensureFolder} creating the folder is what
@@ -25,6 +24,7 @@ import type {
   DriveFileListResponse,
 } from '@/domain/pure/drive/api/models';
 
+/** Matches a string made only of letters, digits, `_` and `-`, the shape of a Drive file id. */
 const START_WORD_HYPHEN_PLUS_END = /^[\w-]+$/u;
 
 /** Base address of the Drive metadata API. */
@@ -33,40 +33,54 @@ const DRIVE_API = 'https://www.googleapis.com/drive/v3';
 const DRIVE_UPLOAD = 'https://www.googleapis.com/upload/drive/v3';
 /** The media type Drive gives folders. */
 const FOLDER_MIME = 'application/vnd.google-apps.folder';
-/** The most listing pages read for one folder (1000 files each). */
+/** The most listing pages read for one query, at 1000 files a page. */
 const MAX_LIST_PAGES = 20;
 
 /**
- * Whether `id` looks like a Drive file id: letters, digits, `_` and `-` only.
- * Checked before an id from a URL is used in a query.
+ * Whether `id` is shaped like a Drive file id: a non-empty run of letters,
+ * digits, `_` and `-`. Call it on any id that came from a URL before the id goes
+ * into a Drive query, since the check keeps quotes and spaces out of the query.
+ *
+ * @param id - The candidate id.
+ * @returns `true` when the id has only the allowed characters.
  */
 export function isDriveFileId(id: string): boolean {
   return START_WORD_HYPHEN_PLUS_END.test(id);
 }
 
 /**
- * A Google Drive v3 client for one access token. Construct it per token (in
- * tests, with an injected `fetcher`) and use its methods; it holds no app or
- * domain knowledge.
+ * A Google Drive v3 client for one access token. Build one per token, and in
+ * tests pass a `fetcher` in place of the global `fetch`. The client holds no app
+ * or domain knowledge: each method takes the folder id, file id or name it acts on.
  */
 export class DriveClient {
   readonly #accessToken: string;
   readonly #fetch: typeof fetch;
   readonly #http: JsonClient;
 
+  /**
+   * Create a client for one access token. Each listing read passes an absolute
+   * endpoint as the request path, so the JSON client's base is empty.
+   *
+   * @param accessToken - A bearer token with Drive access, such as a `drive.file` token.
+   * @param fetcher - Replaces the global `fetch`, for tests.
+   */
   constructor(accessToken: string, fetcher?: typeof fetch) {
     this.#accessToken = accessToken;
     // Resolve the global fetch lazily so a test that swaps it still takes effect.
     this.#fetch = fetcher ?? (async (input, init) => fetch(input, init));
-    // Each listing read passes an absolute endpoint as the path, so base is empty.
     this.#http = new JsonClient('', this.#fetch);
   }
 
+  /** The `Authorization` header value for the access token. */
   get #auth(): string {
     return `Bearer ${this.#accessToken}`;
   }
 
-  /** GET a JSON file listing from the Drive API; throws on a non-2xx or undecodable body. */
+  /**
+   * Send one GET to the Drive files endpoint with `query` and return the decoded
+   * page. Throws on a non-2xx answer or a body that does not match the listing model.
+   */
   async #list(
     query: Readonly<Record<string, string>>,
   ): Promise<DriveFileListResponse> {
@@ -85,9 +99,15 @@ export class DriveClient {
   }
 
   /**
-   * Find a folder by name, creating it if absent. Returns the folder id. Only
-   * folders this app created are visible under `drive.file`, so a hit is always
-   * one of ours, never an unrelated folder the user owns.
+   * Return the id of the folder called `name`, creating the folder when none
+   * exists. The search skips trashed items and anything that is not a folder.
+   * Under `drive.file` only folders this app created are visible, so a hit is
+   * always one of ours and never an unrelated folder the user owns. The name goes
+   * into the search query as given, so it must not contain a single quote.
+   *
+   * @param name - The folder name.
+   * @returns The id of the existing or newly created folder.
+   * @throws When the create call fails or its answer carries no id.
    */
   async ensureFolder(name: string): Promise<string> {
     const listing = await this.#list({
@@ -99,7 +119,6 @@ export class DriveClient {
     if (existing) {
       return existing.id;
     }
-    // Creating the folder is a direct JSON POST that answers with just its id.
     const response = await this.#fetch(`${DRIVE_API}/files?fields=id`, {
       method: 'POST',
       headers: {
@@ -125,17 +144,21 @@ export class DriveClient {
   }
 
   /**
-   * List the files directly inside a folder, modification times included.
-   * Follows Drive's paging, so a folder of more than a thousand files is read
-   * in full: a listing that stopped short would look like deletions.
+   * List the files directly inside a folder, with their creation and
+   * modification times. Reads up to 20 pages of 1000 files each, so a folder of
+   * up to 20,000 files is read in full. A longer folder is cut short, and the
+   * files past the cut would look deleted to a caller.
+   *
+   * @param folderId - The id of the folder to list.
+   * @returns The files directly inside the folder, sorted by name.
    */
   async listFiles(folderId: string): Promise<readonly DriveFile[]> {
     return this.#listPages(`'${folderId}' in parents and trashed=false`);
   }
 
   /**
-   * Every file matching the Drive query `q`, reading page after page (up to
-   * {@link MAX_LIST_PAGES}) until Drive says there are no more.
+   * Every file matching the Drive query `q`, reading page after page until Drive
+   * reports no next page or {@link MAX_LIST_PAGES} pages have been read.
    */
   async #listPages(
     q: string,
@@ -156,7 +179,15 @@ export class DriveClient {
       : files;
   }
 
-  /** Read a file's raw text content by id. A media download, done as a direct fetch. */
+  /**
+   * Read a file's content as text. This is a media download sent as a direct
+   * fetch. The id goes into the URL as given, so pass only an id that
+   * {@link isDriveFileId} accepts.
+   *
+   * @param fileId - The Drive id of the file.
+   * @returns The raw text of the file.
+   * @throws On a non-2xx answer.
+   */
   async getContent(fileId: string): Promise<string> {
     const response = await this.#fetch(
       `${DRIVE_API}/files/${fileId}?alt=media`,
@@ -173,9 +204,13 @@ export class DriveClient {
   }
 
   /**
-   * Create a file in a folder via multipart upload. A direct fetch (not a JSON
-   * request), whose JSON answer is decoded with {@link DriveFileSchema}.
-   * Returns the new file.
+   * Create a file in a folder with a multipart upload. The body carries the file
+   * metadata (name, MIME type and parent folder) followed by the content, and is
+   * sent as a direct fetch. The JSON answer is decoded with {@link DriveFileSchema}.
+   *
+   * @param params - The parent folder id, the file name, its MIME type and its text content.
+   * @returns The created file.
+   * @throws On a non-2xx answer or an answer with no file in it.
    */
   async createFile(
     params: Readonly<{
@@ -224,8 +259,14 @@ export class DriveClient {
   }
 
   /**
-   * Overwrite a file's content via a media upload (PATCH). A direct fetch, not
-   * a JSON request.
+   * Replace a file's content with a media upload (PATCH). Only the content
+   * changes, and the file keeps its name and folder. The id goes into the URL as
+   * given, so pass only an id that {@link isDriveFileId} accepts.
+   *
+   * @param fileId - The Drive id of the file.
+   * @param content - The new content.
+   * @param contentType - The MIME type of `content`. Defaults to plain UTF-8 text.
+   * @throws On a non-2xx answer.
    */
   async updateContent(
     fileId: string,
@@ -251,9 +292,15 @@ export class DriveClient {
   }
 
   /**
-   * Move a file to the Drive trash (not a permanent delete, so the user can
-   * still restore it from Drive for ~30 days). Returns `'missing'` if the file
-   * is already gone, so deleting twice is harmless; any other failure throws.
+   * Move a file to the Drive trash. This is not a permanent delete, so the user
+   * can still restore the file from Drive for about 30 days. A file that is
+   * already gone returns `'missing'`, which makes deleting twice harmless. Any
+   * other failure throws. The id goes into the URL as given, so pass only an id
+   * that {@link isDriveFileId} accepts.
+   *
+   * @param fileId - The Drive id of the file.
+   * @returns `'trashed'` when the file moved to the trash, or `'missing'` when Drive answers 404.
+   * @throws On any non-2xx answer other than 404.
    */
   async trashFile(fileId: string): Promise<'trashed' | 'missing'> {
     const response = await this.#fetch(

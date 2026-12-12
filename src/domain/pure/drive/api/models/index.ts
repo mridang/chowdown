@@ -1,8 +1,9 @@
 /**
  * @packageDocumentation
  *
- * The Google Drive request/response models: one Zod schema and its inferred
- * type per file, the nested file entry co-located with the listing it composes.
+ * The Google Drive request and response models. Each file holds one Zod schema
+ * and its inferred type, and this barrel re-exports them so that callers import
+ * from one place.
  */
 
 export {

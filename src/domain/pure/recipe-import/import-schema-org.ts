@@ -12,10 +12,10 @@
  * The conversion is intentionally lossy and honest about it: schema.org gives
  * us free-text ingredient strings ("200 g flour") and free-text instructions,
  * not Cooklang's structured tokens, so we parse a leading quantity/unit off
- * each ingredient (see `ingredient-line.ts`) and emit `@name{qty%unit}` on a
- * best-effort basis. The result is a valid, editable `.cook` the user curates — not a perfect
- * reconstruction. The fetch/HTML side lives in the caller; everything here is
- * pure and unit-tested.
+ * each ingredient (see `cooklang/ingredient-line.ts`) and emit `@name{qty%unit}` on a
+ * best-effort basis. The result is a valid, editable `.cook` file that the user
+ * curates. It is not a perfect reconstruction. The fetch and HTML side lives in
+ * the caller, and everything here is pure and unit-tested.
  */
 
 import {
@@ -36,7 +36,12 @@ const PT = /^PT(?:(\d+)H)?(?:(\d+)M)?$/u;
 /** A JSON object whose members are not yet known to be anything in particular. */
 type JsonObject = Readonly<Record<string, unknown>>;
 
-/** Convert an ISO-8601 duration (`PT1H30M`) into a human string (`1 hr 30 min`). */
+/**
+ * Convert an ISO-8601 duration (`PT1H30M`) into a human string (`1 hr 30 min`).
+ *
+ * @param iso - The duration as schema.org writes it.
+ * @returns The duration in words, or `undefined` when it has no hours or minutes.
+ */
 export function humaniseDuration(iso: string): string | undefined {
   const match = PT.exec(iso);
   if (!match || (!match[1] && !match[2])) {
@@ -49,7 +54,7 @@ export function humaniseDuration(iso: string): string | undefined {
 
 /**
  * How deep the walks over parsed JSON-LD go. Real structured data is a few
- * levels deep (`@graph`, then a node, then its parts); a hostile page can nest
+ * levels deep (`@graph`, then a node, then its parts). A hostile page can nest
  * arrays a hundred thousand deep, which would otherwise end the walk in a stack
  * overflow.
  */
@@ -93,9 +98,12 @@ function findRecipeNodeAt(input: unknown, depth: number): JsonObject | null {
 }
 
 /**
- * Find the first `Recipe` node anywhere in a parsed JSON-LD value — handling a
+ * Find the first `Recipe` node anywhere in a parsed JSON-LD value, handling a
  * bare object, an array of nodes, or a `@graph` wrapper (all three occur in
  * the wild). Gives up on structure nested deeper than any real page's.
+ *
+ * @param input - The parsed JSON-LD value.
+ * @returns The first `Recipe` node found, or `null`.
  */
 export function findRecipeNode(input: unknown): JsonObject | null {
   return findRecipeNodeAt(input, 0);
@@ -115,7 +123,6 @@ function normaliseInstructions(value: unknown): readonly string[] {
         return [item.trim()];
       }
       if (isJsonContainer(item)) {
-        // HowToSection wraps further steps in itemListElement.
         if (item['itemListElement']) {
           return normaliseInstructions(item['itemListElement']);
         }
@@ -159,7 +166,12 @@ function authorName(value: unknown): string | undefined {
   return undefined;
 }
 
-/** Image URLs from schema.org `image` (string, ImageObject, or arrays thereof). */
+/**
+ * Image URLs from schema.org `image` (string, ImageObject, or arrays thereof).
+ *
+ * @param value - The `image` member of a Recipe node.
+ * @returns The valid image addresses, in the order given.
+ */
 export function imageUrls(value: unknown): readonly string[] {
   return validImageUrls(
     listOf(value).flatMap((item) => {
@@ -197,7 +209,12 @@ function videoUrl(value: unknown): string | undefined {
   return undefined;
 }
 
-/** Join `suitableForDiet` values, stripping the schema.org URL/`Diet` decorations. */
+/**
+ * Join `suitableForDiet` values, stripping the schema.org URL and `Diet` decorations.
+ *
+ * @param value - The `suitableForDiet` member of a Recipe node.
+ * @returns The diet names joined with commas, or `undefined` when there are none.
+ */
 export function dietNames(value: unknown): string | undefined {
   const names = listOf(value)
     .filter((index): index is string => typeof index === 'string')
@@ -208,20 +225,16 @@ export function dietNames(value: unknown): string | undefined {
 
 /**
  * The `>>` metadata lines for the facts a Recipe node states directly. A fact
- * the node doesn't state (or states emptily) gets no line.
+ * the node does not state (or states emptily) gets no line.
  */
 function metadataLines(
   recipe: JsonObject,
   sourceUrl: string | undefined,
 ): readonly string[] {
   const servings = recipe['recipeYield'];
-  // Times (prep + total/cook). The LLM tagging pass later adds the Quick/Med/Long bucket.
   const prep = firstString(recipe['prepTime']);
   const total =
     firstString(recipe['totalTime']) ?? firstString(recipe['cookTime']);
-  // Media references (may be mirrored to R2/Images/Stream for permanence later).
-  // Space-separated: image URLs can contain commas (e.g. `?resize=440,400`) but
-  // never spaces, so whitespace is a safe delimiter (see media.ts).
   const images = imageUrls(recipe['image']);
 
   const fields: readonly (readonly [string, string | undefined])[] = [
@@ -231,14 +244,11 @@ function metadataLines(
     ],
     ['prep', prep ? humaniseDuration(prep) : undefined],
     ['time', total ? humaniseDuration(total) : undefined],
-    // Taxonomy that schema.org carries directly (protein/difficulty/equipment
-    // come from the model pass since schema.org has no such fields).
     ['cuisine', firstString(recipe['recipeCuisine'])],
     ['category', firstString(recipe['recipeCategory'])],
     ['diet', dietNames(recipe['suitableForDiet'])],
     ['method', firstString(recipe['cookingMethod'])],
     ['keywords', firstString(recipe['keywords'])],
-    // Provenance — preserve where the recipe came from.
     ['author', authorName(recipe['author'])],
     ['published', firstString(recipe['datePublished'])],
     ['source', sourceUrl ?? firstString(recipe['url'])],
@@ -276,8 +286,6 @@ export function schemaOrgToCook(
 
   const blocks = [
     meta.join('\n'),
-    // One paragraph of ingredient tokens → a single "gather" step the parser
-    // reads for the ingredients panel. The user curates it into the method.
     ...(ingredientLines.length > 0 ? [ingredientLines.join('\n')] : []),
     ...steps,
   ];
@@ -305,6 +313,10 @@ function ogImageOf(meta: Attributes): string | undefined {
  * Handles both attribute orders (`property` before or after `content`). The
  * page is read by the linear scanner in `import-html-scan.ts`, so a hostile
  * page cannot make this slow.
+ *
+ * @param html - The page's HTML, as fetched.
+ * @param baseUrl - The page's address, used to resolve a relative image address.
+ * @returns The absolute http(s) address of the image, or `undefined`.
  */
 export function extractOgImage(
   html: string,
@@ -396,10 +408,14 @@ export function resolveImageRefs( // eslint-disable-line unicorn/prevent-abbrevi
 
 /**
  * Pull `Recipe` JSON-LD out of a page's HTML and convert it. Returns null when
- * the page has no parseable recipe. Needs no DOM, so it runs in the Worker; the
+ * the page has no parseable recipe. Needs no DOM, so it runs in the Worker. The
  * page is read by the linear scanner in `import-html-scan.ts` (a page is
  * untrusted input), and malformed JSON-LD blocks are skipped rather than
  * throwing.
+ *
+ * @param html - The page's HTML, as fetched.
+ * @param sourceUrl - The page's address, recorded as `>> source:`.
+ * @returns The Cooklang source, or `null` when the page has no recipe.
  */
 export function extractRecipeFromHtml(
   html: string,
@@ -412,8 +428,6 @@ export function extractRecipeFromHtml(
       return [];
     }
   });
-  // The first block to define an id wins, so the entries are reversed on the
-  // way into the Map (a later entry overwrites an earlier one).
   const byId = new Map(
     blocks.flatMap((block) => collectById(block)).toReversed(),
   );
@@ -424,8 +438,6 @@ export function extractRecipeFromHtml(
     return null;
   }
   const cook = schemaOrgToCook(resolveImageRefs(node, byId), sourceUrl);
-  // Most sites credit the author on the page's Article, or in a meta tag, and
-  // not on the Recipe, which is the only place the conversion above looks.
   const author = hasAuthor(cook)
     ? undefined
     : declaredAuthor(authorEvidence(html));

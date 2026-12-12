@@ -1,15 +1,13 @@
 /**
  * @packageDocumentation
  *
- * The Content Security Policy: the browser's own list of what a page may load
- * and run. It is what stops a script injected into a page (through some future
- * bug) from running at all.
- *
- * Scripts are allowed only if they carry this response's one-time number (the
- * nonce), which Next.js puts on the scripts and styles it writes when it finds
- * the nonce in the policy on the incoming request. `strict-dynamic` then lets
- * those scripts load the others they need. Nothing else may run, and nothing
- * may be framed, embedded or sent anywhere but this site.
+ * The Content Security Policy for every response. It is the browser's own list of
+ * what a page can load and run, and it stops a script injected through a future
+ * bug from running at all. Scripts run only when they carry this response's
+ * one-time number, the nonce. Next.js puts the nonce on the scripts and styles it
+ * writes once it finds the nonce in the policy on the incoming request, and
+ * `strict-dynamic` then lets those scripts load the others they need. Nothing else
+ * runs, and nothing is framed, embedded or sent anywhere but this site.
  */
 
 import { base64 } from '@/utils/base64';
@@ -19,38 +17,42 @@ import { EXTRA_DIRECTIVES, EXTRA_IMG_SOURCES } from '@/domain/pure/http/site';
 
 const NONCE_OF_PATTERN = /'nonce-([^']+)'/u;
 
-/** A fresh, unguessable nonce: 16 random bytes, base64. */
+/**
+ * A fresh, unguessable nonce: 16 random bytes, base64 encoded.
+ *
+ * @returns the nonce
+ */
 // eslint-disable-next-line unicorn/no-keyword-prefix -- newNonce is an exported name of the module's public surface, so it is not renamed
 export function newNonce(): string {
   return base64.encode(crypto.getRandomValues(new Uint8Array(16)));
 }
 
-/** Which kind of page a policy is for: an ordinary one, or the approval screen. */
+/** Which kind of page a policy is for: an ordinary site page, or the sign-in approval screen. */
 export type CspSurface = 'site' | 'approval';
 
 /**
  * The policy for one response, carrying that response's nonce.
  *
- * No page may be framed by anyone, this site included (`frame-ancestors 'none'`).
- * The approval screen (`approval`) differs in one way: it names no
- * `form-action`: its form posts to our own consent endpoint, which answers with a
- * redirect to the *client's* address (a web page, a localhost port, an app's own
- * scheme). Browsers check a form's redirects against `form-action`, so listing
- * `'self'` there makes them refuse to send the person back to the app they just
- * approved. Where the form is allowed to post is not what protects the page
- * (the consent endpoint is protected by its own same-origin and CSRF checks),
- * so the directive is left out rather than made so wide it means nothing.
+ * Nobody can frame a page, this site included, because of `frame-ancestors 'none'`.
+ * The approval screen (`approval`) is the one exception to the form rule. Its form
+ * posts to our own consent endpoint, which answers with a redirect to the client's
+ * address: a web page, a localhost port, or an app's own scheme. Browsers check the
+ * redirects of a form against `form-action`, so listing `'self'` there would stop
+ * them from sending the person back to the app they just approved. The consent
+ * endpoint has its own same-origin and CSRF checks, so the directive is left out
+ * on that screen rather than set to a value that would mean nothing.
+ *
+ * @param nonce - the nonce for this response
+ * @param surface - the kind of page the policy is for
+ * @returns the policy header value
  */
 export function buildCsp(nonce: string, surface: CspSurface = 'site'): string {
   const approval = surface === 'approval';
   return [
-    // Deny anything not named below; every kind of load the site needs is listed.
     "default-src 'none'",
-    // `'self'` only matters to browsers too old to know strict-dynamic.
+    // Older browsers ignore strict-dynamic and fall back to 'self'.
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
     `style-src 'self' 'nonce-${nonce}'`,
-    // Pictures come from this site; the few other places the app shows a
-    // picture from are named in `site.ts`.
     ['img-src', "'self'", 'data:', ...EXTRA_IMG_SOURCES].join(' '),
     "font-src 'self'",
     "connect-src 'self'",
@@ -63,32 +65,44 @@ export function buildCsp(nonce: string, surface: CspSurface = 'site'): string {
     ...(approval ? [] : ["form-action 'self'"]),
     "frame-ancestors 'none'",
     'upgrade-insecure-requests',
-    // Directives only this app adds, if any (see `site.ts`).
     ...EXTRA_DIRECTIVES,
     ...CSP_REPORT_DIRECTIVES,
   ].join('; ');
 }
 
 /**
- * Which policy a path gets. The approval screen may not be framed by anyone,
- * not even this site, and must let the browser follow the redirect back to the
- * assistant, so it has a policy of its own; every other page has the site's.
+ * Which policy a path gets. The approval screen at `/oauth/authorize` gets its own
+ * policy, because it cannot be framed by anyone and must let the browser follow its
+ * redirect back to the assistant. Every other path gets the site policy.
+ *
+ * @param pathname - the path of the request
+ * @returns the surface for that path
  */
 export function cspSurfaceFor(pathname: string): CspSurface {
   return pathname === '/oauth/authorize' ? 'approval' : 'site';
 }
 
-/** The nonce in a policy, if it carries one. */
+/**
+ * The nonce in a policy, or undefined when the policy carries none.
+ *
+ * @param csp - the policy header value
+ * @returns the nonce, if there is one
+ */
 export function nonceOf(csp: string): string | undefined {
   return NONCE_OF_PATTERN.exec(csp)?.[1];
 }
 
 /**
  * The headers to forward to the app: the caller's own, with the policy and the
- * nonce set to ours. `set`, not append: a policy or nonce header sent by the
- * caller must be replaced, or Next.js could read the caller's nonce instead of
- * ours and render a page (that may then be cached) whose scripts our policy
- * refuses.
+ * nonce set to ours. The headers are replaced and not appended, because a policy
+ * or nonce header that the caller sent must not survive. Otherwise Next.js can
+ * read the caller's nonce instead of ours and render a page, which a cache can
+ * then store, whose scripts our policy refuses.
+ *
+ * @param incoming - the caller's headers
+ * @param csp - the policy to send
+ * @param nonce - the nonce that goes with the policy
+ * @returns a new set of headers
  */
 export function forwardedHeaders(
   incoming: Headers,

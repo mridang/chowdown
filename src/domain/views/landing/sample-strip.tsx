@@ -21,7 +21,6 @@ export function SampleStrip({
             as="li"
             key={recipe.id}
             padding="none"
-            // Every second card sits lower on wide screens, for a staggered row.
             className={cn('overflow-hidden', index % 2 === 1 && 'lg:mt-8')}
           >
             <TintTile tone={recipe.tone} className="aspect-4/3" />

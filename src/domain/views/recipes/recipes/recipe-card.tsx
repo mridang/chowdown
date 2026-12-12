@@ -45,15 +45,12 @@ export function PhotoBlock({
   /** How wide the photo is laid out, for choosing which size to fetch. */
   sizes?: string;
 }>): ReactElement {
-  // A recipe without a cover still gets a quiet block of colour.
   const tile = <TintTile tone={tone} className="size-full" />;
   return (
     <div className={cn('relative overflow-hidden', className)}>
       {cover ? (
         <CoverImage
           src={cover}
-          // The photo box is 4:3; stating it keeps the layout still while the
-          // photo loads.
           width={640}
           height={480}
           sizes={sizes}
@@ -126,14 +123,11 @@ export function RecipeCard({
   /** The card title's heading level: one below the heading it sits under. */
   headingLevel?: 'h2' | 'h3';
 }>): ReactElement {
-  // A recipe typed in by hand has no cuisine; its source site is the next best
-  // line to show, and a bare idea has neither.
   const kicker = recipe.cuisine || recipe.site;
   return (
     <div className={priority ? undefined : SKIP_WHEN_OFFSCREEN}>
       <article className="group relative h-full">
         <Link
-          // The landing page's demo cards go nowhere, so they fetch nothing.
           prefetch={live ? null : false}
           href={`/recipe/${recipe.id}`}
           className="focus-ring flex h-full flex-col overflow-hidden rounded-card border border-line bg-white transition group-hover:border-ink/30"
@@ -189,8 +183,6 @@ export function RecipeCard({
             className={HEART_POSITION}
           />
         ) : (
-          // A demo card's heart is only decoration: it is not a control, so it is
-          // neither focusable nor announced.
           <FavouriteBadge on={recipe.favourite} className={HEART_POSITION} />
         )}
       </article>

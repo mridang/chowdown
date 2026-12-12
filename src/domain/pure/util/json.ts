@@ -6,15 +6,25 @@
  * try/catch (which forces a mutable `let`).
  */
 
-/** Outcome of {@link safeJsonParse}. @public */
+/** The outcome of {@link safeJsonParse}: either the parsed value or the parser's error. @public */
 export type JsonParseResult =
-  | { readonly ok: true; readonly value: unknown }
-  | { readonly ok: false; readonly error: string };
+  | {
+      readonly ok: true;
+      /** The parsed value. */
+      readonly value: unknown;
+    }
+  | {
+      readonly ok: false;
+      /** The parser's message. */
+      readonly error: string;
+    };
 
 /**
  * Parse `text` as JSON without throwing.
- * @returns `{ ok: true, value }` on success, `{ ok: false, error }` with
- * the parser's message otherwise.
+ *
+ * @param text - the text to parse
+ * @returns `{ ok: true, value }` on success, `{ ok: false, error }` with the
+ * parser's message otherwise
  * @public
  */
 export function safeJsonParse(text: string): JsonParseResult {
@@ -28,7 +38,12 @@ export function safeJsonParse(text: string): JsonParseResult {
   }
 }
 
-/** Whether a parsed JSON value is a plain object (not an array, not null). */
+/**
+ * Whether a parsed JSON value is a plain object. An array and `null` are not.
+ *
+ * @param value - the parsed value to check
+ * @returns true for a plain object
+ */
 export function isObject(
   value: unknown,
 ): value is Readonly<Record<string, unknown>> {

@@ -17,8 +17,8 @@ quietSecurityLogs();
 /** The repository over a database. */
 function repo(db: Database): ConnectionRepository {
   return new ConnectionRepository(db, {
-    authUserIdOf: async (appUserId) =>
-      new UserRepository(db).authUserIdOf(appUserId),
+    authUserIdsOf: async (appUserId) =>
+      new UserRepository(db).authUserIdsOf(appUserId),
   });
 }
 
@@ -104,6 +104,31 @@ describe('ConnectionRepository.listConnectedApps', () => {
   it('lists nothing for a person with no approvals', async () => {
     const { db } = seededConnections();
     expect(await repo(db).listConnectedApps(99)).toEqual([]);
+  });
+});
+
+describe('a person with two sign-in users', () => {
+  it('lists the approvals of both', async () => {
+    const { db, raw } = seededConnections();
+    raw
+      .prepare(
+        "INSERT INTO user (id, name, email, email_verified, created_at, updated_at, app_user_id) VALUES ('u7b', 'Ann', 'ann2@example.com', 1, 0, 0, 7)",
+      )
+      .run();
+    raw
+      .prepare(
+        "INSERT INTO oauth_client (id, client_id, name, redirect_uris) VALUES ('c9', 'c9', 'Gemini', '[]')",
+      )
+      .run();
+    raw
+      .prepare(
+        "INSERT INTO oauth_consent (id, client_id, user_id, resources, scopes, created_at, updated_at) VALUES ('g9', 'c9', 'u7b', '[]', '[]', 5, 5)",
+      )
+      .run();
+    const apps = await repo(db).listConnectedApps(7);
+    expect(apps.map((app) => app.grantId)).toEqual(
+      expect.arrayContaining(['g9', 'g1']),
+    );
   });
 });
 

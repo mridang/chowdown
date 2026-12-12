@@ -6,8 +6,8 @@
  * as a dependency. The tool handler wires in the real ones.
  *
  * What an import does, in order:
- *   1. If this link was already imported *and* that copy holds a recipe, return
- *      it — importing the same link twice never makes a duplicate.
+ *   1. If this link was already imported and that copy holds a recipe, return
+ *      it. Importing the same link twice never makes a duplicate.
  *   2. Convert the content to Cooklang. If it has no ingredients or steps (a
  *      video page, a paywall), refuse and save nothing.
  *   3. Tag it, then either repair the existing hollow copy in place (a previous
@@ -42,7 +42,7 @@ export interface ImportDeps {
   findExisting(url: string): Promise<ExistingRecipe | undefined>;
   /** Convert assistant-supplied content to Cooklang. */
   convert(content: string, opts: ConversionOptions): Promise<string>;
-  /** Tag the Cooklang (best effort; returns it unchanged on failure). */
+  /** Tag the Cooklang (best effort. Returns it unchanged on failure). */
   tag(source: string, name: string): Promise<string>;
   /** Create a new recipe file. */
   create(
@@ -55,14 +55,20 @@ export interface ImportDeps {
   index(id: string, name: string, source: string): Promise<void>;
 }
 
-/** Import one recipe's content, deduplicating, repairing or refusing as needed. */
+/**
+ * Import one recipe's content, deduplicating, repairing or refusing as needed.
+ *
+ * @param deps - The side effects: lookup, conversion, tagging, storage and indexing.
+ * @param input - The content to import, with the page it came from and its name when known.
+ * @returns What happened. `refused` means nothing was saved.
+ */
 export async function importRecipe(
   deps: ImportDeps,
   input: Readonly<{
     content: string;
     url?: string;
     name?: string;
-    /** Image URLs the caller saw on the page; the first is the cover. */
+    /** Image URLs the caller saw on the page. The first is the cover. */
     images?: readonly string[];
   }>,
 ): Promise<ImportOutcome> {
@@ -83,7 +89,6 @@ export async function importRecipe(
     input.name ||
     parseRecipe(converted, 'recipe.cook').title ||
     'Imported Recipe';
-  // Images the caller saw in a real browser beat anything we could fetch.
   const withCover = input.images?.length
     ? withImages(converted, input.images)
     : converted;

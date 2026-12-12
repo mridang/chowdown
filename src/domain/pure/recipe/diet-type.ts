@@ -1,15 +1,15 @@
-const ESC_COLON_STOCK_OR_BROTH = /\b(?:stock|broth|bouillon|cubes?)\b/u;
 /**
  * @packageDocumentation
  *
- * Sorting a recipe into one of the four common eating styles — vegan,
- * vegetarian, pescatarian or non-vegetarian — from what is actually in it.
+ * Sorting a recipe into one of the four common eating styles: vegan,
+ * vegetarian, pescatarian or non-vegetarian. The sort uses what is actually in
+ * the recipe.
  *
  * This is worked out from the ingredient list, never guessed by a model, so it
  * is the same every time and can be recomputed for any recipe. The rule is the
- * usual one: any meat or poultry makes it non-vegetarian; otherwise any fish or
- * shellfish makes it pescatarian; otherwise any dairy, egg or honey makes it
- * vegetarian; otherwise it is vegan.
+ * usual one. Any meat or poultry makes it non-vegetarian. Otherwise any fish or
+ * shellfish makes it pescatarian. Otherwise any dairy, egg or honey makes it
+ * vegetarian. Otherwise it is vegan.
  *
  * Ingredient names are free text, so most of this file is about not being
  * fooled: plant-based look-alikes ("vegan cream cheese", "coconut milk",
@@ -17,6 +17,8 @@ const ESC_COLON_STOCK_OR_BROTH = /\b(?:stock|broth|bouillon|cubes?)\b/u;
  * mushrooms"), and animal products with no obvious name ("worcestershire",
  * "'nduja", "kimchi").
  */
+
+const ESC_COLON_STOCK_OR_BROTH = /\b(?:stock|broth|bouillon|cubes?)\b/u;
 
 /** One of the four common eating styles a recipe can be sorted into. */
 export type DietType =
@@ -96,7 +98,7 @@ const REWRITES = [
 
 /**
  * "chicken or vegetable stock": the meat is one choice among several, so the
- * recipe doesn't need it. Only applied to stock-style ingredients.
+ * recipe does not need it. Only applied to stock-style ingredients.
  */
 const OPTIONAL_MEAT_STOCK = new RegExp(
   [
@@ -106,6 +108,7 @@ const OPTIONAL_MEAT_STOCK = new RegExp(
   'gu',
 );
 
+/** Words that name meat, poultry, game or an animal product made from them. */
 export const MEAT = new RegExp(
   [
     String.raw`\b(${[
@@ -128,6 +131,7 @@ export const MEAT = new RegExp(
   'u',
 );
 
+/** Words that name fish, shellfish and the sauces and pastes made from them. */
 export const FISH = new RegExp(
   String.raw`\b(${[
     'fish|salmon|tuna|cod|codfish|haddock|trout|mackerel|sardines?',
@@ -146,6 +150,7 @@ export const FISH = new RegExp(
   'u',
 );
 
+/** Words that name dairy, eggs and honey, which vegetarians eat. */
 export const DAIRY_OR_EGG = new RegExp(
   String.raw`\b(${[
     'milk|butter|ghee|cheeses?|cream|creamed|creamer|yogh?urt|curd|dahi|lassi',
@@ -168,8 +173,6 @@ function prepare(name: string): string {
     .replaceAll(/[\u0300-\u036F]/gu, '')
     .replaceAll(/[\u2018\u2019]/gu, "'")
     .toLowerCase();
-  // The "chicken or vegetable" escape hatch only makes sense for stock-style
-  // ingredients; "chicken or vegetable pie" really does contain chicken.
   const withoutChoices = ESC_COLON_STOCK_OR_BROTH.test(plain)
     ? plain.replaceAll(OPTIONAL_MEAT_STOCK, ' ')
     : plain;
@@ -189,6 +192,10 @@ function prepare(name: string): string {
  * recipe's protein tags) is a second opinion for recipes whose ingredient list
  * is missing or too thin to tell. A recipe with no ingredients and no
  * telling protein is left unclassified rather than assumed vegan.
+ *
+ * @param ingredientNames - The ingredient names, as the recipe writes them.
+ * @param protein - The recipe's protein tags, such as `chicken` or `egg`.
+ * @returns The eating style, or `undefined` when the recipe gives no evidence.
  */
 export function classifyDietType(
   ingredientNames: readonly string[],
@@ -215,8 +222,6 @@ export function classifyDietType(
   if (mentions(DAIRY_OR_EGG) || dairyProtein) {
     return 'Vegetarian';
   }
-  // No ingredients to go on (an uncurated import, say) and nothing in the tags
-  // pointing at an animal product: that's not evidence of vegan, just silence.
   return names.length === 0 ? undefined : 'Vegan';
 }
 
@@ -224,6 +229,9 @@ export function classifyDietType(
  * The eating styles that suit someone who eats `style`: a vegetarian can have
  * vegan dishes, a pescatarian vegan and vegetarian ones too, and a vegan only
  * vegan. "Non-vegetarian" means meat is wanted, so it stands alone.
+ *
+ * @param style - The eater's style.
+ * @returns The eating styles whose dishes suit that eater.
  */
 export function suitableFor(style: DietType): readonly DietType[] {
   switch (style) {

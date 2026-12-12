@@ -1,9 +1,10 @@
 /**
  * @packageDocumentation
  *
- * The shared HTTP client primitives every API client is built on: the
- * {@link Result} of a call, the {@link JsonClient} that fetches and
- * Zod-decodes, and the {@link ApiModel} base its models extend.
+ * The HTTP client building blocks that every API client in the domain layer
+ * shares. A caller gets a {@link Result} back from a {@link JsonClient}, and
+ * each request or response model extends {@link ApiModel}. Import from this
+ * barrel rather than from the individual files.
  */
 
 export type { Result } from '@/domain/pure/client/result';

@@ -29,8 +29,6 @@ export function ViewToggle({
   const router = useRouter();
   const [, startTransition] = useTransition();
   const [chosen, setChosen] = useState(value);
-  // A layout the server draws that is not the one chosen here (the page was
-  // reloaded from another tab's choice, say) wins.
   const [drawn, setDrawn] = useState(value);
   if (value !== drawn) {
     setDrawn(value);

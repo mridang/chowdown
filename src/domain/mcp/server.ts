@@ -185,7 +185,6 @@ async function resourceListResult(
           _meta: r.meta,
         }))
       : [];
-  // One more than a page, to know whether there is a next one.
   const found = await listRecipes(user, offset, RESOURCE_PAGE_SIZE + 1).catch(
     (error: unknown) => {
       logError({

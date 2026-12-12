@@ -37,7 +37,7 @@ export function HomeLanding({
           </Callout>
         </Container>
       ) : null}
-      {/* Structured data for search engines and assistants (never executed). */}
+
       <script
         type="application/ld+json"
         // eslint-disable-next-line react/no-danger -- JSON-LD is script text, React would escape its quotes, and `<` is escaped by jsonLdText

@@ -44,7 +44,6 @@ function ManualEditor({
   const [content, setContent] = useState(STARTER);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
-  // Opened by pressing a card that has just gone, so focus starts on the heading.
   const heading = useFocusOnChange<HTMLHeadingElement>('write', null);
 
   const save = useCallback(async () => {
@@ -63,7 +62,6 @@ function ManualEditor({
         throw new Error('The server did not say which recipe it saved.');
       }
       router.push(`/recipe/${id}`);
-      // ...and the list the router remembers should include it too.
       router.refresh();
     } catch (error) {
       setFormError(problemText(error, 'Could not save the recipe.'));
@@ -176,9 +174,6 @@ export function AddRecipesPage({
 }>): ReactElement {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>(sharedInput ? 'import' : 'choose');
-  // Coming back to the two choices (Back, from the editor) replaces the button
-  // that was pressed, so focus goes to the page's own heading. Going the other
-  // way, the section that opens takes focus itself.
   const heading = useFocusOnChange<HTMLHeadingElement>(
     mode === 'choose' ? 'choose' : null,
   );
@@ -227,8 +222,6 @@ export function AddRecipesPage({
             <AddRecipes
               initialInput={sharedInput}
               onClose={() => router.push('/app')}
-              // The list is cached by the router for a few minutes; make it
-              // look again so the new recipes are in it when we get there.
               onSaved={() => router.refresh()}
             />
           </div>

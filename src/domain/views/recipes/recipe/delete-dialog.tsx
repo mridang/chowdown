@@ -40,7 +40,6 @@ export function DeleteDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Move focus to Cancel (the safe choice) once the dialog is showing.
   useEffect(() => {
     if (open) {
       cancel.current?.focus();
@@ -60,7 +59,6 @@ export function DeleteDialog({
       return;
     }
     onOpenChange(false);
-    // Drop cached pages so the deleted recipe disappears from the list.
     router.push('/app');
     router.refresh();
   };
@@ -68,8 +66,6 @@ export function DeleteDialog({
   return (
     <Dialog
       open={open}
-      // Keep the dialog up while a delete is in flight, so the request is never
-      // left running unseen behind a closed dialog.
       onOpenChange={(next) => {
         if (!busy) {
           setError(null);
@@ -98,7 +94,6 @@ export function DeleteDialog({
         ) : null}
         <div className="mt-6 flex justify-end gap-2">
           <Button
-            // Focus starts on Cancel, the safe choice.
             ref={cancel}
             variant="outline"
             disabled={busy}

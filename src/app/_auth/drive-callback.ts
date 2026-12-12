@@ -11,10 +11,7 @@
 import { AuthResponses } from '@/app/_auth/responses';
 import { services } from '@/domain/services';
 import { encryptSecret } from '@/domain/pure/crypto';
-import {
-  LANDING_PATH,
-  SIGN_IN_FAILED_PATH,
-} from '@/domain/modules/identity';
+import { LANDING_PATH, SIGN_IN_FAILED_PATH } from '@/domain/modules/identity';
 import { errorContext } from '@/utils/tracing';
 import { logError } from '@/utils/log';
 import { driveResultPath } from '@/domain/pure/drive/access';
@@ -101,8 +98,6 @@ export async function completeDriveConnect(
     }
     return responses.finish(origin, driveResultPath(grant.result));
   }
-  // The fresh access token is used directly (no refresh round trip). The
-  // folder comes first so a failure here leaves nothing half-connected.
   const recipesFolderId =
     user.recipes_folder_id ??
     (await services().drive.ensureRecipesFolder(tokens.access_token));
