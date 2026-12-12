@@ -9,7 +9,7 @@ import {
   PlusIcon,
   SelectField,
   TextArea,
-} from '@/domain/site/views';
+} from '@/domain/views/site';
 import { Button } from '@/lib/ui';
 
 import { postNote } from '@/app/(site)/recipe/[id]/_components/note-request';

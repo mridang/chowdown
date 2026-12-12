@@ -22,7 +22,7 @@ import {
   SortSelect,
   VIEW_COOKIE,
   ViewToggle,
-} from '@/domain/recipe/views';
+} from '@/domain/views/recipes';
 import {
   DriveConnectNotice,
   DriveConnectPanel,
@@ -31,7 +31,7 @@ import {
   FilterChip,
   LiveSearchField,
   STICKY_SIDEBAR_CLASS,
-} from '@/domain/site/views';
+} from '@/domain/views/site';
 
 import { buttonClass, ButtonLink, Container, PageHeader } from '@/lib/ui';
 
@@ -39,7 +39,7 @@ import { driveAttemptOf } from '@/domain/auth/drive-access';
 import { countOf } from '@/domain/format';
 import { toCardRecipe } from '@/domain/recipe/card-data';
 import { loadCollection } from '@/domain/recipe/load-collection';
-import type { RawParams } from '@/domain/recipe/views';
+import type { RawParams } from '@/domain/views/recipes';
 import type { ReactElement } from 'react';
 import type { Metadata } from 'next';
 

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { PlugIcon } from '@/domain/site/views';
+import { PlugIcon } from '@/domain/views/site';
 import { Button, Card } from '@/lib/ui';
 
 import { accessLabel } from '@/domain/connected-apps';

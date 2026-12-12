@@ -1,7 +1,8 @@
 import { Suspense } from 'react';
 
-import { Dashboard } from '@/domain/recipe/views';
-import { HomeLanding, PageSkeleton } from '@/domain/site/views';
+import { Dashboard } from '@/domain/views/recipes';
+import { HomeLanding } from '@/domain/views/landing';
+import { PageSkeleton } from '@/domain/views/site';
 
 import { getShellUser } from '@/domain/auth/shell-user';
 import { loadCollection } from '@/domain/recipe/load-collection';

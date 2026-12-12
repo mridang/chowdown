@@ -10,15 +10,15 @@
 
 import { NextResponse } from 'next/server';
 
-import { requireLiveUid, requireUser } from '@/domain/api/auth';
-import { driveFailure } from '@/domain/api/drive-failure';
+import { requireLiveUid, requireUser } from '@/app/_api/auth';
+import { driveFailure } from '@/app/_api/drive-failure';
 import { problems, readJsonObject } from '@/domain/http/api';
-import { settleMutation } from '@/domain/api/mutation-response';
+import { settleMutation } from '@/app/_api/mutation-response';
 import {
   noteIndex,
   noteResource,
   parseNoteInput,
-} from '@/domain/api/note-resource';
+} from '@/app/_api/note-resource';
 import { getRecipeByFileId } from '@/domain/db/recipes';
 import { extractNotes, removeNote, replaceNote } from '@/domain/cooklang';
 import { mutateRecipeForUser } from '@/domain/recipe/mutate-recipe-live';

@@ -14,8 +14,8 @@
  * handlers only mount it.
  */
 
-import { requireLiveUid } from '@/domain/api/auth';
-import { budgetRefusal } from '@/domain/api/daily-budget';
+import { requireLiveUid } from '@/app/_api/auth';
+import { budgetRefusal } from '@/app/_api/daily-budget';
 import {
   ApiController,
   created,
@@ -26,13 +26,13 @@ import {
   readJson,
   sliceAfter,
 } from '@/domain/http/api';
-import { compareNewestFirst } from '@/domain/api/newest-first';
+import { compareNewestFirst } from '@/app/_api/newest-first';
 import {
   importPosition,
   importSummary,
   MAX_IMPORT_BODY_BYTES,
   parseImportInput,
-} from '@/domain/api/recipe-import-resource';
+} from '@/app/_api/recipe-import-resource';
 import {
   createRecipeImport,
   listRecipeImportSummaries,

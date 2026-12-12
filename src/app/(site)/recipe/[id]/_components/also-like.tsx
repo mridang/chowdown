@@ -1,4 +1,4 @@
-import { RecipeCard, RecipeGrid } from '@/domain/recipe/views';
+import { RecipeCard, RecipeGrid } from '@/domain/views/recipes';
 import { Container, Heading } from '@/lib/ui';
 import type { ReactElement } from 'react';
 import type { CardRecipe } from '@/domain/recipe/card-data';

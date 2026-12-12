@@ -7,7 +7,7 @@
 
 import { NextResponse } from 'next/server';
 
-import { requireLiveUid } from '@/domain/api/auth';
+import { requireLiveUid } from '@/app/_api/auth';
 import { problems } from '@/domain/http/api';
 import {
   deleteRecipeImport,

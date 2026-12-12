@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 
-import { makeConnectionsCollection } from '@/domain/api/connections';
+import { makeConnectionsCollection } from '@/app/_api/connections';
 import { SCOPE_READ, SCOPE_WRITE } from '@/domain/mcp/app';
 import {
   installCloudflareContext,
@@ -9,7 +9,7 @@ import {
 import { seedConnections } from '../../../../../fixtures/db/connections';
 import { APP_MIGRATIONS } from '../../../../../fixtures/db/migrations';
 import type { DatabaseSync } from 'node:sqlite';
-import type { CurrentUserResolver } from '@/domain/api/auth';
+import type { CurrentUserResolver } from '@/app/_api/auth';
 
 /** Who is signed in; null means nobody. */
 /** `ended`: the person signed out everywhere, though the cookie itself still verifies. */

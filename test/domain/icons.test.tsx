@@ -11,7 +11,7 @@ import {
   PlayIcon,
   ProteinIcon,
   SparklesIcon,
-} from '@/domain/site/views/icons';
+} from '@/domain/views/site/icons';
 import { cssClassesOf, html } from '../helpers/render';
 
 describe('icons', () => {

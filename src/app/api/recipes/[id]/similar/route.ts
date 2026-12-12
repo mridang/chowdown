@@ -7,7 +7,7 @@
  * The behaviour lives in the `recipeSimilar` controller; this file only mounts it.
  */
 
-import { recipeSimilar } from '@/domain/api/similar';
+import { recipeSimilar } from '@/app/_api/similar';
 
 export const dynamic = 'force-dynamic';
 

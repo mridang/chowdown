@@ -11,8 +11,8 @@
  * handlers only mount it.
  */
 
-import { requireLiveUid, requireUser } from '@/domain/api/auth';
-import { driveFailure } from '@/domain/api/drive-failure';
+import { requireLiveUid, requireUser } from '@/app/_api/auth';
+import { driveFailure } from '@/app/_api/drive-failure';
 import {
   ApiController,
   created,
@@ -20,8 +20,8 @@ import {
   problems,
   readJsonObject,
 } from '@/domain/http/api';
-import { settleMutation } from '@/domain/api/mutation-response';
-import { noteResource, parseNoteInput } from '@/domain/api/note-resource';
+import { settleMutation } from '@/app/_api/mutation-response';
+import { noteResource, parseNoteInput } from '@/app/_api/note-resource';
 import { getRecipeByFileId } from '@/domain/db/recipes';
 import { appendNote, extractNotes } from '@/domain/cooklang';
 import { mutateRecipeForUser } from '@/domain/recipe/mutate-recipe-live';

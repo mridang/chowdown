@@ -6,7 +6,7 @@
  * The behaviour lives in the `connectionItem` controller; this file only mounts it.
  */
 
-import { connectionItem } from '@/domain/api/connections';
+import { connectionItem } from '@/app/_api/connections';
 
 export const dynamic = 'force-dynamic';
 

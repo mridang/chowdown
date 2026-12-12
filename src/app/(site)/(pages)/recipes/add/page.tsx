@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 
-import { DriveConnectPanel } from '@/domain/site/views';
+import { DriveConnectPanel } from '@/domain/views/site';
 import { Container } from '@/lib/ui';
 import { getCurrentUser } from '@/domain/session/auth/current-user';
 import {

@@ -1,11 +1,11 @@
-import { PlayIcon } from '@/domain/site/views';
+import { PlayIcon } from '@/domain/views/site';
 import {
   CookMode,
   FavouriteButton,
   HeroPhoto,
   MoreMenu,
   ShareButton,
-} from '@/domain/recipe/views';
+} from '@/domain/views/recipes';
 
 import { Breadcrumb, Eyebrow, TextLink } from '@/lib/ui';
 

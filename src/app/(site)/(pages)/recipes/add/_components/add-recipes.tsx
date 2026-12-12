@@ -9,11 +9,11 @@ import {
   TextArea,
   TextInput,
   useFocusOnChange,
-} from '@/domain/site/views';
+} from '@/domain/views/site';
 import { Button, Card } from '@/lib/ui';
 
 import { countOf } from '@/domain/format';
-import { problemMessage } from '@/domain/api/views';
+import { problemMessage } from '@/domain/views/api';
 import { savedCard } from '@/domain/recipe/saved-card';
 
 import {

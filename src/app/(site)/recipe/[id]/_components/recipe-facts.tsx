@@ -7,8 +7,8 @@ import {
   ProteinIcon,
   ServingsIcon,
   ShieldIcon,
-} from '@/domain/site/views';
-import { Difficulty, Fact } from '@/domain/recipe/views';
+} from '@/domain/views/site';
+import { Difficulty, Fact } from '@/domain/views/recipes';
 
 import { duration, sentenceCase } from '@/domain/util/text';
 import { firstTag } from '@/domain/recipe/first-tag';

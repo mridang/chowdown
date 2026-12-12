@@ -10,7 +10,7 @@ import {
 import { z } from 'zod';
 
 import { SCOPE_WRITE } from '@/domain/mcp/app';
-import { makeConnectionItem } from '@/domain/api/connections';
+import { makeConnectionItem } from '@/app/_api/connections';
 import { quietSecurityLogs } from '../../../../../../domain/oauth/quiet-logs';
 import {
   installCloudflareContext,
@@ -19,7 +19,7 @@ import {
 import { seedConnections } from '../../../../../../fixtures/db/connections';
 import { APP_MIGRATIONS } from '../../../../../../fixtures/db/migrations';
 import type { DatabaseSync } from 'node:sqlite';
-import type { CurrentUserResolver } from '@/domain/api/auth';
+import type { CurrentUserResolver } from '@/app/_api/auth';
 
 /** Who is signed in; null means nobody. */
 /** `ended`: the person signed out everywhere, though the cookie itself still verifies. */

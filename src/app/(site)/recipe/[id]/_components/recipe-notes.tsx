@@ -1,4 +1,4 @@
-import { NoteIcon } from '@/domain/site/views';
+import { NoteIcon } from '@/domain/views/site';
 import { Card, Eyebrow, Heading } from '@/lib/ui';
 
 import { sentenceCase } from '@/domain/util/text';

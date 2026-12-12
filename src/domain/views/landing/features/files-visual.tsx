@@ -1,0 +1,45 @@
+import { cn } from '@/lib/ui';
+import { TintTile } from '@/domain/views/recipes';
+import { CookFile } from '../cook-file-view';
+import { fileSlug } from '../cook-file';
+import { WindowFrame } from '../window-frame';
+import type { SampleRecipes } from '../demo-recipes';
+import type { ReactElement } from 'react';
+
+/** Your Drive: the folder of files, and the first one open beside it. */
+export function FilesVisual({
+  recipes,
+}: Readonly<{ recipes: SampleRecipes }>): ReactElement {
+  const [first, ...others] = recipes;
+  const files = [first, ...others.slice(0, 5)];
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-[0.9fr_1.1fr]">
+      <WindowFrame
+        label="A Google Drive folder of recipe files"
+        title="Drive / Recipes"
+      >
+        <ul className="p-2">
+          {files.map((file, index) => (
+            <li
+              key={file.id}
+              className={cn(
+                'flex items-center gap-3 rounded-control px-3 py-2.5',
+                // The first file is the one shown open, so it is highlighted.
+                index === 0 && 'bg-marigold/25',
+              )}
+            >
+              <TintTile
+                tone={file.tone}
+                className="size-8 shrink-0 rounded-[6px] [&>svg]:size-1/2"
+              />
+              <span className="min-w-0 flex-1 truncate font-mono text-xs">
+                {fileSlug(file.title)}.cook
+              </span>
+            </li>
+          ))}
+        </ul>
+      </WindowFrame>
+      <CookFile recipe={first} lines={9} />
+    </div>
+  );
+}

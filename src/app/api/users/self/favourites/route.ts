@@ -9,7 +9,7 @@
  * mounts it.
  */
 
-import { favouritesCollection } from '@/domain/api/favourites';
+import { favouritesCollection } from '@/app/_api/favourites';
 
 export const dynamic = 'force-dynamic';
 

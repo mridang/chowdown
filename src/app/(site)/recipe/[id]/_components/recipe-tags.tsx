@@ -1,4 +1,4 @@
-import { Tag } from '@/domain/site/views';
+import { Tag } from '@/domain/views/site';
 import { Eyebrow } from '@/lib/ui';
 import { sentenceCase } from '@/domain/util/text';
 import type { ReactElement } from 'react';

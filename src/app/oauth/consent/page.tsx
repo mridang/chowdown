@@ -11,7 +11,7 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
-import { CenteredCard, CheckIcon } from '@/domain/site/views';
+import { CenteredCard, CheckIcon } from '@/domain/views/site';
 
 import { Button, Callout, Eyebrow, Heading } from '@/lib/ui';
 
