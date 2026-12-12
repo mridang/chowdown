@@ -7,7 +7,7 @@ import {
 import {
   getFavouriteOverride,
   resetFavouriteOverrides,
-} from '@/domain/modules/favourites/store';
+} from '@/domain/views/recipes/recipes/favourite-store';
 
 type Send = NonNullable<Parameters<typeof saveFavourite>[2]>;
 

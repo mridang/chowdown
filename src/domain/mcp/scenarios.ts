@@ -8,7 +8,7 @@
  * wording and ranking can be tested without a server.
  */
 
-import { DriveNotConnectedError } from '@/domain/modules/drive/access';
+import { DriveNotConnectedError } from '@/domain/pure/drive/access';
 import { compareText, countOf, foldText, listAnd } from '@/domain/pure/format';
 import { parseRecipe, recipeDisplayName } from '@/domain/pure/cooklang';
 import { DIET_TYPES, suitableFor } from '@/domain/pure/recipe/diet-type';

@@ -9,7 +9,7 @@
 import { headers } from 'next/headers';
 import { cache } from 'react';
 import { services } from '@/domain/services';
-import { isDriveConnected } from '@/domain/modules/drive/access';
+import { isDriveConnected } from '@/domain/pure/drive/access';
 import { firstNameOf } from '@/domain/views/site';
 import type { ShellUser } from '@/domain/views/site';
 

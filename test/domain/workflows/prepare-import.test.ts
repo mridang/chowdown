@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-import { planImport } from '@/domain/modules/recipes/import-blob';
+import { planImport } from '@/domain/pure/recipe-import/import-blob';
 import { PrepareImport } from '@/domain/workflows/prepare-import';
 import { fakeEnv } from '../../fixtures/env';
 

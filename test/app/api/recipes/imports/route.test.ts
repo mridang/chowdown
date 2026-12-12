@@ -15,7 +15,7 @@ import {
 } from '../../../../fixtures/db/sqlite-d1';
 import type { DatabaseSync } from 'node:sqlite';
 
-import type { ImportUnit } from '@/domain/modules/recipes/import-blob';
+import type { ImportUnit } from '@/domain/pure/recipe-import/import-blob';
 import type { ImportItem } from '@/domain/modules/recipes/model';
 
 /** Who is signed in; null means nobody. */

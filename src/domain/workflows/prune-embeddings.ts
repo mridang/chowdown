@@ -9,6 +9,7 @@
 
 import { and, eq, inArray } from 'drizzle-orm';
 
+import { mapSequentially } from '@/domain/pure/async';
 import { chunked } from '@/domain/pure/util/chunk';
 import { embeddings, recipes } from '@/domain/db/schema';
 import type { Database } from '@/domain/db/client';
@@ -34,8 +35,7 @@ export class PruneEmbeddings {
       .from(embeddings)
       .where(eq(embeddings.user_id, userId));
     const stale = cached.map((row) => row.id).filter((id) => !keep.has(id));
-    // eslint-disable-next-line functional/no-loop-statements -- the batches must run one after another
-    for (const ids of chunked(stale)) {
+    await mapSequentially(chunked(stale), async (ids) => {
       await db.batch([
         db
           .delete(embeddings)
@@ -55,6 +55,6 @@ export class PruneEmbeddings {
             ),
           ),
       ]);
-    }
+    });
   }
 }

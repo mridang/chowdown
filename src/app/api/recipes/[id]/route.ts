@@ -23,7 +23,7 @@ import {
   parseReplacementCooklang,
 } from '@/app/_api/recipe-input';
 import { sendRecipe } from '@/app/_api/recipe-response';
-import { applyRecipePatch } from '@/domain/modules/recipes/recipe-patch';
+import { applyRecipePatch } from '@/domain/pure/recipe/recipe-patch';
 import type { IdContext } from '@/domain/pure/http/api';
 import type { MutateOutcome } from '@/domain/workflows';
 

@@ -10,9 +10,7 @@
  */
 
 import { problems } from '@/domain/pure/http/api';
-import { getDatabase } from '@/domain/db/client';
 import { services } from '@/domain/services';
-import { userHasCover } from '@/app/img/cover-ownership';
 
 /** Resolves the signed-in user's id, or null. Injected so tests need no cookie. */
 type SessionUid = () => Promise<number | null>;
@@ -54,9 +52,8 @@ export async function mayFetch(
   if (uid === null) {
     return false;
   }
-  const db = getDatabase();
   return (
-    (await userHasCover(db, uid, url)) ||
+    (await services().recipes.hasCover(uid, url)) ||
     (await services().identity.connections.userHasConnectedLogo(uid, url))
   );
 }

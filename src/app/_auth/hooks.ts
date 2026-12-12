@@ -7,7 +7,7 @@
  * with the new user recorded by `claimUser` through its sign-up hook.
  */
 
-import { driveResultPath } from '@/domain/modules/drive/access';
+import { driveResultPath } from '@/domain/pure/drive/access';
 import { completeDriveConnect } from '@/app/_auth/drive-callback';
 
 /** The asks besides signing in, by the purpose label in their `state` (see `EXTRA_PURPOSES` in `app.ts`). */

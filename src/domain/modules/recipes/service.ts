@@ -5,19 +5,23 @@
  * started. The recipe files in Drive are the source of truth; this is the read
  * cache that makes lists instant, plus the drafts an import produces. The
  * service also keeps that cache current: it writes a recipe's row with the tags
- * worked out from its source, and brings the tags of a whole folder up to date.
+ * worked out from its source, brings the tags of a whole folder up to date, and
+ * answers whether a photo address belongs to one of a person's recipes.
  */
 
 import { mapSequentially } from '@/domain/pure/async';
 import { parseRecipe } from '@/domain/pure/cooklang';
 import { extractFacetTags, parseStoredTags } from '@/domain/pure/recipe/tags';
 import type { RecipeTags } from '@/domain/pure/recipe/tags';
-import type { RecipeFile } from './model';
+import type { RecipeFile, SyncRecipeRow } from './model';
 import type { RecipeFiles } from './ports';
 import type { ImportRepository, RecipeRepository } from './repository';
-import type { SyncRecipeRow } from './recipes';
 
-/** The cached recipes and the imports of the people who use the app. */
+/**
+ * The cached recipes and the imports of the people who use the app. The two
+ * repositories are public members so callers reach plain reads through them
+ * (`recipes.recipes.findByFileId(...)`) and the rules through the methods here.
+ */
 export class RecipeService {
   /**
    * @param recipes - the recipes and photo-address tables
@@ -100,5 +104,26 @@ export class RecipeService {
       return [file.id, tags];
     };
     return new Map(await mapSequentially(files, tagsOf));
+  }
+
+  /**
+   * Whether one of the person's recipes lists `url` among its photos. The
+   * address has to match the one the recipe stores, character for character,
+   * which is how the pages build their requests. The image proxy uses it so it
+   * only fetches photos a person's own recipes list.
+   *
+   * This probes the `recipe_images` index; it does not search every recipe's
+   * text. Recipes written before the table existed are not in it yet, so when
+   * the address is not found the person's unindexed recipes are indexed once (a
+   * read of an empty partial index in the steady state) and the probe repeats,
+   * which gives the same answer as reading every recipe's text.
+   */
+  async hasCover(userId: number, url: string): Promise<boolean> {
+    if (await this.recipes.hasImage(userId, url)) {
+      return true;
+    }
+    return (await this.recipes.indexImages(userId)) > 0
+      ? this.recipes.hasImage(userId, url)
+      : false;
   }
 }

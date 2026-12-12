@@ -35,7 +35,7 @@ import {
   textResult,
 } from '@/domain/mcp/kit';
 import type { ToolArgs, ToolResult } from '@/domain/mcp/kit';
-import type { DriveFile } from '@/domain/modules/drive/api';
+import type { DriveFile } from '@/domain/pure/drive/api';
 import type { DriveContext, ToolServices } from '@/domain/mcp/tool-services';
 import type { parseRecipe } from '@/domain/pure/cooklang';
 import type { ScenarioToolName } from '@/domain/mcp/scenarios';

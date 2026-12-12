@@ -13,7 +13,7 @@ import { services } from '@/domain/services';
 import { requireLiveUid } from '@/app/_api/auth';
 import { problems } from '@/domain/pure/http/api';
 import { recipeSummary } from '@/app/_api/recipe-resource';
-import { isDriveFileId } from '@/domain/modules/drive/api';
+import { isDriveFileId } from '@/domain/pure/drive/api';
 
 /** The context Next.js hands these handlers: the recipe's id. */
 interface RecipeContext {

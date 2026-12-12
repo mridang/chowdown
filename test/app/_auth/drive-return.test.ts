@@ -13,7 +13,7 @@ import {
   STATE_COOKIE,
   SignInFlow,
 } from '@/domain/modules/identity';
-import { DRIVE_SCOPE } from '@/domain/modules/drive/oauth';
+import { DRIVE_SCOPE } from '@/domain/pure/drive/oauth';
 import { installFakeTracing } from '../../fixtures/observability/fake-tracing';
 import { ORIGIN, nextRequest, openWorld, signIn } from '../api/world';
 import { answerFetch } from '../../fixtures/auth-test-kit';

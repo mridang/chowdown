@@ -1,9 +1,9 @@
 import { ButtonLink, Callout } from '@/lib/ui';
 
-import { driveConnectHref } from '@/domain/modules/drive/access';
+import { driveConnectHref } from '@/domain/pure/drive/access';
 import { EmptyState } from './empty-state';
 import { DriveIcon } from './icons';
-import type { DriveAttempt } from '@/domain/modules/drive/access';
+import type { DriveAttempt } from '@/domain/pure/drive/access';
 import type { ReactElement } from 'react';
 
 /** What to tell someone whose last attempt didn't work. */

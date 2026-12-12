@@ -9,7 +9,7 @@
 
 import { and, eq } from 'drizzle-orm';
 
-import { recipeDeleteStatements } from '@/domain/modules/recipes';
+import { RecipeRepository } from '@/domain/modules/recipes';
 import { embeddings, favourites } from '@/domain/db/schema';
 import type { Database } from '@/domain/db/client';
 
@@ -24,7 +24,11 @@ export class ForgetRecipe {
    */
   async run(userId: number, driveFileId: string): Promise<void> {
     const { db } = this;
-    const [recipe, images] = recipeDeleteStatements(db, userId, driveFileId);
+    const [recipe, images] = RecipeRepository.deleteStatements(
+      db,
+      userId,
+      driveFileId,
+    );
     await db.batch([
       recipe,
       images,

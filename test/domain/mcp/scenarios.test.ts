@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { DriveNotConnectedError } from '@/domain/modules/drive/access';
+import { DriveNotConnectedError } from '@/domain/pure/drive/access';
 
 import {
   browseRecipes,

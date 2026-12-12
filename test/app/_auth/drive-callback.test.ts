@@ -8,7 +8,7 @@ import {
 } from '@jest/globals';
 
 import { SIGN_IN_FAILED_PATH } from '@/domain/modules/identity';
-import { DRIVE_SCOPE } from '@/domain/modules/drive/oauth';
+import { DRIVE_SCOPE } from '@/domain/pure/drive/oauth';
 import { decryptSecret } from '@/domain/pure/crypto';
 import { installFakeTracing } from '../../fixtures/observability/fake-tracing';
 import { ORIGIN, nextRequest, openWorld, signIn } from '../api/world';

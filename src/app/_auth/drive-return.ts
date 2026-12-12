@@ -8,7 +8,7 @@
  * rather than leaking details.
  */
 
-import { GoogleOAuthClient } from '@/domain/modules/drive/google';
+import { GoogleOAuthClient } from '@/domain/pure/drive/google';
 import {
   EXTRA_PURPOSES,
   GOOGLE_CALLBACK_PATH,

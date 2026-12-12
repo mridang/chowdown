@@ -1,9 +1,53 @@
 /**
  * @packageDocumentation
  *
- * The types of the recipes module that are not tied to one table: the draft an
- * import produces and the stored import that holds drafts.
+ * The vocabulary of the recipes module: the cached recipe row and the slices of
+ * it that a sync or an embedding run reads, the draft an import produces, the
+ * stored import that holds drafts, the Drive file the cache tracks, and how
+ * long imports are kept.
  */
+
+import type { recipes } from './schema';
+
+/** A full row of the recipe cache. */
+export type Recipe = typeof recipes.$inferSelect;
+
+/** What a Drive sync needs to know about each cached recipe, without its text. */
+export type SyncRecipeRow = Pick<
+  Recipe,
+  'drive_file_id' | 'modified_time' | 'tags' | 'last_opened_at'
+>;
+
+/** What embedding a recipe needs. */
+export type UnembeddedRecipe = Pick<
+  Recipe,
+  'drive_file_id' | 'name' | 'source' | 'modified_time'
+>;
+
+/** What the repository takes to write one cached recipe. */
+export interface NewRecipe {
+  readonly user_id: number;
+  readonly drive_file_id: string;
+  readonly name: string;
+  readonly title?: string | null;
+  readonly source: string;
+  readonly modified_time?: string | null;
+  readonly parse_error?: string | null;
+  /** Curated taxonomy tags as a JSON string (`{ facet: string[] }`). */
+  readonly tags?: string | null;
+  /**
+   * When the recipe was added, for a recipe first seen in the cache now: the
+   * Drive file's creation time, so a file that has been in Drive for years does
+   * not look new. Used only on first insert; defaults to now.
+   */
+  readonly added_at?: string | null;
+}
+
+/** How long a draft import is kept, in days. Drafts are throwaway: a person reviews them within minutes. */
+export const IMPORT_RETENTION_DAYS = 7;
+
+/** The most imports one person keeps; saving another drops the oldest. */
+export const MAX_IMPORTS_PER_USER = 20;
 
 /** One prepared unit of an import. */
 export interface ImportItem {

@@ -18,7 +18,7 @@ import { entityTag } from '@/domain/pure/http/api';
 import {
   DriveNotConnectedError,
   isDriveConnected,
-} from '@/domain/modules/drive/access';
+} from '@/domain/pure/drive/access';
 import { sessionIsCurrent } from '@/domain/pure/session-epoch';
 import { toneFor } from '@/domain/pure/recipe/card-style';
 import { extractNotes, parseRecipe, sourceUrlOf } from '@/domain/pure/cooklang';

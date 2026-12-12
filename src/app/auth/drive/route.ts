@@ -12,8 +12,8 @@ import { NextResponse } from 'next/server';
 import { services } from '@/domain/services';
 
 import { GOOGLE_CALLBACK_PATH, SignInFlow } from '@/domain/modules/identity';
-import { isDriveConnected } from '@/domain/modules/drive/access';
-import { buildDriveAuthUrl } from '@/domain/modules/drive/oauth';
+import { isDriveConnected } from '@/domain/pure/drive/access';
+import { buildDriveAuthUrl } from '@/domain/pure/drive/oauth';
 import { runtime, appOrigins } from '@/lib/cloudflare';
 import { errorContext } from '@/utils/tracing';
 import type { NextRequest } from 'next/server';

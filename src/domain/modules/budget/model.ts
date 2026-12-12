@@ -8,7 +8,7 @@
 
 import type { RateLimit } from '@/utils/limit';
 
-/** Seconds in a day. */
+/** Seconds in a day, the window of every budget. */
 const DAY_SECONDS = 86_400;
 
 /** The daily budgets, each with its own counter name and a full-day window. */

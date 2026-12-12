@@ -211,6 +211,39 @@ export default [
     rules: { 'no-restricted-imports': 'off' },
   },
   {
+    // Modules and workflows export classes, types and constants only: behaviour
+    // lives in classes with constructor injection, never in exported free
+    // functions or exported arrow or function expressions.
+    files: ['src/domain/modules/**/*.ts', 'src/domain/workflows/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'ExportNamedDeclaration > FunctionDeclaration',
+          message:
+            'Modules and workflows export classes, not free functions: make it a method of a class.',
+        },
+        {
+          selector: 'ExportNamedDeclaration > TSDeclareFunction',
+          message:
+            'Modules and workflows export classes, not free functions: make it a method of a class.',
+        },
+        {
+          selector:
+            'ExportDefaultDeclaration > :matches(FunctionDeclaration, ArrowFunctionExpression, FunctionExpression)',
+          message:
+            'Modules and workflows export classes, not free functions: make it a method of a class.',
+        },
+        {
+          selector:
+            'ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > :matches(ArrowFunctionExpression, FunctionExpression)',
+          message:
+            'Modules and workflows export classes, not exported arrow or function constants: make it a method of a class.',
+        },
+      ],
+    },
+  },
+  {
     // Pages reach a feature's views through its barrel (`@/domain/views/<feature>`),
     // never through one of the files in it.
     files: ['src/app/**/*.ts', 'src/app/**/*.tsx'],

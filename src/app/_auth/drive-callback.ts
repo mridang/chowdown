@@ -17,12 +17,12 @@ import {
 } from '@/domain/modules/identity';
 import { errorContext } from '@/utils/tracing';
 import { logError } from '@/utils/log';
-import { driveResultPath } from '@/domain/modules/drive/access';
-import { checkDriveGrant } from '@/domain/modules/drive/grant';
+import { driveResultPath } from '@/domain/pure/drive/access';
+import { checkDriveGrant } from '@/domain/pure/drive/grant';
 import type {
   GoogleUserResponse,
   TokenResponse,
-} from '@/domain/modules/drive/google';
+} from '@/domain/pure/drive/google';
 import type { NextResponse } from 'next/server';
 
 const flow = new SignInFlow();

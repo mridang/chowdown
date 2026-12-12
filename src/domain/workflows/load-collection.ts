@@ -13,7 +13,7 @@ import {
   DriveNotConnectedError,
   isDriveConnected,
   wasDriveConnected,
-} from '@/domain/modules/drive/access';
+} from '@/domain/pure/drive/access';
 import { sessionIsCurrent } from '@/domain/pure/session-epoch';
 import type {
   IdentityService,

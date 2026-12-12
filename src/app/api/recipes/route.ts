@@ -26,7 +26,7 @@ import { sendRecipe } from '@/app/_api/recipe-response';
 import { sourceUrlOf } from '@/domain/pure/cooklang';
 import { services } from '@/domain/services';
 import { appOrigins } from '@/lib/cloudflare';
-import type { DriveFile } from '@/domain/modules/drive/api';
+import type { DriveFile } from '@/domain/pure/drive/api';
 import type { User } from '@/domain/modules/identity';
 
 export const dynamic = 'force-dynamic';

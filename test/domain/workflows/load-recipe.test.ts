@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { DriveNotConnectedError } from '@/domain/modules/drive/access';
+import { DriveNotConnectedError } from '@/domain/pure/drive/access';
 import { LoadRecipe } from '@/domain/workflows/load-recipe';
 import { aRecipe } from '../../fixtures/recipe';
 import { aUser } from '../../fixtures/user';

@@ -10,19 +10,22 @@
  * imported recipes arrive ready to filter by facet.
  */
 
-import { withAuthor } from '@/domain/modules/recipes/author';
+import { withAuthor } from '@/domain/pure/recipe-import/author';
 import { parseRecipe } from '@/domain/pure/cooklang';
-import { fetchPage, PageFetchError } from '@/domain/modules/recipes/fetch-page';
-import { MAX_IMPORT_UNITS } from '@/domain/modules/recipes/import-blob';
+import {
+  fetchPage,
+  PageFetchError,
+} from '@/domain/pure/recipe-import/fetch-page';
+import { MAX_IMPORT_UNITS } from '@/domain/pure/recipe-import/import-blob';
 import { mapSequentially } from '@/domain/pure/async';
 import { tagCookSourceBestEffort } from '@/domain/pure/search/tagging';
 import {
   ConversionError,
   convertToCooklang,
   hasRecipeBody,
-} from '@/domain/modules/recipes/to-cooklang';
+} from '@/domain/pure/recipe-import/to-cooklang';
 import type { ImportItem } from '@/domain/modules/recipes/model';
-import type { ImportUnit } from '@/domain/modules/recipes/import-blob';
+import type { ImportUnit } from '@/domain/pure/recipe-import/import-blob';
 
 /**
  * Why a unit failed, in a fixed vocabulary: `fetch failed (403)`, `timed out`,

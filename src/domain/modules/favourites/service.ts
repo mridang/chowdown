@@ -12,7 +12,12 @@ import { withFavouriteTag } from '@/domain/pure/recipe/favourite-tag';
 import type { FavouriteRepository } from './repository';
 import type { FavouriteFiles, FavouriteRuntime } from './ports';
 
-/** The favourites of the people who use the app. */
+/**
+ * Hearts for the people who use the app: the table is written first, and the
+ * marker in the recipe's file follows in the background. Without a Drive link
+ * the heart lives in the app only; the marker is added once the person has
+ * connected Drive and hearts the recipe again.
+ */
 export class FavouriteService {
   /**
    * @param repository - the favourites table
@@ -25,7 +30,7 @@ export class FavouriteService {
     private readonly runtime: FavouriteRuntime,
   ) {}
 
-  /** Whether the user has hearted a given recipe. */
+  /** Whether the user has hearted a given recipe (reads the table only). */
   async isFavourite(userId: number, driveFileId: string): Promise<boolean> {
     return this.repository.isFavourite(userId, driveFileId);
   }
@@ -71,12 +76,11 @@ export class FavouriteService {
    * cache. The state is read from the table when the job runs, not taken from
    * the request that queued it: with quick on/off/on clicks the jobs may run
    * late, and whichever runs last must write what the person last chose.
+   * Public so the background job can be run directly; callers use `setAndTag`.
    */
-  private async writeTag(userId: number, driveFileId: string): Promise<void> {
+  async writeTag(userId: number, driveFileId: string): Promise<void> {
     const token = await this.files.accessToken(userId);
     if (token === null) {
-      // Without Drive the heart lives in the app only; the file marker is added
-      // once the person has connected it and hearts the recipe again.
       return;
     }
     const on = await this.repository.isFavourite(userId, driveFileId);

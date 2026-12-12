@@ -26,6 +26,14 @@ import { sql } from 'drizzle-orm';
  * the cached one. `parse_error` is set when the `.cook` file fails to parse,
  * so a corrupted recipe surfaces as "couldn't parse" instead of being dropped
  * or breaking the list.
+ *
+ * Indexes: `idx_recipes_user_name` serves every "all recipes for this user"
+ * read in name order (migration 0019); `idx_recipes_user_file` is unique so an
+ * upsert conflicts on the user and file pair and one person's sync can never
+ * overwrite another's row; `idx_recipes_unembedded` and
+ * `idx_recipes_images_unindexed` are partial indexes of the recipes still
+ * waiting for an embedding (migration 0020) or for their photos to be indexed
+ * (migration 0021).
  */
 export const recipes = sqliteTable(
   'recipes',
@@ -58,21 +66,16 @@ export const recipes = sqliteTable(
     last_opened_at: text('last_opened_at').notNull(),
   },
   (table) => [
-    // Every "all recipes for this user" read, in name order (migration 0019).
     index('idx_recipes_user_name').on(table.user_id, table.name),
-    // A recipe belongs to one user and one Drive file; upserts conflict on
-    // this pair so one person's sync can never overwrite another's row.
     uniqueIndex('idx_recipes_user_file').on(table.user_id, table.drive_file_id),
     index('idx_recipes_user_source_url_name').on(
       table.user_id,
       table.source_url,
       table.name,
     ),
-    // The recipes still waiting for an embedding, in name order (migration 0020).
     index('idx_recipes_unembedded')
       .on(table.user_id, table.name)
       .where(sql`embedded_at is null and parse_error is null`),
-    // The recipes whose photos are not in recipe_images yet (migration 0021).
     index('idx_recipes_images_unindexed')
       .on(table.user_id)
       .where(sql`images_indexed = 0`),

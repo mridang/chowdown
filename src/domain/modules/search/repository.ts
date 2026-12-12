@@ -10,6 +10,7 @@
 
 import { and, eq } from 'drizzle-orm';
 
+import { mapSequentially } from '@/domain/pure/async';
 import { chunked } from '@/domain/pure/util/chunk';
 import { embeddings } from './schema';
 import type { EmbeddingRow } from './model';
@@ -51,11 +52,13 @@ export class EmbeddingRepository {
           ),
         ),
     );
-    // eslint-disable-next-line functional/no-loop-statements -- the batches must run one after another
-    for (const [first, ...rest] of chunked(statements, BATCH_SIZE)) {
-      if (first) {
-        await this.db.batch([first, ...rest]);
-      }
-    }
+    await mapSequentially(
+      chunked(statements, BATCH_SIZE),
+      async ([first, ...rest]) => {
+        if (first) {
+          await this.db.batch([first, ...rest]);
+        }
+      },
+    );
   }
 }

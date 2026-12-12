@@ -7,8 +7,8 @@
  * where "Open Drive" leads.
  */
 
-import { driveConnectHref } from '@/domain/modules/drive/access';
-import { isDriveFileId } from '@/domain/modules/drive/api';
+import { driveConnectHref } from '@/domain/pure/drive/access';
+import { isDriveFileId } from '@/domain/pure/drive/api';
 
 /** Where "Open Drive" goes when the Recipes folder is not known: Drive's home page. */
 export const DRIVE_HOME_HREF = 'https://drive.google.com/drive/my-drive';

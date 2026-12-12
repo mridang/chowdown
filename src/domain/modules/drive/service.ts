@@ -1,30 +1,152 @@
 /**
  * @packageDocumentation
  *
- * A person's Google Drive link: the access token to use, the Recipes folder,
- * and the `.cook` files in it. The refresh token is kept sealed on the person's
- * row; this service unseals it, trades it for a short-lived access token, and
- * forgets it when Google refuses it.
+ * A person's Google Drive link. {@link DriveService} unseals the stored refresh
+ * token, trades it for a short-lived access token, forgets the token when
+ * Google refuses it, and reads and writes the `.cook` files in the Recipes
+ * folder. {@link AccessTokenCache} keeps minted tokens for most of their life
+ * so a page that touches Drive does not call Google every time.
  */
 
 import { decryptSecret } from '@/domain/pure/crypto';
 import { errorMessage, logError } from '@/utils/log';
-import { DriveClient } from './api';
-import { accessTokenFor } from './token';
-import { accessTokenKey } from './token-cache';
-import { DriveNotConnectedError } from './access';
-import { refreshAccessToken, revokeToken } from './oauth';
-import type { DriveFile } from './api';
-import type { AccessTokenCache } from './token-cache';
+import { DriveClient } from '@/domain/pure/drive/api';
+import {
+  DriveNotConnectedError,
+  isAuthFailure,
+} from '@/domain/pure/drive/access';
+import { GoogleOAuthClient } from '@/domain/pure/drive/google';
+import {
+  ACCESS_TOKEN_MAX_AGE_SECONDS,
+  ACCESS_TOKEN_SAFETY_SECONDS,
+  COOK_MIME,
+  MAX_CACHED_TOKENS,
+  RECIPES_FOLDER_NAME,
+} from './model';
+import type { DriveFile } from '@/domain/pure/drive/api';
+import type { AccessTokenResponse } from '@/domain/pure/drive/google';
+import type {
+  AccessTokenCacheOptions,
+  MintedToken,
+  RefreshParams,
+} from './model';
 import type { DriveAccounts, DriveSecrets, DriveUser } from './ports';
 
-/** The name of the folder made in a person's Drive. */
-export const RECIPES_FOLDER_NAME = 'Recipes';
+/** A token with the moment (epoch ms) after which it must not be reused. */
+interface Entry {
+  readonly token: string;
+  readonly reusableUntil: number;
+}
 
-/** The MIME type the `.cook` files are stored with. */
-const COOK_MIME = 'text/plain';
+/**
+ * An in-memory cache of Google access tokens. A token lasts about an hour and
+ * costs a round trip to Google (plus decrypting the refresh token) to mint, so
+ * keeping it turns that into one call an hour per person per server instance.
+ *
+ * The cache lives in the memory of the running Worker instance and is simply
+ * empty after a restart or on another instance, which costs one extra mint.
+ * Entries are keyed by the person AND the sealed refresh token they came from,
+ * so a token is never handed to someone else and a reconnect stops using the
+ * old entry at once.
+ */
+export class AccessTokenCache {
+  private entries: ReadonlyMap<string, Promise<Entry>> = new Map();
 
-/** Talks to a person's Google Drive on their behalf. */
+  private readonly now: () => number;
+
+  private readonly maxEntries: number;
+
+  /** @param options - the clock and the size bound; both default sensibly */
+  constructor(options: AccessTokenCacheOptions = {}) {
+    this.now = options.now ?? Date.now;
+    this.maxEntries = options.maxEntries ?? MAX_CACHED_TOKENS;
+  }
+
+  /** The cache key for a person's login: who, and which stored refresh token. */
+  static keyFor(userId: number, sealed: string): string {
+    return `${userId}:${sealed}`;
+  }
+
+  /**
+   * The cached token for `key` while it is still fresh, otherwise a newly
+   * minted one, which is then cached. Callers that ask while a mint is in
+   * flight share it instead of each asking Google. A failed mint is never
+   * cached: the next caller tries again.
+   */
+  async resolve(
+    key: string,
+    mint: () => Promise<MintedToken>,
+  ): Promise<string> {
+    const existing = this.entries.get(key);
+    if (existing) {
+      const cached = await existing.catch(() => undefined);
+      if (cached && cached.reusableUntil > this.now()) {
+        return cached.token;
+      }
+    }
+    return this.mintAndRemember(key, mint);
+  }
+
+  /** Forget every token held for a person. */
+  forgetUser(userId: number): void {
+    const prefix = `${userId}:`;
+    this.entries = new Map(
+      [...this.entries].filter(([key]) => !key.startsWith(prefix)),
+    );
+  }
+
+  /** Mint a token and work out how long it may be reused. */
+  async mintEntry(mint: () => Promise<MintedToken>): Promise<Entry> {
+    const minted = await mint();
+    const reuseSeconds = Math.min(
+      ACCESS_TOKEN_MAX_AGE_SECONDS,
+      minted.expires_in - ACCESS_TOKEN_SAFETY_SECONDS,
+    );
+    return {
+      token: minted.access_token,
+      reusableUntil: this.now() + reuseSeconds * 1000,
+    };
+  }
+
+  /**
+   * Keep `pending` under `key`, dropping the oldest entries past the bound.
+   * The map is replaced rather than changed, so a reader never sees it half
+   * updated.
+   */
+  remember(key: string, pending: Promise<Entry>): void {
+    const kept = [...this.entries].filter(([other]) => other !== key);
+    const all = [...kept, [key, pending] as const];
+    this.entries = new Map(
+      all.slice(Math.max(0, all.length - this.maxEntries)),
+    );
+  }
+
+  /** Mint a token, remember the attempt under `key`, and answer with the token. */
+  async mintAndRemember(
+    key: string,
+    mint: () => Promise<MintedToken>,
+  ): Promise<string> {
+    const pending = this.mintEntry(mint);
+    this.remember(key, pending);
+    try {
+      const minted = await pending;
+      return minted.token;
+    } catch (error) {
+      if (this.entries.get(key) === pending) {
+        this.entries = new Map(
+          [...this.entries].filter(([other]) => other !== key),
+        );
+      }
+      throw error;
+    }
+  }
+}
+
+/**
+ * Talks to a person's Google Drive on their behalf: which token to use, where
+ * the Recipes folder is, and the `.cook` files in it. It holds no state of its
+ * own; the shared token cache is passed in.
+ */
 export class DriveService {
   /**
    * @param accounts - where the Drive link is stored
@@ -47,20 +169,91 @@ export class DriveService {
       throw new DriveNotConnectedError();
     }
     const sealed = user.refresh_token_enc;
-    return this.tokens.resolve(accessTokenKey(user.id, sealed), async () =>
-      accessTokenFor(sealed, {
-        decrypt: async (stored) =>
-          decryptSecret(stored, this.secrets.tokenKey()),
-        refresh: async (refreshToken) =>
-          refreshAccessToken({
-            refreshToken,
-            clientId: this.secrets.clientId(),
-            clientSecret: this.secrets.clientSecret(),
-          }),
-        forget: async (stored) =>
-          this.accounts.clearRefreshToken(user.id, stored),
-      }),
+    return this.tokens.resolve(
+      AccessTokenCache.keyFor(user.id, sealed),
+      async () => this.mintAccessToken(user.id, sealed),
     );
+  }
+
+  /**
+   * A fresh access token (and its lifetime) for the stored login `sealed`.
+   *
+   * Throws {@link DriveNotConnectedError} when there is no login, when Google
+   * no longer accepts it (it is forgotten first, so the person is offered
+   * "reconnect" everywhere instead of being stuck as "connected" with nothing
+   * working), or when it can't be unsealed. That last case is NOT forgotten: it
+   * means the key here is not the one the token was sealed with (a bad deploy,
+   * a rotation), and wiping every stored login over a configuration slip could
+   * not be undone by putting the key back. Anything else, like a network
+   * failure, is rethrown untouched.
+   */
+  async mintAccessToken(
+    userId: number,
+    sealed: string | null,
+  ): Promise<MintedToken> {
+    if (!sealed) {
+      throw new DriveNotConnectedError();
+    }
+    const refreshToken = await decryptSecret(
+      sealed,
+      this.secrets.tokenKey(),
+    ).catch(() => {
+      throw new DriveNotConnectedError();
+    });
+    try {
+      return await this.refreshAccessToken({
+        refreshToken,
+        clientId: this.secrets.clientId(),
+        clientSecret: this.secrets.clientSecret(),
+      });
+    } catch (error) {
+      if (isAuthFailure(error)) {
+        await this.accounts.clearRefreshToken(userId, sealed);
+        throw new DriveNotConnectedError();
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Trade a stored refresh token for a new access token with Google. A
+   * transport failure is rethrown unchanged so a passing error is not mistaken
+   * for a revoked login; a real HTTP failure keeps its status and body in the
+   * message so `isAuthFailure` can recognise a revoked one.
+   */
+  async refreshAccessToken(
+    params: RefreshParams,
+  ): Promise<AccessTokenResponse> {
+    const result = await new GoogleOAuthClient({
+      clientId: params.clientId,
+      clientSecret: params.clientSecret,
+    }).refreshAccessToken({ refreshToken: params.refreshToken });
+    if (!result.ok) {
+      if (result.status === undefined) {
+        throw new Error(result.error);
+      }
+      throw new Error(
+        result.status < 400
+          ? 'Token refresh failed: unexpected response'
+          : `Token refresh failed: ${result.status} ${result.raw}`,
+      );
+    }
+    return result.value;
+  }
+
+  /**
+   * Give a refresh token back to Google, ending chowdown's access to the
+   * person's Drive on Google's side too. Throws if Google refuses; an
+   * already-revoked token is an `invalid_token` refusal, which callers deleting
+   * an account are free to ignore.
+   */
+  async revokeToken(refreshToken: string): Promise<void> {
+    const result = await new GoogleOAuthClient({ clientId: '' }).revoke({
+      token: refreshToken,
+    });
+    if (!result.ok) {
+      throw new Error(`Token revocation failed: ${result.status}`);
+    }
   }
 
   /** Drop every cached access token of a person (they left or reconnected). */
@@ -152,7 +345,7 @@ export class DriveService {
         user.refresh_token_enc,
         this.secrets.tokenKey(),
       );
-      await revokeToken(refreshToken);
+      await this.revokeToken(refreshToken);
     } catch (error) {
       logError({
         event: 'account.drive_login_revoke_failed',

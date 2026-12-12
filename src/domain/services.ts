@@ -21,11 +21,8 @@ import { runtime } from '@/lib/cloudflare';
 import { D1RateLimitStore } from '@/lib/cloudflare/database/rate-limits';
 import { getDatabase } from '@/domain/db/client';
 import { BudgetService } from '@/domain/modules/budget';
-import {
-  DriveService,
-  createAccessTokenCache,
-  isDriveConnected,
-} from '@/domain/modules/drive';
+import { AccessTokenCache, DriveService } from '@/domain/modules/drive';
+import { isDriveConnected } from '@/domain/pure/drive/access';
 import {
   FavouriteRepository,
   FavouriteService,
@@ -125,7 +122,7 @@ const connectionNaming: ConnectionNaming = {
 };
 
 /** Access tokens minted lately, shared by every request this isolate serves. */
-const accessTokens = createAccessTokenCache();
+const accessTokens = new AccessTokenCache();
 
 /** The keys and client credentials the Drive link reads from the platform. */
 const driveSecrets: DriveSecrets = {

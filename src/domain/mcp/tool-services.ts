@@ -15,7 +15,7 @@
  */
 
 import { isUnitSystem } from '@/domain/pure/cooklang';
-import { DriveNotConnectedError } from '@/domain/modules/drive/access';
+import { DriveNotConnectedError } from '@/domain/pure/drive/access';
 import {
   tagCookSource,
   tagCookSourceBestEffort,
@@ -23,19 +23,19 @@ import {
 import {
   addMissingCover,
   convertImport,
-} from '@/domain/modules/recipes/to-cooklang';
+} from '@/domain/pure/recipe-import/to-cooklang';
 import { DAILY_BUDGETS } from '@/domain/modules/budget';
 import { services } from '@/domain/services';
 import { runtime } from '@/lib/cloudflare';
 import { errorMessage, logError } from '@/utils/log';
 import { BackendFailureError } from '@/domain/mcp/kit';
 import type { ScenarioDeps } from '@/domain/mcp/scenarios';
-import type { ConversionOptions } from '@/domain/modules/recipes/to-cooklang';
+import type { ConversionOptions } from '@/domain/pure/recipe-import/to-cooklang';
 import type { UnitSystem } from '@/domain/pure/cooklang';
-import type { ExistingRecipe } from '@/domain/modules/recipes/import-recipe';
+import type { ExistingRecipe } from '@/domain/pure/recipe-import/import-recipe';
 import type { User } from '@/domain/modules/identity';
 import type { EmbeddingRow } from '@/domain/modules/search';
-import type { DriveFile } from '@/domain/modules/drive/api';
+import type { DriveFile } from '@/domain/pure/drive/api';
 
 /**
  * Run one outside call and turn any failure of it into a {@link BackendFailureError}

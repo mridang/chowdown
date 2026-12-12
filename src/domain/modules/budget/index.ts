@@ -17,3 +17,4 @@
 
 export { DAILY_BUDGETS } from './model';
 export { BudgetService } from './service';
+export type { BudgetStore } from './ports';

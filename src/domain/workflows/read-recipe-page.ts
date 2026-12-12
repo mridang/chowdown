@@ -55,7 +55,6 @@ export class ReadRecipePage {
    */
   async run(userId: number, driveFileId: string): Promise<RecipePageRows> {
     const { db } = this;
-    // The ids in this recipe's stored similar list, as a subquery.
     const similarIds = sql`(select json_extract(j.value, '$.id') from ${embeddings}, json_each(${embeddings.similar}) as j where ${embeddings.user_id} = ${userId} and ${embeddings.drive_file_id} = ${driveFileId})`;
     const [
       recipeRows,

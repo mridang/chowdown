@@ -1,54 +1,32 @@
 /**
  * @packageDocumentation
  *
- * A person's Google Drive link: the Google sign-in client, the Drive API
- * client, the access token to use, the Recipes folder and the `.cook` files in
- * it. The Drive tokens stay on the `users` row; the module reads them through
- * the {@link DriveAccounts} port that the identity module satisfies.
+ * A person's Google Drive link: the access token to use, the Recipes folder and
+ * the `.cook` files in it. The Drive tokens stay on the `users` row; the module
+ * reads them through the {@link DriveAccounts} port that the identity module
+ * satisfies. The stateless pieces (the Drive and Google HTTP clients, the
+ * connect link, the grant check) are in `@/domain/pure/drive` so views and
+ * routes can use them without server code.
  *
  * @example
  * ```ts
- * import { DriveService } from '@/domain/modules/drive';
+ * import { AccessTokenCache, DriveService } from '@/domain/modules/drive';
  *
- * const drive = new DriveService(accounts, secrets, cache);
+ * const drive = new DriveService(accounts, secrets, new AccessTokenCache());
  * const token = await drive.accessTokenFor(user);
  * const files = await drive.listRecipeFiles(folderId, token);
  * ```
  */
 
-export { DriveService, RECIPES_FOLDER_NAME } from './service';
-export type { DriveAccounts, DriveSecrets, DriveUser } from './ports';
-export {
-  DriveNotConnectedError,
-  driveAttemptOf,
-  driveConnectHref,
-  driveResultPath,
-  isAuthFailure,
-  isDriveConnected,
-  sessionHintStale,
-  wasDriveConnected,
-  type DriveAttempt,
-} from './access';
-export {
-  checkDriveGrant,
-  type DriveGrant,
-  type DriveGrantCheck,
-} from './grant';
-export {
-  DRIVE_SCOPE,
-  DRIVE_SCOPES,
-  buildDriveAuthUrl,
-  grantedDrive,
-  refreshAccessToken,
-  revokeToken,
-} from './oauth';
+export { AccessTokenCache, DriveService } from './service';
 export {
   ACCESS_TOKEN_MAX_AGE_SECONDS,
   ACCESS_TOKEN_SAFETY_SECONDS,
-  accessTokenKey,
-  createAccessTokenCache,
-  type AccessTokenCache,
+  COOK_MIME,
+  MAX_CACHED_TOKENS,
+  RECIPES_FOLDER_NAME,
+  type AccessTokenCacheOptions,
   type MintedToken,
-} from './token-cache';
-export { DriveClient, isDriveFileId, type DriveFile } from './api';
-export { GoogleOAuthClient, SIGN_IN_SCOPES } from './google';
+  type RefreshParams,
+} from './model';
+export type { DriveAccounts, DriveSecrets, DriveUser } from './ports';

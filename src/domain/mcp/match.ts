@@ -11,7 +11,7 @@
 
 import { foldText } from '@/domain/pure/format';
 import { recipeDisplayName } from '@/domain/pure/cooklang';
-import type { DriveFile } from '@/domain/modules/drive/api';
+import type { DriveFile } from '@/domain/pure/drive/api';
 
 /** What a reference to a recipe turned out to mean. */
 export type FileMatch =

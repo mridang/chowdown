@@ -6,7 +6,7 @@ import { DriveConnectNotice } from '@/domain/views/site';
 import {
   isDriveConnected,
   wasDriveConnected,
-} from '@/domain/modules/drive/access';
+} from '@/domain/pure/drive/access';
 import { mcpUrl } from '@/domain/pure/oauth/connected-apps';
 import {
   Card,

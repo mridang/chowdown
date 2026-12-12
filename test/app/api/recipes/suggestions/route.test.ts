@@ -7,12 +7,12 @@ import {
   jest,
 } from '@jest/globals';
 
-import { DriveNotConnectedError } from '@/domain/modules/drive/access';
+import { DriveNotConnectedError } from '@/domain/pure/drive/access';
 import {
   installCloudflareContext,
   sqliteD1,
 } from '../../../../fixtures/db/sqlite-d1';
-import type { DriveFile } from '@/domain/modules/drive/api';
+import type { DriveFile } from '@/domain/pure/drive/api';
 
 const AI_ERROR = /AiError|99/u;
 

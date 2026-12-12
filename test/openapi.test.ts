@@ -12,7 +12,7 @@ import {
 } from '@jest/globals';
 
 import { isObject } from '@/domain/pure/http/api/json';
-import { createRecipeImport } from '@/domain/modules/recipes/imports';
+import { ImportRepository } from '@/domain/modules/recipes';
 import { getDatabase } from '@/domain/db/client';
 import { SCOPE_READ } from '@/domain/mcp/app';
 import { appendNote } from '@/domain/pure/cooklang';
@@ -26,7 +26,7 @@ import {
 import { fakeHeaders } from './fixtures/auth-test-kit';
 import type { World } from './app/api/world';
 import type { ImportItem } from '@/domain/modules/recipes/model';
-import type { ImportUnit } from '@/domain/modules/recipes/import-blob';
+import type { ImportUnit } from '@/domain/pure/recipe-import/import-blob';
 
 const collator = new Intl.Collator();
 
@@ -260,7 +260,7 @@ async function arrange(): Promise<void> {
       "INSERT INTO embeddings (user_id, drive_file_id, title, vector, similar) VALUES (?, 'r1', 'Curry', '[]', ?)",
     )
     .run(uid, JSON.stringify([{ id: 'x', title: 'Ex' }]));
-  await createRecipeImport(getDatabase(), uid, [
+  await new ImportRepository(getDatabase()).create(uid, [
     { title: 'A', status: 'DRAFT', cooklang: '>> title: A\n' },
   ]);
   world.raw

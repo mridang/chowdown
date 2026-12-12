@@ -36,7 +36,7 @@ import {
 import {
   MAX_IMPORT_UNITS,
   planImport,
-} from '@/domain/modules/recipes/import-blob';
+} from '@/domain/pure/recipe-import/import-blob';
 import { services } from '@/domain/services';
 import { DAILY_BUDGETS } from '@/domain/modules/budget';
 

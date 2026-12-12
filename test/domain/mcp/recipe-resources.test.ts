@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { DriveNotConnectedError } from '@/domain/modules/drive/access';
+import { DriveNotConnectedError } from '@/domain/pure/drive/access';
 import { BackendFailureError, RpcError } from '@/domain/mcp/kit';
 import {
   RECIPE_TEMPLATE,

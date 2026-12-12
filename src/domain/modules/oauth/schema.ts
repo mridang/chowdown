@@ -18,7 +18,8 @@ import { sql } from 'drizzle-orm';
  * OAuth clients (assistants allowed to ask for access). `kind` is `dcr` for a
  * dynamically registered client or `cimd` for one resolved from a Client ID
  * Metadata Document (cached; `fetched_at` says how fresh). `redirect_uris` is a
- * JSON array.
+ * JSON array. The two `kind` indexes let the background sweep find unused
+ * clients by kind and age (migration 0019).
  */
 export const oauthClients = sqliteTable(
   'oauth_clients',
@@ -39,7 +40,6 @@ export const oauthClients = sqliteTable(
     logo_uri: text('logo_uri'),
   },
   (table) => [
-    // The background sweep finds unused clients by kind and age (migration 0019).
     index('idx_oauth_clients_kind_created').on(table.kind, table.created_at),
     index('idx_oauth_clients_kind_fetched').on(table.kind, table.fetched_at),
   ],
@@ -59,7 +59,11 @@ export const oauthAssertions = sqliteTable(
   ],
 );
 
-/** One user's approval of one client; revoking it revokes all its tokens. */
+/**
+ * One user's approval of one client; revoking it revokes all its tokens. The
+ * `idx_oauth_grants_revoked_used` index uses the same `coalesce` expression as
+ * the background sweep's query, so the planner can use it (migration 0019).
+ */
 export const oauthGrants = sqliteTable(
   'oauth_grants',
   {
@@ -75,7 +79,6 @@ export const oauthGrants = sqliteTable(
   (table) => [
     index('idx_oauth_grants_user_client').on(table.user_id, table.client_id),
     index('idx_oauth_grants_client').on(table.client_id),
-    // The expression matches the sweep's query so the planner can use it (migration 0019).
     index('idx_oauth_grants_revoked_used').on(
       table.revoked_at,
       sql`coalesce(${table.last_used_at}, ${table.created_at})`,
