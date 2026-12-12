@@ -114,7 +114,7 @@ describe('listRecipeFiles', () => {
     expect(files.map((f) => f.id)).toEqual(['1', '3']);
   });
 
-  it('gives up after a sane number of pages rather than looping forever', async () => {
+  it('fails after a sane number of pages rather than looping forever or returning a cut list', async () => {
     const fetchMock = jest.fn(async () =>
       Response.json(
         { files: [], nextPageToken: 'again' },
@@ -124,8 +124,7 @@ describe('listRecipeFiles', () => {
       ),
     );
     globalThis.fetch = fetchMock;
-    const files = await listRecipeFiles('folder', 'tok');
-    expect(files).toEqual([]);
+    await expect(listRecipeFiles('folder', 'tok')).rejects.toThrow('pages');
     expect(fetchMock).toHaveBeenCalledTimes(20);
   });
 });

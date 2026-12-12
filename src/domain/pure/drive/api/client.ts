@@ -49,6 +49,28 @@ export function isDriveFileId(id: string): boolean {
 }
 
 /**
+ * Escape a value for use inside a single-quoted Drive query string.
+ *
+ * @param value - The raw text.
+ * @returns The text with backslashes and single quotes escaped.
+ */
+function quoted(value: string): string {
+  return value.replaceAll('\\', '\\\\').replaceAll("'", String.raw`\'`);
+}
+
+/**
+ * Throw unless `id` is shaped like a Drive file id.
+ *
+ * @param id - The candidate id.
+ * @throws When the id has characters a Drive file id never has.
+ */
+function requireFileId(id: string): void {
+  if (!isDriveFileId(id)) {
+    throw new Error(`Not a Drive file id: ${JSON.stringify(id)}`);
+  }
+}
+
+/**
  * A Google Drive v3 client for one access token. Build one per token, and in
  * tests pass a `fetcher` in place of the global `fetch`. The client holds no app
  * or domain knowledge: each method takes the folder id, file id or name it acts on.
@@ -102,8 +124,8 @@ export class DriveClient {
    * Return the id of the folder called `name`, creating the folder when none
    * exists. The search skips trashed items and anything that is not a folder.
    * Under `drive.file` only folders this app created are visible, so a hit is
-   * always one of ours and never an unrelated folder the user owns. The name goes
-   * into the search query as given, so it must not contain a single quote.
+   * always one of ours and never an unrelated folder the user owns. Backslashes and
+   * single quotes in the name are escaped before it goes into the search query.
    *
    * @param name - The folder name.
    * @returns The id of the existing or newly created folder.
@@ -111,7 +133,7 @@ export class DriveClient {
    */
   async ensureFolder(name: string): Promise<string> {
     const listing = await this.#list({
-      q: `name='${name}' and mimeType='${FOLDER_MIME}' and trashed=false`,
+      q: `name='${quoted(name)}' and mimeType='${FOLDER_MIME}' and trashed=false`,
       fields: 'files(id,name)',
       spaces: 'drive',
     });
@@ -146,11 +168,11 @@ export class DriveClient {
   /**
    * List the files directly inside a folder, with their creation and
    * modification times. Reads up to 20 pages of 1000 files each, so a folder of
-   * up to 20,000 files is read in full. A longer folder is cut short, and the
-   * files past the cut would look deleted to a caller.
+   * up to 20,000 files is read in full.
    *
    * @param folderId - The id of the folder to list.
    * @returns The files directly inside the folder, sorted by name.
+   * @throws When the folder has more pages than the limit, because a partial list would make the rest look deleted.
    */
   async listFiles(folderId: string): Promise<readonly DriveFile[]> {
     return this.#listPages(`'${folderId}' in parents and trashed=false`);
@@ -158,7 +180,7 @@ export class DriveClient {
 
   /**
    * Every file matching the Drive query `q`, reading page after page until Drive
-   * reports no next page or {@link MAX_LIST_PAGES} pages have been read.
+   * reports no next page, and throwing when {@link MAX_LIST_PAGES} pages are not enough.
    */
   async #listPages(
     q: string,
@@ -174,21 +196,26 @@ export class DriveClient {
     });
     const files = listing.files ?? [];
     const next = listing.nextPageToken;
-    return next && page + 1 < MAX_LIST_PAGES
-      ? [...files, ...(await this.#listPages(q, next, page + 1))]
-      : files;
+    if (!next) {
+      return files;
+    }
+    if (page + 1 >= MAX_LIST_PAGES) {
+      throw new Error(`Drive list has more than ${MAX_LIST_PAGES} pages`);
+    }
+    return [...files, ...(await this.#listPages(q, next, page + 1))];
   }
 
   /**
    * Read a file's content as text. This is a media download sent as a direct
-   * fetch. The id goes into the URL as given, so pass only an id that
-   * {@link isDriveFileId} accepts.
+   * fetch. The id goes into the URL as given, and the method throws for
+   * an id that {@link isDriveFileId} refuses.
    *
    * @param fileId - The Drive id of the file.
    * @returns The raw text of the file.
    * @throws On a non-2xx answer.
    */
   async getContent(fileId: string): Promise<string> {
+    requireFileId(fileId);
     const response = await this.#fetch(
       `${DRIVE_API}/files/${fileId}?alt=media`,
       {
@@ -261,7 +288,7 @@ export class DriveClient {
   /**
    * Replace a file's content with a media upload (PATCH). Only the content
    * changes, and the file keeps its name and folder. The id goes into the URL as
-   * given, so pass only an id that {@link isDriveFileId} accepts.
+   * given, so the method throws for an id that {@link isDriveFileId} refuses.
    *
    * @param fileId - The Drive id of the file.
    * @param content - The new content.
@@ -273,6 +300,7 @@ export class DriveClient {
     content: string,
     contentType = 'text/plain; charset=UTF-8',
   ): Promise<void> {
+    requireFileId(fileId);
     const response = await this.#fetch(
       `${DRIVE_UPLOAD}/files/${fileId}?uploadType=media&fields=id`,
       {
@@ -295,14 +323,14 @@ export class DriveClient {
    * Move a file to the Drive trash. This is not a permanent delete, so the user
    * can still restore the file from Drive for about 30 days. A file that is
    * already gone returns `'missing'`, which makes deleting twice harmless. Any
-   * other failure throws. The id goes into the URL as given, so pass only an id
-   * that {@link isDriveFileId} accepts.
+   * other failure throws, as does an id that {@link isDriveFileId} refuses.
    *
    * @param fileId - The Drive id of the file.
    * @returns `'trashed'` when the file moved to the trash, or `'missing'` when Drive answers 404.
    * @throws On any non-2xx answer other than 404.
    */
   async trashFile(fileId: string): Promise<'trashed' | 'missing'> {
+    requireFileId(fileId);
     const response = await this.#fetch(
       `${DRIVE_API}/files/${fileId}?fields=id`,
       {
