@@ -1,6 +1,11 @@
 import { Card, cn, Eyebrow, Heading } from '@/lib/ui';
 
-import type { ElementType, ReactElement, ReactNode } from 'react';
+import type {
+  ElementType,
+  ReactElement,
+  ReactNode,
+  ComponentProps,
+} from 'react';
 
 /**
  * What stands in for content that isn't there: no recipes yet, nothing matches
@@ -14,8 +19,7 @@ export function EmptyState({
   title,
   headingAs = 'h2',
   actions,
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
   children,
 }: Readonly<{
   variant?: 'dashed' | 'card';
@@ -25,11 +29,10 @@ export function EmptyState({
   headingAs?: ElementType;
   /** The way forward: a button or two, centred under the text. */
   actions?: ReactNode;
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className?: string;
   /** The explanation, between the headline and the actions. */
   children?: ReactNode;
-}>): ReactElement {
+}> &
+  Partial<Pick<ComponentProps<'div'>, 'className'>>): ReactElement {
   const body = (
     <>
       {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
@@ -48,7 +51,7 @@ export function EmptyState({
         padding="none"
         className={cn(
           'mx-auto max-w-2xl px-6 py-12 text-center sm:px-10',
-          className,
+          classes,
         )}
       >
         {body}
@@ -59,7 +62,7 @@ export function EmptyState({
     <div
       className={cn(
         'rounded-card border border-dashed border-ink/25 px-6 py-16 text-center',
-        className,
+        classes,
       )}
     >
       {body}

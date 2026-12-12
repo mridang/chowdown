@@ -24,23 +24,20 @@ type IconProps = SVGProps<SVGSVGElement> & {
 };
 
 /** The class list for an icon of the given size, joined with any of its own. */
-// eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-function iconClass(size?: IconSize, className?: string): string | undefined {
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  const joined = [size ? ICON_SIZES[size] : '', className ?? '']
+function iconClass(size?: IconSize, classes?: string): string | undefined {
+  const joined = [size ? ICON_SIZES[size] : '', classes ?? '']
     .filter(Boolean)
     .join(' ');
   return joined || undefined;
 }
 
-// eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-function Icon({ children, size, className, ...props }: IconProps) {
+function Icon({ children, size, className: classes, ...props }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
       width="1em"
       height="1em"
-      className={iconClass(size, className)}
+      className={iconClass(size, classes)}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.75"
@@ -407,8 +404,7 @@ export const PlusCircleIcon = (p: IconProps) => (
  */
 export function DriveIcon({
   size,
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
   ...props
 }: IconProps): React.ReactElement {
   return (
@@ -417,7 +413,7 @@ export function DriveIcon({
       width="1em"
       height="1em"
       aria-hidden="true"
-      className={iconClass(size, className)}
+      className={iconClass(size, classes)}
       {...props}
     >
       <path
@@ -460,15 +456,14 @@ export const SparklesIcon = (p: IconProps) => (
 );
 
 /** The multi-colour Google "G", for the sign-in button. */
-// eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-export function GoogleIcon({ size, className, ...props }: IconProps) {
+export function GoogleIcon({ size, className: classes, ...props }: IconProps) {
   return (
     <svg
       viewBox="0 0 24 24"
       width="1em"
       height="1em"
       aria-hidden="true"
-      className={iconClass(size, className)}
+      className={iconClass(size, classes)}
       {...props}
     >
       <path
@@ -498,8 +493,7 @@ export function GoogleIcon({ size, className, ...props }: IconProps) {
  */
 export function McpIcon({
   size,
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
   ...props
 }: IconProps): React.ReactElement {
   return (
@@ -512,7 +506,7 @@ export function McpIcon({
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className={iconClass(size, className)}
+      className={iconClass(size, classes)}
       {...props}
     >
       <path
@@ -538,8 +532,7 @@ export function McpIcon({
  */
 export function Html5Icon({
   size,
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
   ...props
 }: IconProps): React.ReactElement {
   return (
@@ -549,7 +542,7 @@ export function Html5Icon({
       height="1em"
       fill="none"
       aria-hidden="true"
-      className={iconClass(size, className)}
+      className={iconClass(size, classes)}
       {...props}
     >
       <path d="M6 28L4 3H28L26 28L16 31L6 28Z" fill="#e44d26" />

@@ -113,7 +113,7 @@ describe('sizesFor', () => {
 describe('CoverImage sizes', () => {
   const props = {
     src: 'https://cdn.example.com/a.jpg',
-    // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
+    // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name the test passes
     className: 'mt-2',
     fallback: FALLBACK,
     sizes: '50vw',

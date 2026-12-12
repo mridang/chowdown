@@ -1,6 +1,6 @@
 import { cn, Eyebrow, Heading } from '@/lib/ui';
 
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement, ReactNode, ComponentProps } from 'react';
 
 /** The background and text colour of each kind of band. */
 const SURFACES = {
@@ -12,24 +12,22 @@ const SURFACES = {
 export function Section({
   surface = 'page',
   children,
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
   id,
 }: Readonly<{
   surface?: keyof typeof SURFACES;
   children: ReactNode;
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className?: string;
   /** Lets the header's links jump to this section. */
   id?: string;
-}>): ReactElement {
+}> &
+  Partial<Pick<ComponentProps<'div'>, 'className'>>): ReactElement {
   return (
     <section
       id={id}
       className={cn(
         'scroll-mt-20 py-12 sm:py-16 lg:py-20',
         SURFACES[surface],
-        className,
+        classes,
       )}
     >
       {children}

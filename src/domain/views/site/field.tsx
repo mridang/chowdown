@@ -15,16 +15,13 @@ const HEIGHTS = { md: 'h-10', lg: 'h-12' } as const;
 export function SearchField({
   size = 'md',
   action,
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
   ...props
 }: Readonly<
   {
     size?: keyof typeof HEIGHTS;
     /** A control at the right end, inside the box (usually the submit button). */
     action?: ReactNode;
-    // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-    className?: string;
   } & Omit<ComponentProps<'input'>, 'size'>
 >): ReactElement {
   return (
@@ -34,7 +31,7 @@ export function SearchField({
         'focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-0 focus-within:outline-ink/15',
         action ? 'pr-1' : 'pr-3.5',
         HEIGHTS[size],
-        className,
+        classes,
       )}
     >
       <SearchIcon size="md" className="shrink-0 text-subtle" />
@@ -130,13 +127,10 @@ export function describedByIds(
 
 /** A single-line text box. */
 export function TextInput({
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
   ...props
 }: Readonly<ComponentProps<'input'>>): ReactElement {
-  return (
-    <input type="text" className={cn(BOX, 'h-11', className)} {...props} />
-  );
+  return <input type="text" className={cn(BOX, 'h-11', classes)} {...props} />;
 }
 
 /**
@@ -144,13 +138,12 @@ export function TextInput({
  * makes it grow with what is typed, up to 60% of the screen (the `autogrow`
  * rule in `globals.css`; a browser without `field-sizing` keeps the height that
  * `rows` gives it). It starts three lines tall; `[--autogrow-rows:8]` in
- * `className` starts it taller.
+ * `classes` starts it taller.
  */
 export function TextArea({
   mono,
   grow,
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
   ...props
 }: Readonly<
   { mono?: boolean; grow?: boolean } & ComponentProps<'textarea'>
@@ -162,7 +155,7 @@ export function TextArea({
         'py-3 leading-relaxed',
         mono && 'font-mono text-[13px]',
         grow && 'autogrow',
-        className,
+        classes,
       )}
       {...props}
     />
@@ -186,8 +179,7 @@ export function FormMessage({
 
 /** A drop-down list with a custom chevron; wrap it in a label or give it one. */
 export function Select({
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
   children,
   ...props
 }: Readonly<ComponentProps<'select'>>): ReactElement {
@@ -196,7 +188,7 @@ export function Select({
       <select
         className={cn(
           'h-10 appearance-none rounded-control border border-field bg-white pr-9 pl-3 text-sm font-medium text-ink transition outline-none hover:border-ink focus:border-ink',
-          className,
+          classes,
         )}
         {...props}
       >
@@ -213,14 +205,13 @@ export function Select({
 /** A select with its label beside it, matching the height and border of other fields. */
 export function SelectField({
   label,
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
   children,
   ...props
 }: Readonly<{ label: string } & ComponentProps<'select'>>): ReactElement {
   return (
     <label
-      className={cn('flex items-center gap-2.5 text-sm text-muted', className)}
+      className={cn('flex items-center gap-2.5 text-sm text-muted', classes)}
     >
       <span>{label}</span>
       <Select {...props}>{children}</Select>

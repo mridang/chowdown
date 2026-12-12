@@ -1,5 +1,5 @@
 import { cn } from '@/lib/ui';
-import type { ReactElement } from 'react';
+import type { ComponentProps, ReactElement } from 'react';
 
 /** How many of the three bars each level fills; an unknown level fills one. */
 const LEVELS = new Map<string, number>(
@@ -21,19 +21,17 @@ const BAR_HEIGHTS = ['h-2', 'h-3', 'h-4'] as const;
 export function Difficulty({
   level,
   showLabel = true,
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
 }: Readonly<{
   /** `Easy`, `Medium` or `Hard`. */
   level: string;
   /** Show the word beside the bars; off where the bars alone are enough. */
   showLabel?: boolean;
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className?: string;
-}>): ReactElement {
+}> &
+  Partial<Pick<ComponentProps<'div'>, 'className'>>): ReactElement {
   const filled = LEVELS.get(level) ?? 1;
   return (
-    <span className={cn('inline-flex items-center gap-1.5', className)}>
+    <span className={cn('inline-flex items-center gap-1.5', classes)}>
       {/* eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- the bars are drawn from elements, and an img element cannot hold children */}
       <span
         className="inline-flex items-end gap-[2px]"

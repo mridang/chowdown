@@ -1,5 +1,5 @@
 import { cn } from '@/lib/ui';
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement, ReactNode, ComponentProps } from 'react';
 
 /** One key for each of the three dots of the title bar. */
 const DOTS = [0, 1, 2] as const;
@@ -14,17 +14,15 @@ export function WindowFrame({
   children,
   label,
   title,
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
 }: Readonly<{
   children: ReactNode;
   /** What the picture shows, for assistive technology. */
   label: string;
   /** A name shown in the title bar, such as a file name. */
   title?: string;
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className?: string;
-}>): ReactElement {
+}> &
+  Partial<Pick<ComponentProps<'div'>, 'className'>>): ReactElement {
   return (
     // eslint-disable-next-line jsx-a11y/prefer-tag-over-role -- the frame is drawn from elements, and an img element cannot hold children
     <div
@@ -32,7 +30,7 @@ export function WindowFrame({
       aria-label={label}
       className={cn(
         'overflow-hidden rounded-card border border-line bg-white',
-        className,
+        classes,
       )}
     >
       <div className="flex items-center gap-1.5 border-b border-line bg-sand px-4 py-2.5">

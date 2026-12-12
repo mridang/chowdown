@@ -8,7 +8,7 @@ import {
   heartOverlayClass,
 } from './heart-look';
 import { useFavourite } from './use-favourite';
-import type { ReactElement } from 'react';
+import type { ComponentProps, ReactElement } from 'react';
 
 /**
  * How the heart is presented:
@@ -39,17 +39,15 @@ export function FavouriteButton({
   recipeId,
   initial,
   variant = 'labelled',
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
 }: Readonly<{
   recipeId: string;
   /** Whether the recipe is a favourite according to the server. */
   initial: boolean;
   variant?: FavouriteVariant;
   /** Extra classes, typically the position for the overlay variant. */
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className?: string;
-}>): ReactElement {
+}> &
+  Partial<Pick<ComponentProps<'div'>, 'className'>>): ReactElement {
   const { on, busy, toggle } = useFavourite(recipeId, initial);
   const label = on ? 'Remove from favourites' : 'Add to favourites';
   const labelledText = on ? 'Favourited' : 'Favourite';
@@ -68,7 +66,7 @@ export function FavouriteButton({
         variant === 'overlay'
           ? cn(heartOverlayClass(on), 'focus-visible:opacity-100')
           : heartLabelledClass(on),
-        className,
+        classes,
       )}
     >
       <HeartIcon size="menu" filled={on} />

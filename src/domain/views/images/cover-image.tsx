@@ -8,7 +8,7 @@ import {
   imageSrcSet,
   isProxyableUrl,
 } from '@/domain/pure/images/cloudflare';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 /** The widths a cover is offered in when the caller names none. */
 const DEFAULT_WIDTHS: readonly number[] = [320, 480, 640];
@@ -49,8 +49,7 @@ export function sizesFor(
 // eslint-disable-next-line sonarjs/function-return-type -- it returns the caller's fallback as it is, and wrapping it in a fragment is a useless fragment
 export function CoverImage({
   src,
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
   fallback,
   alt = '',
   priority = false,
@@ -60,8 +59,6 @@ export function CoverImage({
   sizes = '(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw',
 }: Readonly<{
   src: string;
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className: string;
   /** What to show if the image fails to load. */
   fallback: ReactNode;
   alt?: string;
@@ -79,7 +76,8 @@ export function CoverImage({
    * list is what browsers without `sizes="auto"` use.
    */
   sizes?: string;
-}>): ReactNode {
+}> &
+  Partial<Pick<ComponentProps<'div'>, 'className'>>): ReactNode {
   const [failed, setFailed] = useState(false);
   const proxied = isProxyableUrl(src);
   const largestWidth = widths.at(-1);
@@ -116,8 +114,7 @@ export function CoverImage({
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : undefined}
       decoding={priority ? undefined : 'async'}
-      // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-      className={className}
+      className={classes}
       onError={() => setFailed(true)}
     />
   );

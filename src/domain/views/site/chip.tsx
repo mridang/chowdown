@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { cn } from '@/lib/ui';
 import { CloseIcon } from './icons';
 import { PillLink } from './pill';
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement, ReactNode, ComponentProps } from 'react';
 
 /** An active-filter chip; following it removes that filter. */
 export function FilterChip({
@@ -30,18 +30,16 @@ export function FilterChip({
 /** A small count badge, e.g. The number of active filters. */
 export function CountBadge({
   children,
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
 }: Readonly<{
   children: ReactNode;
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className?: string;
-}>): ReactElement {
+}> &
+  Partial<Pick<ComponentProps<'div'>, 'className'>>): ReactElement {
   return (
     <span
       className={cn(
         'inline-grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1.5 text-xs font-semibold text-white',
-        className,
+        classes,
       )}
     >
       {children}

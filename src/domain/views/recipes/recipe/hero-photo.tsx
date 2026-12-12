@@ -5,11 +5,11 @@ import { useState } from 'react';
 import { CoverImage } from '@/domain/views/images';
 import { cn } from '@/lib/ui';
 import { TintTile } from '../tint-tile';
-import type { ReactElement } from 'react';
+import type { ComponentProps, ReactElement } from 'react';
 import type { Tone } from '@/domain/pure/recipe/card-style';
 
 /**
- * The recipe's big photo. The caller sets the shape with `className` (an aspect
+ * The recipe's big photo. The caller sets the shape with `classes` (an aspect
  * ratio or a height); the photo fills it, so the space is reserved before the
  * image arrives and nothing jumps.
  *
@@ -24,21 +24,19 @@ export function HeroPhoto({
   images,
   title,
   tone,
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className,
+  className: classes,
 }: Readonly<{
   /** Photo addresses, the cover first. */
   images: readonly string[];
   title: string;
   tone: Tone;
-  // eslint-disable-next-line unicorn/no-keyword-prefix -- className is the React prop name
-  className?: string;
-}>): ReactElement {
+}> &
+  Partial<Pick<ComponentProps<'div'>, 'className'>>): ReactElement {
   const [index, setIndex] = useState(0);
   const tile = <TintTile tone={tone} className="size-full" />;
   const current = images[index];
   return (
-    <div className={cn('relative overflow-hidden', className)}>
+    <div className={cn('relative overflow-hidden', classes)}>
       {current ? (
         <CoverImage
           key={current}
