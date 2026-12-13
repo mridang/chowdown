@@ -17,7 +17,6 @@ import type { World } from '../../api/world';
 const DRIVE = /^drive\./u;
 
 const tracing = installFakeTracing();
-// eslint-disable-next-line tslop/no-module-mocking -- next/headers is a framework module the code under test imports directly, and it only works inside a Next request
 jest.unstable_mockModule('next/headers', () => ({ headers: fakeHeaders }));
 
 const { GET } = await import('@/app/auth/drive/route');

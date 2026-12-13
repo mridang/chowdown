@@ -11,7 +11,6 @@ import { fakeHeaders } from '../../../fixtures/auth-test-kit';
 import { addRecipe, fakeGoogle, fromApp, openWorld, signIn } from '../world';
 import type { World } from '../world';
 
-// eslint-disable-next-line tslop/no-module-mocking -- next/headers is a framework module the code under test imports directly, and it only works inside a Next request
 jest.unstable_mockModule('next/headers', () => ({ headers: fakeHeaders }));
 
 const { GET, POST } = await import('@/app/api/recipes/route');

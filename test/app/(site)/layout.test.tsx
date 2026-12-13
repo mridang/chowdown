@@ -5,7 +5,6 @@ import type { ReactNode } from 'react';
 const DIV_DATA_TESTID =
   /^<div data-testid="nuqs"><div data-testid="shell">.*<\/div><\/div>$/u;
 
-// eslint-disable-next-line tslop/no-module-mocking -- nuqs/adapters/next/app is a framework module the layout imports directly, and it needs a Next router
 jest.unstable_mockModule('nuqs/adapters/next/app', () => ({
   NuqsAdapter: ({ children }: { readonly children: ReactNode }) => (
     <div data-testid="nuqs">{children}</div>

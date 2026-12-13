@@ -15,7 +15,6 @@ import type { World } from '../../../app/api/world';
 
 const tracing = installFakeTracing();
 
-// eslint-disable-next-line tslop/no-module-mocking -- next/headers needs a request scope that only the Next runtime provides; the source reads it by import
 jest.unstable_mockModule('next/headers', () => ({ headers: fakeHeaders }));
 
 const { services } = await import('@/domain/services');
