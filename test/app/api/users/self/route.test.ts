@@ -1,13 +1,7 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  jest,
-} from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 
 import { SESSION_COOKIE } from '@/domain/modules/identity';
+import { DELETE, GET, dynamic } from '@/app/api/users/self/route';
 import {
   SESSION_COOKIE_NAME,
   signedSessionFor,
@@ -43,14 +37,10 @@ const left = (table: string, column = 'id') =>
 /** Each time the app tidied up after a deleted account: whose, and which users were left then. */
 const tidied: { id: number; users: string[] }[] = [];
 
-// eslint-disable-next-line tslop/no-module-mocking -- @/app/api/users/self/after-deleted is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/app/api/users/self/after-deleted', () => ({
-  afterAccountDeleted: (user: Readonly<User>) => {
-    tidied.push({ id: user.id, users: left('users') });
-  },
-}));
-
-const { DELETE, GET, dynamic } = await import('@/app/api/users/self/route');
+/** The tidy-up the route is given in place of the app's own: it records whose account went, and who was left. */
+const tidyUp = (user: Readonly<User>): void => {
+  tidied.push({ id: user.id, users: left('users') });
+};
 
 beforeEach(async () => {
   tidied.length = 0;
@@ -86,10 +76,12 @@ afterEach(() => restore());
 const read = async (headers?: Record<string, string>) =>
   GET(new Request(URL, { headers: headers ?? { cookie } }));
 
-/** A DELETE of the account with the given headers. */
+/** A DELETE of the account with the given headers, tidying up with the test's recorder. */
 const remove = async (headers?: Record<string, string>) =>
   DELETE(
     new Request(URL, { method: 'DELETE', headers: headers ?? { cookie } }),
+    undefined,
+    tidyUp,
   );
 
 describe('GET /api/users/self', () => {
