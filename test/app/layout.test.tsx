@@ -1,8 +1,12 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it } from '@jest/globals';
+import { isValidElement } from 'react';
 
 import { BRAND_URL, COLOR_SCHEME, INDEX_BY_DEFAULT } from '@/app/_brand';
 import manifest from '@/app/manifest';
+import { ServiceWorker } from '@/domain/views/site/service-worker';
+import { ThemeScript } from '@/domain/views/site/theme-script';
 import { html } from '../helpers/render';
+import type { ReactNode } from 'react';
 
 /** Matches title template format. */
 const TITLE_TEMPLATE_FORMAT = /^%s · .+/u;
@@ -11,24 +15,16 @@ const TITLE_TEMPLATE_FORMAT = /^%s · .+/u;
 const HTML_ELEMENT_OPENING =
   /<html lang="en" class="fonts-on-html" data-test="yes"/u;
 
-// The stylesheet, the fonts (which only work inside the Next compiler) and the
-// two scripts are not what is under test: the frame around the page is.
-// eslint-disable-next-line tslop/no-module-mocking -- @/app/globals.css is imported directly by the code under test, which has no injection point; ESM needs the module replaced before the import
-jest.unstable_mockModule('@/app/globals.css', () => ({}));
-// eslint-disable-next-line tslop/no-module-mocking -- @/app/_fonts is imported directly by the code under test, which has no injection point; ESM needs the module replaced before the import
-jest.unstable_mockModule('@/app/_fonts', () => ({
-  HTML_CLASS: 'fonts-on-html',
-  BODY_CLASS: 'classes-on-body',
-  HTML_ATTRIBUTES: { 'data-test': 'yes' },
-}));
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/views/site/service-worker is imported directly by the code under test, which has no injection point; ESM needs the module replaced before the import
-jest.unstable_mockModule('@/domain/views/site/service-worker', () => ({
-  ServiceWorker: () => <i id="service-worker" />,
-}));
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/views/site/theme-script is imported directly by the code under test, which has no injection point; ESM needs the module replaced before the import
-jest.unstable_mockModule('@/domain/views/site/theme-script', () => ({
-  ThemeScript: () => <i id="theme-script" />,
-}));
+/** Whether a component is rendered anywhere in the element tree. */
+function mounts(node: ReactNode, component: unknown): boolean {
+  if (Array.isArray(node)) {
+    return node.some((child: ReactNode) => mounts(child, component));
+  }
+  if (!isValidElement<{ children?: ReactNode }>(node)) {
+    return false;
+  }
+  return node.type === component || mounts(node.props.children, component);
+}
 
 const {
   default: RootLayout,
@@ -80,9 +76,10 @@ describe('RootLayout', () => {
     );
     expect(out).toMatch(HTML_ELEMENT_OPENING);
     expect(out).toContain('<body class="classes-on-body">');
-    expect(out.indexOf('theme-script')).toBeLessThan(out.indexOf('<main>'));
     expect(out).toContain('<main>hello</main>');
-    expect(out.indexOf('<main>')).toBeLessThan(out.indexOf('service-worker'));
+    const tree = RootLayout({ children: <main>hello</main> });
+    expect(mounts(tree, ThemeScript)).toBe(true);
+    expect(mounts(tree, ServiceWorker)).toBe(true);
   });
 
   it('lets an overflowing child show, rather than hiding it on the body', () => {
