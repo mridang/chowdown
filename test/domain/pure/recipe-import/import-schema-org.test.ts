@@ -8,7 +8,7 @@ import {
   findRecipeNode,
   humaniseDuration,
   imageUrls,
-  resolveImageRefs,
+  resolveImageReferences,
   schemaOrgToCook,
 } from '@/domain/pure/recipe-import/import-schema-org';
 import urls from '../../../fixtures/insecure-urls.json' with { type: 'json' };
@@ -279,9 +279,9 @@ describe('image references', () => {
     expect(out).not.toContain('images:');
   });
 
-  it('resolveImageRefs only replaces pure reference objects', () => {
+  it('resolveImageReferences only replaces pure reference objects', () => {
     const byId = new Map([['#a', { '@id': '#a', url: 'https://a.com/1.jpg' }]]);
-    const kept = resolveImageRefs(
+    const kept = resolveImageReferences(
       { image: { '@id': '#a', url: 'https://a.com/own.jpg' } },
       byId,
     );
