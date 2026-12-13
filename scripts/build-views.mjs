@@ -92,8 +92,9 @@ const slimZodLocales = {
 
 await mkdir(outDir, { recursive: true });
 
-// eslint-disable-next-line functional/no-loop-statements -- the views are built one after another to keep esbuild's memory use flat
-for (const { name, title } of VIEWS) {
+// Each view waits for the one before it, which keeps esbuild's memory use flat.
+await VIEWS.reduce(async (previous, { name, title }) => {
+  await previous;
   const result = await build({
     entryPoints: [path.resolve(root, `src/views/${name}.tsx`)],
     bundle: true,
@@ -124,4 +125,4 @@ for (const { name, title } of VIEWS) {
   console.log(
     `built view "${name}" → ${KILOBYTES.format(html.length / 1024)} KB (${contentHash.slice(0, 12)})`,
   );
-}
+}, Promise.resolve());
