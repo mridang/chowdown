@@ -25,8 +25,6 @@ import {
 } from './app/api/world';
 import { fakeHeaders } from './fixtures/auth-test-kit';
 import type { World } from './app/api/world';
-import type { ImportItem } from '@/domain/modules/recipes/model';
-import type { ImportUnit } from '@/domain/pure/recipe-import/import-blob';
 
 const collator = new Intl.Collator();
 
@@ -35,21 +33,6 @@ const START_N3_DOT_N1_DOT = /^3\.1\./u;
 const START_HASH_SLASH = /^#\//u;
 
 jest.unstable_mockModule('next/headers', () => ({ headers: fakeHeaders }));
-// Importing fetches web pages and calls a model; the contract is about the API.
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/workflows/prepare-import is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/workflows/prepare-import', () => ({
-  PrepareImport: class {
-    run = async (
-      units: readonly ImportUnit[],
-    ): Promise<readonly ImportItem[]> =>
-      units.map((unit): ImportItem => ({
-        title: unit.kind === 'url' ? unit.url : 'Pasted recipe',
-        status: 'DRAFT',
-        cooklang: '>> title: T\n',
-      }));
-  },
-}));
-
 type Json = Readonly<Record<string, unknown>>;
 
 /** A schema, a parameter, a response or a request body, or a `$ref` to one. */
