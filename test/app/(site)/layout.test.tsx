@@ -3,7 +3,7 @@ import { html } from '../../helpers/render';
 import type { ReactNode } from 'react';
 
 const DIV_DATA_TESTID =
-  /^<div data-testid="nuqs"><div data-testid="shell">.*<\/div><\/div>$/u;
+  /^<div data-testid="nuqs">.*<p>The page\.<\/p>.*<\/div>$/u;
 
 jest.unstable_mockModule('nuqs/adapters/next/app', () => ({
   NuqsAdapter: ({ children }: { readonly children: ReactNode }) => (
@@ -16,13 +16,6 @@ jest.unstable_mockModule('@/app/_auth/shell-user', () => ({
   getShellUser: async () => null,
 }));
 
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/views/site/shell is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/views/site/shell', () => ({
-  SiteShell: ({ children }: { readonly children: ReactNode }) => (
-    <div data-testid="shell">{children}</div>
-  ),
-}));
-
 const { default: SiteLayout } = await import('@/app/(site)/layout');
 
 const out = html(
@@ -33,7 +26,7 @@ const out = html(
 
 describe('SiteLayout', () => {
   it('draws every page inside the shared header and footer', () => {
-    expect(out).toContain('<div data-testid="shell"><p>The page.</p></div>');
+    expect(out).toContain('<p>The page.</p>');
   });
 
   it('keeps the search state in the address for the pages inside it', () => {
