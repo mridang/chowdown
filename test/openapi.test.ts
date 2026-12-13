@@ -34,7 +34,6 @@ const START_A_HYPHEN_Z_PLUS = /^([a-z]+|\{[a-z_]+\})$/u;
 const START_N3_DOT_N1_DOT = /^3\.1\./u;
 const START_HASH_SLASH = /^#\//u;
 
-// eslint-disable-next-line tslop/no-module-mocking -- next/headers is a framework module the code under test imports directly, and it only works inside a Next request
 jest.unstable_mockModule('next/headers', () => ({ headers: fakeHeaders }));
 // Importing fetches web pages and calls a model; the contract is about the API.
 // eslint-disable-next-line tslop/no-module-mocking -- @/domain/workflows/prepare-import is imported directly by the code under test, which has no parameter to take it instead

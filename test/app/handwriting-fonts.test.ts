@@ -9,7 +9,6 @@ const loader = (name: string) => (options: { readonly variable: string }) => {
   asked.set(name, options);
   return { variable: `var-class${options.variable}` };
 };
-// eslint-disable-next-line tslop/no-module-mocking -- next/font/google is a build-time framework module that cannot run under Jest
 jest.unstable_mockModule('next/font/google', () => ({
   Caveat: loader('Caveat'),
   Kalam: loader('Kalam'),

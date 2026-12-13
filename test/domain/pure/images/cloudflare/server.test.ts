@@ -9,7 +9,6 @@ const context: MockedContext = {
   current: null,
 };
 
-// eslint-disable-next-line tslop/no-module-mocking -- @opennextjs/cloudflare is a platform module the code under test imports directly, and it only works inside a Worker
 jest.unstable_mockModule('@opennextjs/cloudflare', () => ({
   getCloudflareContext: () => {
     if (context.current === null) {

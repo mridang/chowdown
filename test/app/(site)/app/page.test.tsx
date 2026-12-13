@@ -24,7 +24,6 @@ jest.unstable_mockModule('@/domain/services', () => ({
     workflows: { loadCollection: { run: async () => collection } },
   }),
 }));
-// eslint-disable-next-line tslop/no-module-mocking -- next/headers is a framework module the code under test imports directly, and it only works inside a Next request
 jest.unstable_mockModule('next/headers', () => ({
   cookies: async () => ({
     get: (name: string) =>
