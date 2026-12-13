@@ -30,13 +30,12 @@ const rules: AccessRules = {
   allowed: true,
 };
 
-// eslint-disable-next-line tslop/no-module-mocking -- @/app/img/access is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/app/img/access', () => ({
+/** The access rules the route is given, reading the answers the test has set. */
+const access = {
   authenticate: async () => rules.refusal,
-  signatureFor: () => undefined,
-  signatureValid: () => rules.signed,
+  signatureValid: async () => rules.signed,
   mayFetch: async () => rules.allowed,
-}));
+};
 
 /** The Cloudflare bindings the mocked context carries, and the work it was asked to finish later. */
 const context = {
@@ -51,7 +50,10 @@ jest.unstable_mockModule('@opennextjs/cloudflare', () => ({
   }),
 }));
 
-const { GET } = await import('@/app/img/route');
+const { GET: serve } = await import('@/app/img/route');
+
+/** The route with the test's access rules in place of the app's own. */
+const GET = async (request: Request) => serve(request, undefined, access);
 
 const PHOTO = `https://${ALLOWED_HOSTS?.[0] ?? 'photos.example.org'}/soup.jpg`;
 const WIDTH = ALLOWED_WIDTHS[0] ?? DEFAULT_WIDTH;

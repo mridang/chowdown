@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { beforeEach, describe, expect, it } from '@jest/globals';
 
 /** What the mocked parts of the app answer. */
 const app = {
@@ -6,17 +6,16 @@ const app = {
   health: { ok: true, details: {} as Record<string, unknown> },
 };
 
-// eslint-disable-next-line tslop/no-module-mocking -- @/lib/cloudflare is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/lib/cloudflare', () => ({
-  runtime: { isDatabaseBound: () => app.bound },
-}));
-
-// eslint-disable-next-line tslop/no-module-mocking -- @/lib/core/health is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/app/health/app-health', () => ({
+/** The checks the route is given in place of the runtime's own, reading what each test has set. */
+const checks = {
+  isDatabaseBound: () => app.bound,
   appHealth: async () => app.health,
-}));
+};
 
-const { GET } = await import('@/app/health/route');
+const { GET: serve } = await import('@/app/health/route');
+
+/** The route with the test's checks in place of the runtime's own. */
+const GET = async () => serve(undefined, undefined, checks);
 
 beforeEach(() => {
   app.bound = true;

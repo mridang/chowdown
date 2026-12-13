@@ -7,6 +7,18 @@
 import { appHealth } from '@/app/health/app-health';
 import { runtime } from '@/lib/cloudflare';
 
+/** What the health answer reads: the D1 binding and the app's own checks. */
+type HealthChecks = Readonly<{
+  isDatabaseBound: () => boolean;
+  appHealth: typeof appHealth;
+}>;
+
+/** The checks the route reads in production: the runtime's binding and the app's own health. */
+const runtimeChecks: HealthChecks = {
+  isDatabaseBound: () => runtime.isDatabaseBound(),
+  appHealth,
+};
+
 /** Never prerender or cache this route: the answer must reflect right now. */
 export const dynamic = 'force-dynamic';
 
@@ -18,12 +30,16 @@ export const dynamic = 'force-dynamic';
  * missing database binding is reported in the body (`db: false`) rather than
  * failing the check.
  */
-export async function GET(): Promise<Response> {
-  const app = await appHealth();
+export async function GET(
+  _request?: Request,
+  _context?: unknown,
+  checks: HealthChecks = runtimeChecks,
+): Promise<Response> {
+  const app = await checks.appHealth();
   return Response.json(
     {
       ok: app.ok,
-      db: runtime.isDatabaseBound(),
+      db: checks.isDatabaseBound(),
       ts: new Date().toISOString(),
       ...app.details,
     },
