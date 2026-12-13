@@ -27,16 +27,21 @@ export const { GET, PATCH } = userSelf.handlers();
  * `DELETE /api/users/self`: delete the signed-in person's account. Everything
  * the app keeps about them goes at once, their session is ended, and then the
  * app tidies up whatever it holds elsewhere (`after-deleted.ts`). Answers
- * 204, 401 when nobody is signed in, 403 from another site.
+ * 204, 401 when nobody is signed in, 403 from another site. The optional third
+ * argument is that tidy-up, for tests; production passes none.
  */
-export async function DELETE(request: Request): Promise<Response> {
+export async function DELETE(
+  request: Request,
+  _context?: unknown,
+  afterDeleted: typeof afterAccountDeleted = afterAccountDeleted,
+): Promise<Response> {
   const auth = await requireUser(request);
   if (!auth.ok) {
     return auth.response;
   }
   const user = auth.value;
   await services().workflows.deleteAccount.run(user.id);
-  afterAccountDeleted(user);
+  afterDeleted(user);
   const response = new NextResponse(null, { status: 204 });
   response.cookies.delete(SESSION_COOKIE);
   return response;

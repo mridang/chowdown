@@ -1,13 +1,7 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  jest,
-} from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 
 import { DAILY_BUDGETS } from '@/domain/modules/budget';
+import { GET, POST } from '@/app/api/recipes/imports/route';
 import { APP_MIGRATIONS } from '../../../../fixtures/db/migrations';
 import {
   installCloudflareContext,
@@ -25,43 +19,40 @@ interface SessionState {
 
 const session: SessionState = { uid: 7 };
 
-// The sign-in gate has its own tests (test/lib/api/auth.test.ts); here it just
-// says who is calling, in the shape the routes read.
-const { problems } = await import('@/domain/pure/http/api');
-// eslint-disable-next-line tslop/no-module-mocking -- @/app/_api/auth is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/app/_api/auth', () => ({
-  requireLiveUid: async () =>
-    session.uid === null
-      ? { ok: false, response: problems.unauthorized() }
-      : { ok: true, value: session.uid },
-}));
+/** The units the converter was asked to prepare, one list per import. */
+const prepared: ImportUnit[][] = [];
 
-/** What the converter is asked to prepare, and what it answers. */
-const prepareImport = jest.fn<
-  (units: readonly ImportUnit[], env: unknown) => Promise<readonly ImportItem[]>
->(async (units) =>
-  units.map((unit): ImportItem => ({
+/** The sign-in answers: the signed-in person, or nobody. */
+const resolver = {
+  currentUid: async () => session.uid,
+  currentLiveUid: async () => session.uid,
+  currentUser: async () => null,
+};
+
+/** The converter the routes are given in place of the app's own. */
+const prepare = async (
+  units: readonly ImportUnit[],
+): Promise<readonly ImportItem[]> => {
+  prepared.push([...units]);
+  return units.map((unit): ImportItem => ({
     title: unit.kind === 'url' ? unit.url : 'Pasted recipe',
     status: 'DRAFT',
     cooklang: '>> title: T\n',
-  })),
-);
+  }));
+};
 
-// eslint-disable-next-line tslop/no-module-mocking -- @/domain/workflows/prepare-import is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/domain/workflows/prepare-import', () => ({
-  PrepareImport: class {
-    run = async (units: readonly ImportUnit[]) => prepareImport(units, {});
-  },
-}));
+/** The ports the routes are given in place of the app's own. */
+const ports = { resolver, prepare };
 
-const { GET, POST } = await import('@/app/api/recipes/imports/route');
+const serveGet = async (request: Request) => GET(request, undefined, ports);
+const servePost = async (request: Request) => POST(request, undefined, ports);
 
 let raw: DatabaseSync;
 let restore: () => void;
 
 beforeEach(() => {
   session.uid = 7;
-  prepareImport.mockClear();
+  prepared.length = 0;
   const made = sqliteD1(...APP_MIGRATIONS);
   raw = made.raw;
   restore = installCloudflareContext(made.d1);
@@ -77,7 +68,7 @@ const jsonHeaders = { 'content-type': 'application/json' };
 const post = async (
   body: string,
   headers: Record<string, string> = jsonHeaders,
-) => POST(new Request(URL, { method: 'POST', headers, body }));
+) => servePost(new Request(URL, { method: 'POST', headers, body }));
 
 /** A POST of `{ input }`. */
 const postInput = async (input: string) => post(JSON.stringify({ input }));
@@ -98,7 +89,7 @@ describe('POST /api/recipes/imports', () => {
     session.uid = null;
     const res = await postInput('https://a.example.com/r');
     expect(res.status).toBe(401);
-    expect(prepareImport).not.toHaveBeenCalled();
+    expect(prepared).toEqual([]);
   });
 
   it("answers 429 with Retry-After once the day's import allowance is used, without doing the work", async () => {
@@ -106,11 +97,11 @@ describe('POST /api/recipes/imports', () => {
       const accepted = await postInput('https://a.example.com/r');
       expect(accepted.status).toBe(201);
     }
-    prepareImport.mockClear();
+    prepared.length = 0;
     const res = await postInput('https://a.example.com/r');
     expect(res.status).toBe(429);
     expect(Number(res.headers.get('retry-after'))).toBeGreaterThan(0);
-    expect(prepareImport).not.toHaveBeenCalled();
+    expect(prepared).toEqual([]);
   });
 
   it('counts the allowance per person', async () => {
@@ -132,7 +123,7 @@ describe('POST /api/recipes/imports', () => {
   it('answers 413 to a body over 1 MiB, before reading it', async () => {
     const res = await post(JSON.stringify({ input: 'x'.repeat(1024 * 1024) }));
     expect(res.status).toBe(413);
-    expect(prepareImport).not.toHaveBeenCalled();
+    expect(prepared).toEqual([]);
   });
 
   it.each([
@@ -143,7 +134,7 @@ describe('POST /api/recipes/imports', () => {
   ])('answers 400 to %s', async (_name, body) => {
     const res = await post(body);
     expect(res.status).toBe(400);
-    expect(prepareImport).not.toHaveBeenCalled();
+    expect(prepared).toEqual([]);
   });
 
   it('answers 400 to an input over 100,000 characters', async () => {
@@ -152,7 +143,7 @@ describe('POST /api/recipes/imports', () => {
     );
     expect(res.status).toBe(400);
     expect(await res.json()).toMatchObject({ errors: ['input: too large.'] });
-    expect(prepareImport).not.toHaveBeenCalled();
+    expect(prepared).toEqual([]);
   });
 
   it('answers 400 when nothing in the input is a link or a recipe', async () => {
@@ -161,7 +152,7 @@ describe('POST /api/recipes/imports', () => {
     expect(await res.json()).toMatchObject({
       detail: 'No links or recipe text found in what you pasted.',
     });
-    expect(prepareImport).not.toHaveBeenCalled();
+    expect(prepared).toEqual([]);
     expect(stored(7)).toHaveLength(0);
   });
 
@@ -174,7 +165,7 @@ describe('POST /api/recipes/imports', () => {
         'That is 11 links and recipes; one import takes at most 10. Split it into smaller imports.',
       errors: ['input: at most 10 links or recipes per import.'],
     });
-    expect(prepareImport).not.toHaveBeenCalled();
+    expect(prepared).toEqual([]);
     expect(stored(7)).toHaveLength(0);
   });
 
@@ -185,7 +176,7 @@ describe('POST /api/recipes/imports', () => {
       ),
     );
     expect(res.status).toBe(400);
-    expect(prepareImport).not.toHaveBeenCalled();
+    expect(prepared).toEqual([]);
   });
 
   it('counts pasted recipes as units too', async () => {
@@ -201,7 +192,7 @@ describe('POST /api/recipes/imports', () => {
   it('prepares exactly ten units, links first, and stores the drafts', async () => {
     const res = await postInput(links(10));
     expect(res.status).toBe(201);
-    const [units] = prepareImport.mock.calls[0] ?? [];
+    const [units] = prepared;
     expect(units).toHaveLength(10);
     expect(units?.[0]).toEqual({
       kind: 'url',
@@ -219,7 +210,7 @@ describe('POST /api/recipes/imports', () => {
       'see https://a.example.com/r\n\nMix the flour and the water, then bake it for an hour.',
     );
     expect(res.status).toBe(201);
-    const [units] = prepareImport.mock.calls[0] ?? [];
+    const [units] = prepared;
     expect(units).toEqual([
       { kind: 'url', url: 'https://a.example.com/r' },
       expect.objectContaining({ kind: 'text' }),
@@ -244,7 +235,7 @@ describe('GET /api/recipes/imports', () => {
     insert.run('i4', 8, '[]', '2026-01-04T00:00:00.000Z');
   }
 
-  const list = async (query = '') => GET(new Request(`${URL}${query}`));
+  const list = async (query = '') => serveGet(new Request(`${URL}${query}`));
 
   it('answers 401 when nobody is signed in', async () => {
     session.uid = null;
