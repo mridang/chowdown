@@ -17,7 +17,7 @@ async function body(response: Response): Promise<Record<string, unknown>> {
 
 describe('ApiController', () => {
   it('answers a handler result as JSON 200 by default', async () => {
-    const { GET } = new ApiController()
+    const { GET } = new ApiController({ context: (request) => request })
       .on<null, { hello: string }>({
         method: 'GET',
         handle: () => ({ hello: 'world' }),
@@ -29,7 +29,7 @@ describe('ApiController', () => {
   });
 
   it('honours an encoded status, headers and empty body', async () => {
-    const { DELETE } = new ApiController()
+    const { DELETE } = new ApiController({ context: (request) => request })
       .on<null, boolean>({
         method: 'DELETE',
         handle: () => true,
@@ -43,7 +43,7 @@ describe('ApiController', () => {
   });
 
   it('passes a raw response through the escape hatch', async () => {
-    const { GET } = new ApiController()
+    const { GET } = new ApiController({ context: (request) => request })
       .on<null, null>({
         method: 'GET',
         handle: () => null,
@@ -70,7 +70,7 @@ describe('ApiController', () => {
   });
 
   it('sends a problem thrown by decode as it is', async () => {
-    const { POST } = new ApiController()
+    const { POST } = new ApiController({ context: (request) => request })
       .on<null, null>({
         method: 'POST',
         decode: () => {
@@ -96,7 +96,7 @@ describe('ApiController', () => {
   });
 
   it('maps an unexpected throw to a 500 problem', async () => {
-    const { GET } = new ApiController()
+    const { GET } = new ApiController({ context: (request) => request })
       .on<null, null>({
         method: 'GET',
         handle: () => {
@@ -111,6 +111,7 @@ describe('ApiController', () => {
 
   it('uses a custom onError when given one', async () => {
     const { GET } = new ApiController({
+      context: (request) => request,
       onError: () => new Response('handled', { status: 503 }),
     })
       .on<null, null>({
@@ -125,7 +126,7 @@ describe('ApiController', () => {
   });
 
   it('created() answers 201 with an absolute Location from a relative path', async () => {
-    const { POST } = new ApiController()
+    const { POST } = new ApiController({ context: (request) => request })
       .on<null, { id: number }>({
         method: 'POST',
         handle: () => ({ id: 7 }),
@@ -139,7 +140,7 @@ describe('ApiController', () => {
   });
 
   it('ok() can carry a Location without changing the 200 status', async () => {
-    const { POST } = new ApiController()
+    const { POST } = new ApiController({ context: (request) => request })
       .on<null, { id: number }>({
         method: 'POST',
         handle: () => ({ id: 7 }),
@@ -152,7 +153,7 @@ describe('ApiController', () => {
   });
 
   it('noContent() answers an empty 204', async () => {
-    const { DELETE } = new ApiController()
+    const { DELETE } = new ApiController({ context: (request) => request })
       .on<null, null>({
         method: 'DELETE',
         handle: () => null,
@@ -166,7 +167,7 @@ describe('ApiController', () => {
 
   it('page() builds the self and next links and carries the items', async () => {
     const next = { key: '2024-01-01', id: '5' };
-    const { GET } = new ApiController()
+    const { GET } = new ApiController({ context: (request) => request })
       .on<null, { items: number[] }>({
         method: 'GET',
         handle: () => ({ items: [1, 2] }),
@@ -183,7 +184,7 @@ describe('ApiController', () => {
   });
 
   it('page() omits next on the last page', async () => {
-    const { GET } = new ApiController()
+    const { GET } = new ApiController({ context: (request) => request })
       .on<null, { items: number[] }>({
         method: 'GET',
         handle: () => ({ items: [1] }),
