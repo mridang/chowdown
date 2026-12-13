@@ -2,6 +2,18 @@ import { DatabaseSync } from 'node:sqlite';
 import { double } from '../double';
 import type { SQLInputValue, StatementSync } from 'node:sqlite';
 
+/** Whether a value is one node:sqlite can bind as a parameter. */
+function isSQLInputValue(value: unknown): value is SQLInputValue {
+  if (
+    value === null ||
+    value instanceof ArrayBuffer ||
+    ArrayBuffer.isView(value)
+  ) {
+    return true;
+  }
+  return ['number', 'bigint', 'string'].includes(typeof value);
+}
+
 /** What a prepared statement answers, shaped like D1's `D1Result`. */
 interface Result {
   readonly success: true;
@@ -14,13 +26,22 @@ class Statement {
   constructor(
     private readonly conn: DatabaseSync,
     readonly sql: string,
-    private readonly params: readonly SQLInputValue[] = [],
+    private readonly params: readonly unknown[] = [],
   ) {}
 
   /** The same statement with values bound to its placeholders. */
   bind(...params: readonly unknown[]): Statement {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the test reads this value as SQLInputValue[], which the values it was built from or the checks around it establish
-    return new Statement(this.conn, this.sql, params as SQLInputValue[]);
+    return new Statement(this.conn, this.sql, params);
+  }
+
+  /** The bound values, each checked to be one that node:sqlite can bind. */
+  private inputs(): SQLInputValue[] {
+    return this.params.map((value) => {
+      if (isSQLInputValue(value)) {
+        return value;
+      }
+      throw new TypeError(`D1 cannot bind a ${typeof value} value`);
+    });
   }
 
   private prepared(arrays: boolean): StatementSync {
@@ -36,10 +57,10 @@ class Statement {
 
   async run(): Promise<Result> {
     if (this.reads) {
-      const results = this.prepared(false).all(...this.params);
+      const results = this.prepared(false).all(...this.inputs());
       return { success: true, results, meta: { changes: results.length } };
     }
-    const outcome = this.conn.prepare(this.sql).run(...this.params);
+    const outcome = this.conn.prepare(this.sql).run(...this.inputs());
     return {
       success: true,
       results: [],
@@ -48,16 +69,16 @@ class Statement {
   }
 
   async all(): Promise<Result> {
-    const results = this.prepared(false).all(...this.params);
+    const results = this.prepared(false).all(...this.inputs());
     return { success: true, results, meta: { changes: 0 } };
   }
 
   async raw(): Promise<readonly unknown[]> {
-    return this.prepared(true).all(...this.params);
+    return this.prepared(true).all(...this.inputs());
   }
 
   async first(): Promise<Record<string, unknown> | null> {
-    return this.prepared(false).get(...this.params) ?? null;
+    return this.prepared(false).get(...this.inputs()) ?? null;
   }
 }
 
@@ -122,9 +143,7 @@ export function installCloudflareContext(
   env: Readonly<Record<string, unknown>> = {},
 ): () => void {
   const key = Symbol.for('__cloudflare-context__');
-
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the test reads this value as Record<symbol, unknown>, which the values it was built from or the checks around it establish
-  const holder = globalThis as unknown as Record<symbol, unknown>;
+  const holder: Record<symbol, unknown> = globalThis;
   const previous = holder[key];
   holder[key] = {
     env: { ...env, DB: d1 },
