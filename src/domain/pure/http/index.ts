@@ -7,7 +7,13 @@
  * per-app page lists these read. Import from this barrel rather than from the
  * individual files, so a file can move without touching its callers.
  */
-export type { ServeEnv, ServeApp, ServeDeps } from '@/domain/pure/http/serve';
+export type {
+  ServeEnv,
+  ServeApp,
+  ServeDeps,
+  ServeCache,
+  ServeContext,
+} from '@/domain/pure/http/serve';
 export { serverTiming, serve } from '@/domain/pure/http/serve';
 export { EDGE_LIMITS } from '@/domain/pure/http/extras';
 export {

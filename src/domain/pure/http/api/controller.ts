@@ -87,8 +87,11 @@ export interface Endpoint<Input, Output, Ctx> {
 
 /** Options for a controller: how to build the context, and how to map an unknown error. */
 export interface ApiControllerOptions<Ctx> {
-  /** Build the per-request context. Throw a problem `Response` to refuse the request. */
-  readonly context?: (
+  /**
+   * Build the per-request context. Throw a problem `Response` to refuse the request.
+   * A controller that needs only the raw request returns it unchanged.
+   */
+  readonly context: (
     request: Request,
     route: RouteContext,
   ) => Promise<Ctx> | Ctx;
@@ -185,20 +188,18 @@ function toResponse(
 
 /**
  * Registers typed endpoints and mounts them as Next route handlers. `Ctx` is the
- * per-request context that the `context` option builds, which is the raw request by
- * default.
+ * per-request context that the `context` option builds.
  */
 export class ApiController<Ctx = Request> {
   readonly #options: ApiControllerOptions<Ctx>;
   #endpoints = new Map<HttpMethod, Endpoint<unknown, unknown, Ctx>>();
 
   /**
-   * Create a controller. With no options the context is the raw request, and an
-   * unexpected error becomes a 500.
+   * Create a controller. An unexpected error becomes a 500 unless `onError` maps it.
    *
    * @param options - how to build the context and how to map unknown errors
    */
-  constructor(options: ApiControllerOptions<Ctx> = {}) {
+  constructor(options: ApiControllerOptions<Ctx>) {
     this.#options = options;
   }
 
@@ -232,12 +233,7 @@ export class ApiController<Ctx = Request> {
     route: RouteContext,
   ): Promise<Response> {
     try {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- without a context factory the request itself is the context, which is what Ctx defaults to
-      const ctx = (
-        this.#options.context
-          ? await this.#options.context(request, route)
-          : request
-      ) as Ctx;
+      const ctx = await this.#options.context(request, route);
       const input = endpoint.decode
         ? await endpoint.decode(request, ctx)
         : null;
@@ -263,8 +259,7 @@ export class ApiController<Ctx = Request> {
    * @returns the handlers, by method
    */
   handlers(): Record<HttpMethod, RouteHandler> {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the map is typed whole so a route can destructure the one method it exports; only the registered methods are present
-    return Object.fromEntries(
+    const handlers = Object.fromEntries(
       Array.from(
         this.#endpoints,
         ([method, endpoint]): [HttpMethod, RouteHandler] => [
@@ -272,6 +267,8 @@ export class ApiController<Ctx = Request> {
           async (request, route = {}) => this.#run(endpoint, request, route),
         ],
       ),
-    ) as Record<HttpMethod, RouteHandler>;
+    );
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the map is typed whole so a route can destructure the one method it exports; only the registered methods are present
+    return handlers as Record<HttpMethod, RouteHandler>;
   }
 }

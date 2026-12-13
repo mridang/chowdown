@@ -8,18 +8,43 @@ import type { StepTimer } from './timer-state';
  * still works where a feature is missing.
  */
 
+/** The part of an audio parameter the beep sets and ramps. */
+interface BeepParameter {
+  setValueAtTime(value: number, when: number): void;
+  exponentialRampToValueAtTime(value: number, when: number): void;
+}
+
+/** The part of an audio node the beep connects to. */
+interface BeepNode {
+  readonly numberOfOutputs: number;
+}
+
+/** The part of an oscillator the beep uses. */
+interface BeepOscillator {
+  readonly frequency: BeepParameter;
+  connect(node: BeepNode): void;
+  start(when: number): void;
+  stop(when: number): void;
+}
+
+/** The part of a gain node the beep uses. */
+interface BeepGain extends BeepNode {
+  readonly gain: BeepParameter;
+  connect(node: BeepNode): void;
+}
+
 /** The part of an audio context the beep uses. */
 interface BeepContext {
   readonly currentTime: number;
-  readonly destination: AudioNode;
-  createOscillator(): OscillatorNode;
-  createGain(): GainNode;
+  readonly destination: BeepNode;
+  createOscillator(): BeepOscillator;
+  createGain(): BeepGain;
   resume(): Promise<void>;
   close(): Promise<void>;
 }
 
-/** A constructor for audio contexts: `AudioContext`, or Safari's older name for it. */
-export type AudioContextConstructor = new () => BeepContext;
+/** Makes an audio context: the browser's `AudioContext`, or Safari's older name for it. */
+export type AudioContextFactory = () => BeepContext;
 
 /** A beeper: ring it when a timer finishes, close it when cook mode ends. */
 export interface Alarm {
@@ -70,16 +95,16 @@ function beepEach(context: BeepContext): void {
  * Make the beeper. Call it from the tap that starts a timer: browsers only
  * allow sound that began with a user gesture, and an audio context made then
  * (and resumed) stays allowed for the minutes the timer runs.
- * @param Context - The browser's audio context constructor; `undefined` where
- * there is none, which gives no alarm and so no sound.
+ * @param makeContext - Makes the browser's audio context; `undefined` where there
+ * is none, which gives no alarm and so no sound.
  */
 export function createAlarm(
-  Context: AudioContextConstructor | undefined,
+  makeContext: AudioContextFactory | undefined,
 ): Alarm | undefined {
-  if (!Context) {
+  if (!makeContext) {
     return undefined;
   }
-  const context = new Context();
+  const context = makeContext();
   void context.resume().catch(() => undefined);
   return {
     ring: () => {

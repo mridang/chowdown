@@ -26,7 +26,7 @@ import {
   timerReducer,
 } from './timer-state';
 import { useNow } from './use-clock';
-import type { Alarm, AudioContextConstructor } from './timer-alerts';
+import type { Alarm, AudioContextFactory } from './timer-alerts';
 import type { StepTimer, TimerSpec } from './timer-state';
 
 /** What the timers offer to the rest of cook mode. */
@@ -61,9 +61,11 @@ export function useOptionalStepTimers(): StepTimers | null {
   return useContext(StepTimersContext);
 }
 
-/** The browser's audio context, under whichever name it has; `undefined` where there is none. */
-function browserAudioContext(): AudioContextConstructor | undefined {
-  return typeof AudioContext === 'function' ? AudioContext : undefined;
+/** Makes the browser's audio context, under whichever name it has; `undefined` where there is none. */
+function browserAudioContextFactory(): AudioContextFactory | undefined {
+  return typeof AudioContext === 'function'
+    ? () => new AudioContext()
+    : undefined;
 }
 
 /**
@@ -136,7 +138,7 @@ export function useStepTimers(recipeTitle: string): StepTimers {
 
   const prime = useCallback(() => {
     // eslint-disable-next-line functional/immutable-data -- a React ref is a mutable cell by design
-    alarm.current ??= createAlarm(browserAudioContext()) ?? null;
+    alarm.current ??= createAlarm(browserAudioContextFactory()) ?? null;
   }, []);
   const toggle = useCallback(
     (spec: TimerSpec) => {

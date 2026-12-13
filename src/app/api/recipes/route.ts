@@ -56,7 +56,7 @@ async function createInDrive(
  * with Drive connected: 401 without a session, 400 for a bad body, 413 for a
  * body over 1 MiB, 409 when Drive is not connected, 502 when Drive fails.
  */
-const recipesCollection = new ApiController()
+const recipesCollection = new ApiController({ context: (request) => request })
   .on({
     method: 'GET',
     handle: async (_input, request) => {

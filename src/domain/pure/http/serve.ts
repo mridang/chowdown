@@ -50,6 +50,12 @@ export type ServeEnv = EdgeLimitEnv & {
   readonly CF_VERSION_METADATA?: { readonly id?: string };
 };
 
+/** The part of the execution context the edge code uses: work handed to `waitUntil`. */
+export type ServeContext = Pick<ExecutionContext, 'waitUntil'>;
+
+/** The part of the edge cache the edge code uses: the two members it reads and writes. */
+export type ServeCache = Pick<Cache, 'match' | 'put'>;
+
 /** The app that answers what the edge does not: the generated OpenNext handler. */
 export interface ServeApp {
   /**
@@ -63,7 +69,7 @@ export interface ServeApp {
   fetch(
     request: Request,
     env: ServeEnv,
-    ctx: ExecutionContext,
+    ctx: ServeContext,
   ): Response | Promise<Response>;
 }
 
@@ -71,7 +77,7 @@ export interface ServeApp {
 export interface ServeDeps {
   readonly app: ServeApp;
   /** The edge cache, or undefined where there is none (plain Node). */
-  readonly cache?: Cache;
+  readonly cache?: ServeCache;
   /** What is rate limited, and how. The app's own is used unless a test supplies another. */
   readonly limits?: EdgeLimits;
   /** The pages the edge can keep a copy of. The app's own are used unless a test supplies others. */
@@ -155,7 +161,7 @@ const FLOW_ID = /^[A-Za-z0-9._:~-]{1,128}$/u;
 export async function serve(
   request: Request,
   env: ServeEnv,
-  ctx: ExecutionContext,
+  ctx: ServeContext,
   deps: ServeDeps,
 ): Promise<Response> {
   const sent = request.headers.get('X-Flow-ID');
@@ -194,7 +200,7 @@ export async function serve(
 async function answer(
   request: Request,
   env: ServeEnv,
-  ctx: ExecutionContext,
+  ctx: ServeContext,
   {
     app,
     cache = edgeCache(),

@@ -2,10 +2,17 @@
 
 import { useEffect } from 'react';
 
+/** The part of a wake lock sentinel the keeper uses: releasing it, and hearing that the browser did. */
+export interface WakeLockHold {
+  release(): Promise<void>;
+  addEventListener(type: 'release', listener: () => void): void;
+}
+
 /** What the keeper needs from the browser; the real one unless a test supplies its own. */
 export interface WakeLockEnvironment {
   /** The browser's wake lock, or `undefined` where there is none. */
-  readonly wakeLock: Pick<WakeLock, 'request'> | undefined;
+  readonly wakeLock:
+    { request(type: 'screen'): Promise<WakeLockHold> } | undefined;
   /** Whether the page can be seen right now. */
   readonly isVisible: () => boolean;
   /** Call `callback` whenever the page's visibility changes; returns the way to stop. */
@@ -17,7 +24,7 @@ type Holding =
   | { readonly phase: 'idle' | 'requesting' | 'stopped' }
   | {
       readonly phase: 'held';
-      readonly sentinel: Pick<WakeLockSentinel, 'release'>;
+      readonly sentinel: WakeLockHold;
     };
 
 /** A ref-shaped cell holding what the keeper has, replaced whole. */
