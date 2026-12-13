@@ -9,14 +9,25 @@
  * get wrong, and the browser's own default when the page names none.
  */
 
+/** The part of an utterance reading aloud uses: its end and error events. */
+export interface Utterance {
+  addEventListener(
+    type: 'end' | 'error',
+    listener: (event: { readonly error?: string }) => void,
+  ): void;
+}
+
 /** The part of a speech synthesiser reading aloud needs. */
-export type Synthesiser = Pick<SpeechSynthesis, 'speak' | 'cancel'>;
+export interface Synthesiser {
+  speak(utterance: Utterance): void;
+  cancel(): void;
+}
 
 /** What reading aloud needs from the browser. */
 export interface SpeechEnvironment {
   readonly synthesiser: Synthesiser;
   /** Make an utterance of this text. */
-  readonly createUtterance: (text: string) => SpeechSynthesisUtterance;
+  readonly createUtterance: (text: string) => Utterance;
 }
 
 /** What the caller wants to hear about. */

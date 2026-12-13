@@ -8,15 +8,21 @@ import {
 } from '@/domain/views/recipes/recipe/speaker';
 import type { SpeechEnvironment } from '@/domain/views/recipes/recipe/speaker';
 
+/** The part of a speech event the reading looks at. */
+type SpeechEvent = { readonly error?: string };
+
 /** An utterance that records its listeners so a test can fire them. */
 function fakeUtterance(text: string) {
-  const listeners = new Map<string, Array<(event: unknown) => void>>();
+  const listeners = new Map<string, Array<(event: SpeechEvent) => void>>();
   return {
     text,
-    addEventListener: (type: string, listener: (event: unknown) => void) => {
+    addEventListener: (
+      type: string,
+      listener: (event: SpeechEvent) => void,
+    ) => {
       listeners.set(type, [...(listeners.get(type) ?? []), listener]);
     },
-    fire: (type: string, event: unknown = {}) => {
+    fire: (type: string, event: SpeechEvent = {}) => {
       for (const listener of listeners.get(type) ?? []) {
         listener(event);
       }
@@ -36,8 +42,7 @@ function fakeSpeech() {
     createUtterance: (text) => {
       const made = fakeUtterance(text);
       utterances.push(made);
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the fake utterance has only the members speak() uses, not the ~20 of SpeechSynthesisUtterance
-      return made as never;
+      return made;
     },
   };
   return { environment, synthesiser, utterances, order };

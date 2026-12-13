@@ -22,7 +22,7 @@ function fakeContext(options: { readonly refuse?: boolean } = {}) {
   });
   const context = {
     currentTime: 10,
-    destination: {},
+    destination: { numberOfOutputs: 0 },
     resume: jest.fn(async () => {
       if (options.refuse) {
         throw new Error('blocked');
@@ -36,19 +36,12 @@ function fakeContext(options: { readonly refuse?: boolean } = {}) {
       stop: (at: number) => calls.push(`osc.stop(${at})`),
     }),
     createGain: () => ({
+      numberOfOutputs: 1,
       gain: parameter('gain'),
       connect: () => calls.push('gain.connect'),
     }),
   };
   return { context, calls };
-}
-
-/** A constructor that hands back the given context, as `AudioContext` would. */
-function constructing(context: Readonly<Record<string, unknown>>): never {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the fake audio context implements only the members the beep calls, not the whole of AudioNode, OscillatorNode and GainNode
-  return function constructed() {
-    return context;
-  } as never;
 }
 
 const settled = async () =>
@@ -64,15 +57,14 @@ describe('createAlarm', () => {
   it('makes its audio context straight away, from the tap, and resumes it', () => {
     const { context } = fakeContext();
     const Context = jest.fn(() => context);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the mock stands in for the AudioContext constructor, of which only `new` is used
-    createAlarm(Context as never);
+    createAlarm(Context);
     expect(Context.mock.calls).toEqual([[]]);
     expect(context.resume.mock.calls).toEqual([[]]);
   });
 
   it('plays three beeps, each starting at its own time', async () => {
     const { context, calls } = fakeContext();
-    createAlarm(constructing(context))?.ring();
+    createAlarm(() => context)?.ring();
     await settled();
     const starts = calls.filter((c) => c.startsWith('osc.start'));
     expect(starts).toEqual(BEEP_OFFSETS.map((o) => `osc.start(${10 + o})`));
@@ -80,7 +72,7 @@ describe('createAlarm', () => {
 
   it('shapes each beep so it fades in and out', async () => {
     const { context, calls } = fakeContext();
-    createAlarm(constructing(context))?.ring();
+    createAlarm(() => context)?.ring();
     await settled();
     expect(calls.filter((c) => c.startsWith('gain.ramp'))).toHaveLength(
       BEEP_OFFSETS.length * 2,
@@ -90,7 +82,7 @@ describe('createAlarm', () => {
 
   it('stays silent, without error, if the browser will not resume the audio', async () => {
     const { context, calls } = fakeContext({ refuse: true });
-    const alarm = createAlarm(constructing(context));
+    const alarm = createAlarm(() => context);
     expect(() => alarm?.ring()).not.toThrow();
     await settled();
     expect(calls).toEqual([]);
@@ -98,7 +90,7 @@ describe('createAlarm', () => {
 
   it('closes the audio context when asked', () => {
     const { context } = fakeContext();
-    createAlarm(constructing(context))?.close();
+    createAlarm(() => context)?.close();
     expect(context.close.mock.calls).toEqual([[]]);
   });
 });
