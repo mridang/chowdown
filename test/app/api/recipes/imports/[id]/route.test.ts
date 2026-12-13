@@ -1,18 +1,16 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  jest,
-} from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
 
+import {
+  GET as serveGet,
+  DELETE as serveDelete,
+} from '@/app/api/recipes/imports/[id]/route';
 import { APP_MIGRATIONS } from '../../../../../fixtures/db/migrations';
 import {
   installCloudflareContext,
   sqliteD1,
 } from '../../../../../fixtures/db/sqlite-d1';
 import type { DatabaseSync } from 'node:sqlite';
+import type { IdContext } from '@/domain/pure/http/api';
 
 /** Who is signed in; null means nobody. */
 interface SessionState {
@@ -21,18 +19,17 @@ interface SessionState {
 
 const session: SessionState = { uid: 7 };
 
-// The sign-in gate has its own tests (test/lib/api/auth.test.ts); here it just
-// says who is calling, in the shape the routes read.
-const { problems } = await import('@/domain/pure/http/api');
-// eslint-disable-next-line tslop/no-module-mocking -- @/app/_api/auth is imported directly by the code under test, which has no parameter to take it instead
-jest.unstable_mockModule('@/app/_api/auth', () => ({
-  requireLiveUid: async () =>
-    session.uid === null
-      ? { ok: false, response: problems.unauthorized() }
-      : { ok: true, value: session.uid },
-}));
+/** The sign-in answers: the signed-in person, or nobody. */
+const resolver = {
+  currentUid: async () => session.uid,
+  currentLiveUid: async () => session.uid,
+  currentUser: async () => null,
+};
 
-const { DELETE, GET } = await import('@/app/api/recipes/imports/[id]/route');
+const GET = async (request: Request, route: IdContext) =>
+  serveGet(request, route, resolver);
+const DELETE = async (request: Request, route: IdContext) =>
+  serveDelete(request, route, resolver);
 
 let raw: DatabaseSync;
 let restore: () => void;

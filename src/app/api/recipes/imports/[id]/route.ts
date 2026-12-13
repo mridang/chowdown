@@ -7,20 +7,23 @@
 
 import { NextResponse } from 'next/server';
 
-import { requireLiveUid } from '@/app/_api/auth';
+import { requestCookieResolver, requireLiveUid } from '@/app/_api/auth';
 import { problems } from '@/domain/pure/http/api';
 import { services } from '@/domain/services';
+import type { CurrentUserResolver } from '@/app/_api/auth';
 import type { IdContext } from '@/domain/pure/http/api';
 
 /**
  * `GET /api/recipes/imports/:id`: the import with all its drafts. Answers 200,
- * 404 for an import the user does not have, 401 when nobody is signed in.
+ * 404 for an import the user does not have, 401 when nobody is signed in. The
+ * optional third argument says who is calling, for tests; production passes none.
  */
 export async function GET(
   request: Request,
   { params }: IdContext,
+  resolver: CurrentUserResolver = requestCookieResolver,
 ): Promise<Response> {
-  const auth = await requireLiveUid(request);
+  const auth = await requireLiveUid(request, resolver);
   if (!auth.ok) {
     return auth.response;
   }
@@ -35,13 +38,15 @@ export async function GET(
 
 /**
  * `DELETE /api/recipes/imports/:id`: discard the import. Answers 204, 404 for an
- * import the user does not have, 401 when nobody is signed in.
+ * import the user does not have, 401 when nobody is signed in. The optional
+ * third argument says who is calling, for tests; production passes none.
  */
 export async function DELETE(
   request: Request,
   { params }: IdContext,
+  resolver: CurrentUserResolver = requestCookieResolver,
 ): Promise<Response> {
-  const auth = await requireLiveUid(request);
+  const auth = await requireLiveUid(request, resolver);
   if (!auth.ok) {
     return auth.response;
   }
