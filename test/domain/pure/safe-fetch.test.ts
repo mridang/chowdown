@@ -111,7 +111,6 @@ const redirect = (location: string | null, status = 302): Response =>
     headers: location === null ? {} : { Location: location },
   });
 
-// eslint-disable-next-line sonarjs/max-lines-per-function -- one suite covers the whole cap; splitting it is a large restructure
 describe('fetchCapped', () => {
   it('returns the body, its type and the address it came from', async () => {
     const { fetcher } = serving(
@@ -234,7 +233,9 @@ describe('fetchCapped', () => {
       ).toEqual({ ok: false, reason: 'redirects' });
     });
   });
+});
 
+describe('fetchCapped reads', () => {
   it('reports the status of a response that is not a success', async () => {
     const { fetcher } = serving(new Response('no', { status: 403 }));
     expect(
@@ -377,7 +378,9 @@ describe('fetchCapped', () => {
       expect(result.ok && result.bytes.byteLength).toBe(0);
     });
   });
+});
 
+describe('fetchCapped failures', () => {
   describe('failure', () => {
     it('says unreachable when the request throws', async () => {
       const fetcher: SafeFetcher = async () => {

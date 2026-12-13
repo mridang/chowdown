@@ -382,7 +382,7 @@ function collectById(
  * References are looked up across every JSON-LD block on the page, since the
  * Recipe and the image often live in different `<script>` tags.
  */
-export function resolveImageRefs( // eslint-disable-line unicorn/prevent-abbreviations -- exported name that the tests import
+export function resolveImageReferences(
   node: JsonObject,
   byId: ReadonlyMap<string, JsonObject>,
 ): JsonObject {
@@ -437,7 +437,7 @@ export function extractRecipeFromHtml(
   if (!node) {
     return null;
   }
-  const cook = schemaOrgToCook(resolveImageRefs(node, byId), sourceUrl);
+  const cook = schemaOrgToCook(resolveImageReferences(node, byId), sourceUrl);
   const author = hasAuthor(cook)
     ? undefined
     : declaredAuthor(authorEvidence(html));

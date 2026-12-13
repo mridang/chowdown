@@ -135,7 +135,6 @@ describe('serve — no report-only policy', () => {
   });
 });
 
-// eslint-disable-next-line sonarjs/max-lines-per-function -- splitting this describe block is a larger restructure than this change
 describe('serve', () => {
   it('refuses a caller over a rate limit before the app is asked', async () => {
     const app = appAnswering(() => new Response('ok'));
@@ -235,7 +234,9 @@ describe('serve', () => {
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).not.toContain('form-action');
   });
+});
 
+describe('serve at the edge', () => {
   it('stores a public page at the edge and answers the next visitor without the app', async () => {
     const cache = memoryCache();
     const renders = jest.fn();
