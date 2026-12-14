@@ -1,8 +1,11 @@
 /**
- * Bundles each MCP Apps View (a React component mounted by src/views/<name>.tsx)
- * into a single self-contained HTML document and writes it as a TypeScript
- * module. The MCP server imports those modules and serves the HTML from
- * `resources/read` as the `ui://` resource bodies.
+ * Bundles each MCP Apps View into a single self-contained HTML document and
+ * writes it as a TypeScript module. A View is the file `view.tsx` next to its
+ * tool (`src/domain/mcp/tools/<tool>/view.tsx`): a React component exported as
+ * `View`. Nothing else is registered: a tool folder that has a `view.tsx` has a
+ * View, and the code that mounts it is written here. The MCP server imports the
+ * generated modules and serves the HTML from `resources/read` as the `ui://`
+ * resource bodies.
  *
  * The View is a real browser React app: esbuild bundles React + the ext-apps
  * client bridge inline (the iframe has no module loader of its own), so the
@@ -11,7 +14,7 @@
  * Content-Security-Policy (`script-src 'unsafe-inline'`, nothing external)
  * allows without declaring any origin.
  *
- * Each generated module exports:
+ * Each generated module (`dist/views/<tool>.ts`) exports:
  *   - `html`: the document,
  *   - `contentHash`: the SHA-256 (hex) of that document. The server derives the
  *     View's `ui://` address from it, so hosts, which cache a View by its
@@ -25,53 +28,59 @@ import { access, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { build } from 'esbuild';
 
-// eslint-disable-next-line require-unicode-regexp -- esbuild hands the filter to Go's regexp engine, which rejects the (?u) flag that a JavaScript u flag becomes
-const ZOD_V4_LOCALES = /zod[\\/]v4[\\/]locales[\\/]index\.js$/;
-
-/** A size in kilobytes with one decimal, for the build log. */
-const KILOBYTES = new Intl.NumberFormat('en', {
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
-  useGrouping: false,
-});
-
 const root = path.resolve(import.meta.dirname, '..');
+const toolsDir = path.resolve(root, 'src/domain/mcp/tools');
 const outDir = path.resolve(root, 'dist/views');
 
-/** The app's name, as `src/domain/pure/site.ts` gives it, for the page titles. */
-const siteSource = await readFile(
-  path.resolve(root, 'src/domain/pure/site.ts'),
-  'utf8',
-);
-const SITE_NAME =
-  /export const SITE_NAME = '([^']+)'/u.exec(siteSource)?.[1] ?? '';
+/** The index module of zod's locales, wherever the package manager put it. */
 
-/**
- * The Views to bundle: every entry point `src/views/<name>.tsx` that mounts a
- * component of its own (`src/views/<name>-view.tsx`), titled with the app's
- * name and the View's ("chowdown recipe card").
- */
-const viewFiles = await readdir(path.resolve(root, 'src/views'));
-const candidates = viewFiles
-  .filter((file) => file.endsWith('-view.tsx'))
-  .map((file) => file.slice(0, -'-view.tsx'.length));
-/** Whether `src/views/<name>.tsx`, the entry that mounts the component, exists. */
-async function hasEntry(name) {
+// eslint-disable-next-line require-unicode-regexp -- esbuild hands the filter to Go's regexp engine, which rejects the JavaScript `u` flag (it prefixes `(?u)`, which Go refuses)
+const ZOD_LOCALES_INDEX = /zod[\\/]v4[\\/]locales[\\/]index\.js$/;
+
+/** Whether a file exists. */
+async function exists(file) {
   try {
-    await access(path.resolve(root, `src/views/${name}.tsx`));
+    await access(file);
     return true;
   } catch {
     return false;
   }
 }
-const mounted = await Promise.all(candidates.map((name) => hasEntry(name)));
-const VIEWS = candidates
-  .filter((_name, index) => mounted[index])
+
+/** The app's name, as `src/domain/pure/site.ts` gives it, for the page titles. */
+const SITE_NAME =
+  /export const SITE_NAME = '([^']+)'/u.exec(
+    await readFile(path.resolve(root, 'src/domain/pure/site.ts'), 'utf8'),
+  )?.[1] ?? '';
+
+/**
+ * The Views to bundle: every tool folder with a `view.tsx`, titled with the
+ * app's name and the tool's ("chowdown get recipe").
+ */
+const TOOL_ENTRIES = await readdir(toolsDir, { withFileTypes: true });
+const TOOL_NAMES = TOOL_ENTRIES.filter((entry) => entry.isDirectory()).map(
+  (entry) => entry.name,
+);
+const HAS_VIEW = await Promise.all(
+  TOOL_NAMES.map((name) => exists(path.resolve(toolsDir, name, 'view.tsx'))),
+);
+const VIEWS = TOOL_NAMES.filter((_name, index) => HAS_VIEW[index])
   .toSorted()
   .map((name) => ({
     name,
     title: `${SITE_NAME} ${name.replaceAll('-', ' ')}`,
   }));
+
+/** What mounts a View: the document's `#root` is filled with the component. */
+const MOUNT = `
+import { createRoot } from 'react-dom/client';
+import { View } from './view';
+
+const root = document.querySelector('#root');
+if (root) {
+  createRoot(root).render(<View />);
+}
+`;
 
 /**
  * Zod ships message catalogues for 50 languages and exposes them all as one
@@ -81,8 +90,8 @@ const VIEWS = candidates
  */
 const slimZodLocales = {
   name: 'slim-zod-locales',
-  setup(builder) {
-    builder.onLoad({ filter: ZOD_V4_LOCALES }, (args) => ({
+  setup(pluginBuild) {
+    pluginBuild.onLoad({ filter: ZOD_LOCALES_INDEX }, (args) => ({
       contents: "export { default as en } from './en.js';",
       resolveDir: path.dirname(args.path),
       loader: 'js',
@@ -92,11 +101,15 @@ const slimZodLocales = {
 
 await mkdir(outDir, { recursive: true });
 
-// Each view waits for the one before it, which keeps esbuild's memory use flat.
-await VIEWS.reduce(async (previous, { name, title }) => {
-  await previous;
+// eslint-disable-next-line functional/no-loop-statements -- builds run in order and each logs its result
+for (const { name, title } of VIEWS) {
   const result = await build({
-    entryPoints: [path.resolve(root, `src/views/${name}.tsx`)],
+    stdin: {
+      contents: MOUNT,
+      resolveDir: path.resolve(toolsDir, name),
+      sourcefile: `${name}.tsx`,
+      loader: 'tsx',
+    },
     bundle: true,
     format: 'iife',
     minify: true,
@@ -107,7 +120,6 @@ await VIEWS.reduce(async (previous, { name, title }) => {
     define: { 'process.env.NODE_ENV': '"production"' },
     plugins: [slimZodLocales],
   });
-
   const js = result.outputFiles[0].text;
   const html = `<!doctype html>
 <html lang="en">
@@ -115,7 +127,6 @@ await VIEWS.reduce(async (previous, { name, title }) => {
 <body><div id="root"></div><script type="module">${js}</script></body>
 </html>`;
   const contentHash = createHash('sha256').update(html).digest('hex');
-
   await writeFile(
     path.resolve(outDir, `${name}.ts`),
     `// AUTO-GENERATED by scripts/build-views.mjs — do not edit by hand.\n` +
@@ -123,6 +134,6 @@ await VIEWS.reduce(async (previous, { name, title }) => {
       `export const contentHash = ${JSON.stringify(contentHash)};\n`,
   );
   console.log(
-    `built view "${name}" → ${KILOBYTES.format(html.length / 1024)} KB (${contentHash.slice(0, 12)})`,
+    `built view "${name}" → ${new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(html.length / 1024)} KB (${contentHash.slice(0, 12)})`,
   );
-}, Promise.resolve());
+}

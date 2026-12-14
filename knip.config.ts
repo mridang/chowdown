@@ -18,7 +18,10 @@ async function config() {
     entry: [
       'open-next.config.ts',
       // Bundled to standalone pages by build:views, never imported.
-      ...(await whenPresent('src/views', 'src/views/*.tsx')),
+      ...(await whenPresent(
+        'src/domain/mcp/tools',
+        'src/domain/mcp/tools/*/view.tsx',
+      )),
     ],
     // The web and webhooks libraries are copied byte for byte from plumbline,
     // which uses them; this app does not use them yet, so knip keeps them out.

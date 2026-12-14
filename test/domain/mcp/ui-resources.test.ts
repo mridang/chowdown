@@ -20,9 +20,9 @@ import {
 } from '@/domain/mcp/ui-resources';
 import { SITE_URL } from '@/domain/pure/site';
 // eslint-disable-next-line sonarjs/no-wildcard-import -- the test inspects every export of the built view bundle, so it needs the whole namespace
-import * as cardView from '../../../dist/views/recipe-card';
+import * as cardView from '../../../dist/views/get-recipe';
 // eslint-disable-next-line sonarjs/no-wildcard-import -- the test inspects every export of the built view bundle, so it needs the whole namespace
-import * as listView from '../../../dist/views/recipe-list';
+import * as listView from '../../../dist/views/list-recipes';
 
 const EVAL = /\beval\(/u;
 const NEW_EVENT_SOURCE = /new EventSource\b/u;
