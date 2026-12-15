@@ -135,8 +135,8 @@ describe('the handwriting font tokens', () => {
   it.each(faces)(
     'expose each face as a theme font, so `font-hand-<face>` is a utility (%j)',
     (face) => {
-      expect(css).toContain(
-        `--font-hand-${face}: var(--font-hand-${face}-face), cursive;`,
+      expect(css.replaceAll(/\s+/gu, ' ')).toContain(
+        `--font-hand-${face}: var(--font-hand-${face}-face), var(--font-hand-${face}-face-ext), cursive;`,
       );
     },
   );
