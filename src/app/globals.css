@@ -52,14 +52,21 @@
   --font-display: var(--font-display-face);
   /* Handwriting, for people's names and nothing else (see AuthorName): one
    * token per face, each with `cursive` behind it for the moment before the
-   * file arrives. */
-  --font-hand-caveat: var(--font-hand-caveat-face), cursive;
-  --font-hand-kalam: var(--font-hand-kalam-face), cursive;
-  --font-hand-shadows: var(--font-hand-shadows-face), cursive;
-  --font-hand-rainbow: var(--font-hand-rainbow-face), cursive;
-  --font-hand-indie: var(--font-hand-indie-face), cursive;
-  --font-hand-handrawn: var(--font-hand-handrawn-face), cursive;
-  --font-hand-aurore: var(--font-hand-aurore-face), cursive;
+   * file arrives. Each face stacks its Latin and Latin-extended files first. */
+  --font-hand-caveat:
+    var(--font-hand-caveat-face), var(--font-hand-caveat-face-ext), cursive;
+  --font-hand-kalam:
+    var(--font-hand-kalam-face), var(--font-hand-kalam-face-ext), cursive;
+  --font-hand-shadows:
+    var(--font-hand-shadows-face), var(--font-hand-shadows-face-ext), cursive;
+  --font-hand-rainbow:
+    var(--font-hand-rainbow-face), var(--font-hand-rainbow-face-ext), cursive;
+  --font-hand-indie:
+    var(--font-hand-indie-face), var(--font-hand-indie-face-ext), cursive;
+  --font-hand-handrawn:
+    var(--font-hand-handrawn-face), var(--font-hand-handrawn-face-ext), cursive;
+  --font-hand-aurore:
+    var(--font-hand-aurore-face), var(--font-hand-aurore-face-ext), cursive;
 }
 
 /* ==========================================================================
